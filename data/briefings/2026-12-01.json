@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-01",
+ "updated": "2026-12-01T00:32:54+09:00",
+ "entries": [
+  {
+   "time": "00:32",
+   "kind": "serv",
+   "title": "SERV, 엔비디아 DRIVE·시뮬레이션 협업 확대 발표",
+   "items": [
+    {
+     "text": "Serve Robotics Advances Physical AI Services with NVIDIA (GlobeNewswire, 11/30) — Serve Link를 NVIDIA DRIVE AGX Thor·Orin에 통합 검증, 2027년 상용 배치 예정",
+     "tag": "뉴스"
+    },
+    {
+     "text": "장중 주가 2.57달러 (+4.9%, 전일 종가 2.45달러 · 11/30 10:31 EST 장중)",
+     "tag": "주가"
+    },
+    {
+     "text": "총손실이 흑자로 돌아서는 분기를 확인하기 전에는 비중을 작게 — 3분기 총이익 -756만 달러로 아직 적자",
+     "tag": "재무"
+    }
+   ]
+  }
+ ]
+}
