@@ -386,7 +386,10 @@
             '<div class="kv" style="justify-content:center"><span>' + S.esc(c.kw || '') + '</span></div>' +
             '<div class="oneline" style="margin-top:12px"><p class="k">오늘의 카드 · 정방향</p><p class="t">' +
             S.esc(c.kw ? c.kw + '. ' + c.line : c.line) + '</p></div>' +
-            '<div class="card"><p class="p">' + S.esc(c.daily[0]) + '</p><p class="p">' + S.esc(c.daily[1]) + '</p><p class="p">' + S.esc(c.daily[2]) + '</p></div>';
+            '<div class="card"><p class="p">' + S.esc(c.daily[0]) + '</p><p class="p">' + S.esc(c.daily[1]) + '</p><p class="p">' + S.esc(c.daily[2]) + '</p>' +
+            (c.love ? '<p class="p"><b style="font-family:var(--serif);color:var(--deep)">연애</b> — ' + S.esc(c.love) + '</p>' : '') +
+            (c.career ? '<p class="p"><b style="font-family:var(--serif);color:var(--deep)">일</b> — ' + S.esc(c.career) + '</p>' : '') + '</div>' +
+            '<button class="btn ghost share" type="button" data-share-tarot>이미지로 저장 · 공유</button>';
           return;
         }
         var flow = picked[0].ko + '(' + picked[0].kw + ')에서 ' + picked[1].ko + '(' + picked[1].kw + ')로, 다시 ' + picked[2].ko + '(' + picked[2].kw + ')로 이어집니다.';
@@ -395,6 +398,7 @@
           '<div class="card">' + picked.map(function (c, i) {
             return '<p class="p"><b style="font-family:var(--serif);color:var(--deep)">' + POS[i] + ' · ' + c.ko + '</b> — ' + S.esc(c.daily[0]) + '</p>';
           }).join('') + '</div>' +
+          '<button class="btn ghost share" type="button" data-share-tarot>이미지로 저장 · 공유</button>' +
           '<div class="pw" data-product="tarot-three">' +
             '<p class="pw-blur">' + S.esc(picked.map(function (c) { return c.daily[1]; }).join(' ')) + '</p>' +
             '<div class="pw-fade"></div>' +
@@ -405,7 +409,10 @@
             '<div class="pw-full">' +
               '<div class="card" style="margin-top:14px">' + picked.map(function (c, i) {
                 return '<div class="sec" style="margin-top:12px;padding-top:10px"><h3>' + POS[i] + ' · ' + c.ko + '</h3>' +
-                  '<p class="p">' + S.esc(c.daily[1]) + '</p><p class="p">' + S.esc(c.daily[2]) + '</p></div>';
+                  '<p class="p">' + S.esc(c.daily[1]) + '</p><p class="p">' + S.esc(c.daily[2]) + '</p>' +
+                  (c.love ? '<p class="p"><b style="font-family:var(--serif);color:var(--deep)">연애</b> — ' + S.esc(c.love) + '</p>' : '') +
+                  (c.career ? '<p class="p"><b style="font-family:var(--serif);color:var(--deep)">일과 돈</b> — ' + S.esc(c.career) + '</p>' : '') +
+                  (c.focus ? '<p class="p" style="color:var(--leaf)">' + S.esc(c.focus) + '</p>' : '') + '</div>';
               }).join('') + '</div>' +
               '<section style="margin-top:18px"><h2>이번 주 흐름</h2><p class="small">같은 방식으로 이레를 미리 뽑았습니다.</p><div class="rows">' + weeklyHTML(g) + '</div></section>' +
               '<p class="p" style="margin-top:12px">오늘 할 한 가지 — ' + S.esc(picked[1].daily[2] || picked[1].line) + '</p>' +
@@ -413,6 +420,19 @@
           '</div>';
         if (window.PAYWALL) window.PAYWALL.apply(out);
       }
+      /* 뽑은 카드로 공유 카드 만들기 */
+      out.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-share-tarot]') || !window.SHARE || !picked.length) return;
+        var cards = picked.map(function (c, i) {
+          return { art: c.art, name: c.ko, pos: mode === 'three' ? POS[i] : '오늘' };
+        });
+        var flow2 = mode === 'three'
+          ? picked[0].ko + '에서 ' + picked[1].ko + '로, 다시 ' + picked[2].ko + '로 이어집니다.'
+          : (picked[0].kw ? picked[0].kw + '. ' + picked[0].line : picked[0].line);
+        window.SHARE.open({ type: 'tarot', kind: mode === 'three' ? '세 장 타로' : '오늘의 카드',
+          cards: cards, line: flow2, sub: '', art: null });
+      });
+
       /* 이미 오늘 뽑아 둔 카드가 있으면 그대로 열어 둡니다 */
       try {
         var saved = JSON.parse(localStorage.getItem('starlit.draw.' + mode) || 'null');

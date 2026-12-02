@@ -168,9 +168,9 @@
   }
 
   /* ---------- 6축 레이더 (크림·금빛, 점성술 원판 느낌) ---------- */
-  function radarSVG(values, centerText) {
+  function radarSVG(values, centerText, labels) {
     var S = 300, c = S / 2, R = 100;
-    var AX = ['중심', '감정', '사고', '관계', '추진', '성장'];
+    var AX = (labels && labels.length === 6) ? labels : ['중심', '감정', '사고', '관계', '추진', '성장'];
     function pt(i, v, rad) {
       var a = -Math.PI / 2 + i * 2 * Math.PI / 6;
       return [c + Math.cos(a) * (rad || R) * v, c + Math.sin(a) * (rad || R) * v];

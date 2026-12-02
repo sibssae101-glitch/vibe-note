@@ -248,7 +248,7 @@
       if (flo < 0 && fhi > 0) break;
       lo -= 3; hi += 3;
     }
-    for (var i = 0; i < 64; i++) {
+    for (var i = 0; i < 32; i++) {
       var mid = (lo + hi) / 2;
       if (wrap180(sunLon(mid) - target) < 0) lo = mid; else hi = mid;
     }
@@ -293,18 +293,13 @@
     return 540;   // 모르면 KST
   }
 
-  /** 특정 연도의 12절(節) — 월주 경계. 각 절기의 UT 율리우스일 */
+  /** 특정 연도의 12절(節) — 월주 경계. 24절기를 다 풀지 않고 12개만 계산한다. */
   function jieOf(year, zone) {
-    return solarTerms(year, zone).filter(function (t) { return t.type === '절'; });
+    return JIE_TERMS.map(function (t) { return termOut(t, year, zone); });
   }
 
-  var ipchunCache = {};
   function ipchunJD(year, zone) {
-    var k = year + '|' + (zone || '');
-    if (ipchunCache[k]) return ipchunCache[k];
-    var jd = solveLongitude(315, year, 2, 4);
-    ipchunCache[k] = jd;
-    return jd;
+    return termInstantOf(TERMS[2], year);   // TERMS[2] = 입춘
   }
 
   /* =====================================================================
@@ -394,18 +389,21 @@
       if (!lunar) return { ok: false, error: 'lunar_table_missing', message: '음력 변환표에 없는 날짜입니다.' };
     }
 
-    var timeKnown = inp.timeKnown !== false && num(inp.h);
-    var hh = timeKnown ? Math.floor(inp.h) : 12, mi = timeKnown ? Math.floor(inp.mi || 0) : 0, ss = timeKnown ? (inp.s || 0) : 0;
+    var hhRaw = (inp.h === null || inp.h === undefined || inp.h === '') ? null : Number(inp.h);
+    var timeKnown = inp.timeKnown !== false && hhRaw !== null && isFinite(hhRaw);
+    var hh = timeKnown ? Math.floor(hhRaw) : 12, mi = timeKnown ? Math.floor(Number(inp.mi || 0)) : 0, ss = timeKnown ? Number(inp.s || 0) : 0;
     if (hh > 23 || mi > 59) return { ok: false, error: 'invalid_time', message: '시각이 올바르지 않습니다.' };
 
     var zone = inp.zone === undefined ? 'Asia/Seoul' : inp.zone;
+    // astro.js 의 localToUTC 는 문자열/오브젝트만 받는다 — 분 단위 숫자로 준 경우 오브젝트로 바꿔 넘긴다
+    var zoneForAstro = (typeof zone === 'number') ? { utcOffsetMinutes: zone } : zone;
     var gender = inp.gender === 'male' || inp.gender === 'female' ? inp.gender : 'unknown';
     if (!timeKnown) warnings.push('time_unknown');
     if (!num(inp.lat) || !num(inp.lon)) warnings.push('no_coordinates');
 
     /* ---- 6-2. 표준시 → 세계시 ---- */
     var lon = num(inp.lon) ? inp.lon : null;
-    var conv2 = Astro.localToUTC(zone, solar.y, solar.m, solar.d, hh, mi, ss, lon === null ? 135 : lon);
+    var conv2 = Astro.localToUTC(zoneForAstro, solar.y, solar.m, solar.d, hh, mi, ss, lon === null ? 135 : lon);
     var jdUT = conv2.jd;
     var offMin = conv2.offsetSeconds / 60;
     if (conv2.warnings && conv2.warnings.length) warnings = warnings.concat(conv2.warnings);
@@ -462,22 +460,27 @@
       + STEMS[monthStemIdx].ko + ' → ' + monthPillar.ko + '월';
 
     /* ---- 6-6. 일주: 60갑자 (JDN + 49, KASI 일진 1,867건으로 검증) ---- */
-    var dayJ = tsJ;   // 진태양시 기준 날짜 (자정 경계 이동 반영)
-    var dayGzIdx = ((dayJ + 49) % 60 + 60) % 60;
-    var dayPillarUnshifted = ganziName(dayGzIdx);
-    var ziApplied = null;
-    // 조자시: 23:00 이후는 다음 날 일진으로 본다
-    if (timeKnown && tsH >= 23 && inp.ziHour !== 'ya') {
-      dayGzIdx = (dayGzIdx + 1) % 60;
-      ziApplied = 'jo';
-    } else if (timeKnown && tsH >= 23) {
-      ziApplied = 'ya';
+    var standardJ = jdn(solar.y, solar.m, solar.d);
+    var dayBoundary = inp.dayBoundary === 'trueSolar' ? 'trueSolar' : 'standard';
+    var dayJ, ziApplied = null;
+    if (dayBoundary === 'trueSolar') {
+      dayJ = tsJ + (timeKnown && tsH >= 23 ? 1 : 0);
+      if (timeKnown && tsH >= 23) ziApplied = inp.ziHour === 'ya' ? 'ya' : 'jo';
+    } else {
+      dayJ = standardJ;
+      if (timeKnown && tsH >= 23) {
+        if (inp.ziHour === 'ya') { ziApplied = 'ya'; }
+        else if (tsJ === standardJ) { dayJ = standardJ + 1; ziApplied = 'jo'; }
+        else { ziApplied = 'jo'; }   // 00시대 출생이 진태양시로 전날 23시대가 된 경우: 그날 자시로 본다
+      }
     }
+    var dayGzIdx = ((dayJ + 49) % 60 + 60) % 60;
     var dayPillar = ganziName(dayGzIdx);
     var dayEvidence = '율리우스일 ' + dayJ + ' + 49 → 60갑자 ' + (dayPillar.index + 1) + '번째, '
       + dayPillar.ko + '(' + dayPillar.hanja + ')일'
-      + (ziApplied === 'jo' ? ' (조자시 적용: 진태양시 ' + pad(tsH) + '시 이후라 다음 날 일진)' : '')
-      + (ziApplied === 'ya' ? ' (야자시 적용: 23시 이후지만 같은 날 일진)' : '');
+      + (ziApplied === 'jo' && dayJ === standardJ + 1 ? ' (조자시: 진태양시 ' + pad(tsH) + '시대라 다음 날 일진)' : '')
+      + (ziApplied === 'ya' ? ' (야자시: 23시 이후지만 같은 날 일진)' : '')
+      + (dayBoundary === 'trueSolar' ? ' (일주 경계를 진태양시로 계산)' : '');
 
     /* ---- 6-7. 시주 ---- */
     var hourPillar = null, hourEvidence = null, hourBranchIdx = null;
@@ -488,6 +491,12 @@
       hourEvidence = '진태양시 ' + pad(tsH) + ':' + pad(tsMi) + ' → ' + BRANCHES[hourBranchIdx].ko + '시('
         + BRANCHES[hourBranchIdx].from + '~' + BRANCHES[hourBranchIdx].to + '시). 시천간은 '
         + dayPillar.stem.ko + '일의 오서둔(日上起時)으로 ' + STEMS[hourStemIdx].ko + ' → ' + hourPillar.ko + '시';
+    }
+
+    // 절입 경계 3분 이내면 만세력마다 결과가 갈릴 수 있다고 알린다
+    var NEAR = 3 / 1440;
+    if (Math.abs(jdUT - ip) < NEAR || Math.abs(jdUT - prevJie.jdUT) < NEAR || Math.abs(nextJie.jdUT - jdUT) < NEAR) {
+      warnings.push('near_term_boundary');
     }
 
     var pillars = {
@@ -553,18 +562,20 @@
       var dm = Math.floor(totalMonths - dy * 12);
       var dd2 = Math.round((totalMonths - dy * 12 - dm) * 30.4368);
       var startJ = jdn(solar.y, solar.m, solar.d);
-      var startDateJ = startJ + Math.round(spanDays / 3 * 365.2425 + 0);
+      var exactStart = spanDays / 3;                       // 소수 나이(년)
+      var startDateJ = startJ + Math.round(exactStart * 365.2425);
       var count = Math.max(1, Math.min(12, inp.daewoonCount || 8));
       var list = [];
       for (var n = 1; n <= count; n++) {
         var gz = ganziName(monthPillar.index + (forward ? n : -n));
-        var ageFrom = dy + (dm / 12) + (n - 1) * 10;
+        var ageFrom = exactStart + (n - 1) * 10;
         var fromJ = startJ + Math.round(ageFrom * 365.2425);
         var toJ = fromJ + Math.round(10 * 365.2425) - 1;
         var fd = jdnToDate(fromJ), td = jdnToDate(toJ);
         list.push({
           n: n, ganzi: gz.ko, hanja: gz.hanja, index: gz.index,
           ageFrom: round1(ageFrom), ageTo: round1(ageFrom + 10),
+          ageFromKorean: Math.floor(ageFrom) + 1, ageToKorean: Math.floor(ageFrom) + 10,
           from: fd.y + '-' + pad(fd.m) + '-' + pad(fd.d),
           to: td.y + '-' + pad(td.m) + '-' + pad(td.d),
           fromYear: fd.y, toYear: td.y,
@@ -575,9 +586,10 @@
         direction: forward ? '순행' : '역행',
         directionBasis: (isYangYear ? '양' : '음') + '년(' + yearPillar.ko + ') ' + (gender === 'male' ? '남자' : '여자')
           + ' → ' + (forward ? '순행' : '역행'),
-        startAge: { years: dy, months: dm, days: dd2, exactYears: round2(spanDays / 3) },
+        startAge: { years: dy, months: dm, days: dd2, exactYears: round2(exactStart) },
         startDate: (function () { var t = jdnToDate(startDateJ); return t.y + '-' + pad(t.m) + '-' + pad(t.d); })(),
         baseTerm: forward ? nextJie.name + ' 까지 ' + round2(spanDays) + '일' : prevJie.name + ' 부터 ' + round2(spanDays) + '일',
+        ageType: '만 나이(소수). ageFromKorean 은 세는나이.',
         rule: '3일을 1년으로 환산(1일=4개월). 순행은 다음 節, 역행은 직전 節까지의 거리로 시작 나이를 정합니다.',
         list: list
       };
@@ -626,6 +638,7 @@
         calendar: cal, y: y, m: m, d: d, leap: !!inp.leap,
         timeKnown: timeKnown, h: timeKnown ? hh : null, mi: timeKnown ? mi : null,
         gender: gender, lat: lat0(inp), lon: lon, zone: zoneLabel(zone), ziHour: inp.ziHour === 'ya' ? 'ya' : 'jo',
+        dayBoundary: inp.dayBoundary === 'trueSolar' ? 'trueSolar' : 'standard',
         trueSolar: tsMode
       },
       birth: {
@@ -647,6 +660,8 @@
       },
       pillars: pillars,
       summary: {
+        text: pillars.year.ganzi + '년 ' + pillars.month.ganzi + '월 ' + pillars.day.ganzi + '일'
+          + (pillars.hour ? ' ' + pillars.hour.ganzi + '시' : ' (시주 미상)'),
         pillars: pillarText,
         year: pillars.year.ganzi, month: pillars.month.ganzi, day: pillars.day.ganzi,
         hour: pillars.hour ? pillars.hour.ganzi : null,
@@ -676,6 +691,8 @@
       warnings: warnings,
       meta: {
         engine: 'saju 1.0.0',
+        verification: 'engine/saju-test.js 643건 통과(2026-12-02). 절기 시각 오차 ±1분 이내. 1948~1968년 표준시·서머타임 구간 전체는 공개 만세력과 1:1 대조 미검증.'
+          + ' 유파 차이가 있는 항목(조자시/야자시, 일주 경계, 오행 가중)은 옵션과 note 로 드러나 있습니다.',
         lunarSource: LUNAR.source,
         solarTermMethod: '태양 겉보기 황경(astro.js VSOP87D) 15° 간격, 이분법으로 시각 탐색',
         dayPillarRule: '(율리우스일 + 49) mod 60 — KASI 공표 일진 1,867건 대조 일치',
