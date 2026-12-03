@@ -1427,6 +1427,30 @@
   }
 
   /* ---------- 보관함 — 산 것마다 표지로 쌓기 · 다시 보기 · PDF ---------- */
+  /* ---------- 본 기록 (섹션별 최근 5건) ----------
+     같은 브라우저에만 남깁니다. 로그인·서버로 옮길 때 이 두 함수만 바꾸면 됩니다. */
+  var RECENT_KEY = 'starlit.recent';
+  function recentList() {
+    try { var v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function pushRecent(kind, ko, line) {
+    if (!kind || ['today', 'sign', 'elements', 'chart'].indexOf(kind) < 0) return;
+    var d = new Date();
+    var bucket = (kind === 'chart') ? 'elements' : kind;
+    var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|' + bucket;
+    var list = recentList().filter(function (x) { return x && x.key !== key; });
+    list.unshift({ key: key, kind: bucket, ko: ko || '', line: (line || '').slice(0, 50), at: Date.now() });
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {}
+  }
+  function recentLine() {
+    try {
+      var t = document.querySelector('.el-rt-l li, .op-taste ol li, .op-read .p, .el-p');
+      if (t) return (t.textContent || '').trim();
+    } catch (e) {}
+    return '';
+  }
+
   function renderLibrary() {
     document.body.classList.remove('st-night');
     flow.axis = 'library'; flow.sub = null; flow.make = null; flow.steps = []; flow.parent = null;
@@ -1447,10 +1471,6 @@
     var body = '<div class="st-scr"><p class="st-kick">보관함</p><h1 class="st-title">읽은 것을 다시 엽니다</h1>' +
       '<p class="st-lead">산 풀이는 표지로 꽂히고, 필요하면 A4 PDF로 내려받습니다. 결제 기록과 지난 타로는 이 브라우저에만 남습니다.</p>';
 
-    if (!list.length && !recs.length) {
-      body += '<div class="sh-libempty"><p>아직 보관한 풀이가 없어요.<br>오늘의 운세는 매일 무료로 새로 열립니다.</p>' +
-        '<button type="button" data-axis="today">오늘의 운세 열기</button></div>';
-    }
 
     if (list.length) {
       body += '<p class="lib-k">산 것</p><div class="sh-lib">' + list.map(function (o) {
@@ -1469,9 +1489,10 @@
       }).join('') + '</div>';
     }
 
-    if (recs.length) {
-      recs = recs.slice(0, 5);
-      body += '<p class="lib-k" style="margin-top:22px">지난 타로</p><div class="sh-lib">' + recs.map(function (r) {
+    /* 서비스별 섹션 — 최근 3건 + 더 보기, 빈 자리는 배너 */
+    var recent = recentList();
+    function tarotCards() {
+      return recs.map(function (r) {
         var d = new Date(r.at);
         var tk = '타로';
         if (P) P.TOPICS.forEach(function (t) { if (t.id === r.topic) tk = t.ko; });
@@ -1484,8 +1505,58 @@
             '<div class="btns"><button class="go" type="button" data-open-reading="' + S.esc(r.id) + '">다시 보기 ›</button>' +
             '<button class="pdf" type="button" data-pdf-reading="' + S.esc(r.id) + '">⤓ PDF</button></div>' +
           '</div></div>';
-      }).join('') + '</div>';
+      });
     }
+    function paidCards() {
+      return list.map(function (o) {
+        var p = prod(o.product);
+        var d = new Date(o.at);
+        var art = (p && p.art) || 'assets/img/poses/two-stars.jpg';
+        var title = o.name || (p && p.ko) || '별빛 서재 풀이';
+        return '<div class="sh-libcard">' +
+          '<span class="cv"><img src="' + S.esc(art) + '" alt="" loading="lazy"></span>' +
+          '<div class="tx"><b>' + S.esc(title) + '</b>' +
+            '<em>' + won(o.price) + '원 · ' + S.esc(o.methodName || '카드') + '</em>' +
+            '<u>' + d.getFullYear() + '. ' + S.pad(d.getMonth() + 1) + '. ' + S.pad(d.getDate()) + '.</u>' +
+            '<div class="btns"><button class="go" type="button" data-open-product="' + S.esc(o.product) + '">다시 보기 ›</button>' +
+            '<button class="pdf" type="button" data-pdf-order="' + S.esc(o.id) + '">⤓ PDF</button></div>' +
+          '</div></div>';
+      });
+    }
+    function seenRows(id) {
+      return recent.filter(function (x) { return x && x.kind === id; }).map(function (r) {
+        var d = new Date(r.at);
+        return '<div class="sh-seen-row"><button type="button" data-axis="' + S.esc(r.kind) + '">' +
+          '<b>' + S.esc(r.ko || '') + '</b>' +
+          (r.line ? '<span>' + S.esc(r.line) + '</span>' : '') + '</button>' +
+          '<em>' + (d.getMonth() + 1) + '.' + d.getDate() + '</em></div>';
+      });
+    }
+    var SEC = [
+      { id: 'today', ko: '오늘의 운세', btn: '오늘의 운세 열기', axis: 'today' },
+      { id: 'tarot', ko: '타로', btn: '타로 열기', axis: 'tarot' },
+      { id: 'sign', ko: '별자리', btn: '별자리 열기', axis: 'sign' },
+      { id: 'elements', ko: '연금술 · 내 차트', btn: '연금술 열기', axis: 'elements' },
+      { id: 'paid', ko: '산 풀이', btn: '보관함 둘러보기', axis: 'full' }
+    ];
+    SEC.forEach(function (s) {
+      var items = s.id === 'tarot' ? tarotCards() : (s.id === 'paid' ? paidCards() : seenRows(s.id));
+      body += '<p class="lib-k" style="margin-top:22px">' + s.ko + '</p>';
+      if (!items.length) {
+        body += '<button class="sh-empty-banner" type="button" data-axis="' + s.axis + '">' +
+          '<span><b>아직 풀이가 없어요</b><em>' + s.btn + '</em></span><i>›</i></button>';
+        return;
+      }
+      var wrapCls = s.id === 'tarot' || s.id === 'paid' ? 'sh-lib' : 'sh-seen';
+      var html = items.map(function (h, i) {
+        return i < 3 ? h : h.replace('class="' + (s.id === 'tarot' || s.id === 'paid' ? 'sh-libcard' : 'sh-seen-row') + '"',
+          'class="' + (s.id === 'tarot' || s.id === 'paid' ? 'sh-libcard' : 'sh-seen-row') + ' sh-hidden"');
+      }).join('');
+      body += '<div class="' + wrapCls + '" data-sec="' + s.id + '">' + html + '</div>';
+      if (items.length > 3) {
+        body += '<button class="sh-more" type="button" data-more="' + s.id + '">더 보기 (' + (items.length - 3) + ')</button>';
+      }
+    });
 
     if (window.SHELL && window.SHELL.shelfHTML) body += window.SHELL.shelfHTML(list.length + recs.length);
     body += '<p class="sh-libfoot">PDF는 A4로 인쇄되는 사본입니다. 풀이는 한 벌이고, 보는 방법만 둘입니다.</p></div>';
@@ -1493,6 +1564,19 @@
     var main = document.getElementById('main');
     main.__opUnlock = null;
     main.innerHTML = body;
+    [].forEach.call(main.querySelectorAll('[data-more]'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-more');
+        var sec = main.querySelector('[data-sec="' + id + '"]');
+        if (!sec) return;
+        var open = sec.getAttribute('data-open') === '1';
+        sec.setAttribute('data-open', open ? '0' : '1');
+        [].forEach.call(sec.children, function (n, i) {
+          if (i >= 3) n.classList.toggle('sh-hidden', open);
+        });
+        b.textContent = open ? ('더 보기 (' + (sec.children.length - 3) + ')') : '접기';
+      });
+    });
     var bar = document.getElementById('bar');
     bar.hidden = true;
     bar.innerHTML = '';
@@ -1595,6 +1679,7 @@
       var RV = window.REVIEWS;
       var axisForRv = flow.axis;
       var okAxis = ['tarot', 'today', 'sign', 'love', 'chart', 'elements', 'full'].indexOf(axisForRv) >= 0;
+      if (okAxis) { try { pushRecent(axisForRv, flow.title, recentLine()); } catch (e3) {} }
       if (RV && okAxis) {
         var host = main.querySelector('.op-page') || main.querySelector('.st-scr') || main;
         var box = document.createElement('div');

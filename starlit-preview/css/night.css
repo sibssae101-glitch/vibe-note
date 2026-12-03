@@ -270,3 +270,14 @@ body.st-night .rv-c-n{margin-top:6px;font-size:9.6px;color:#8A7E68}
 .sh-seen-row span{display:block;margin-top:2px;font-size:10.6px;color:var(--silver2);white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .sh-seen-row em{flex:0 0 auto;font-style:normal;font-size:9.6px;color:var(--gold-d)}
+
+/* ---------- 14. 보관함 빈 섹션 배너 ---------- */
+.sh-empty-banner{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:14px 14px;
+  border:1px dashed #DCC9A2;border-radius:14px;background:#FBF8EF;text-align:left}
+.sh-empty-banner span{flex:1;min-width:0}
+.sh-empty-banner b{display:block;font-family:var(--serif);font-size:13px;color:#8A7E68;font-weight:700}
+.sh-empty-banner em{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--gold-d);font-weight:800}
+.sh-empty-banner i{flex:0 0 auto;font-style:normal;color:#C6A96E;font-size:16px}
+.sh-hidden{display:none}
+.sh-more{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #E2D3AE;border-radius:12px;
+  background:#FFFDF8;font-size:11.5px;font-weight:800;color:var(--gold-d)}
