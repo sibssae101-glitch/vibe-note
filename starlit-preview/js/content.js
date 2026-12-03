@@ -225,8 +225,7 @@
       '<div class="signchips" style="margin-top:8px">' + S.SIGNS.map(function (id) {
         return '<a class="signchip" href="free/' + id + '.html">' + S.SIGN_KO[id].replace('자리', '') + '</a>';
       }).join('') + '</div></div>';
-    var cross = '<a class="crosslink" href="list.html?c=love"><span>궁합</span>' +
-      '<b>상대 별자리와의 궁합 보기</b><i>두 사람의 별을 겹쳐 읽습니다 ›</i></a>';
+    var cross = '';
 
     return {
       free: free,
@@ -238,7 +237,8 @@
         root.addEventListener('click', function (e) {
           var c = e.target.closest('[data-sign]');
           if (!c) return;
-          location.href = 'detail.html?p=sign&s=' + c.getAttribute('data-sign');
+          var id = c.getAttribute('data-sign');
+          if (window.STARLIT_PICK_SIGN) window.STARLIT_PICK_SIGN(id);
         });
       }
     };

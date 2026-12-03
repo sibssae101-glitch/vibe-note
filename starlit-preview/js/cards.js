@@ -5,7 +5,7 @@ window.TAROT78 =[
 "num": 0,
 "ko": "바보",
 "kw": "첫걸음 · 가벼운 짐",
-"art": "assets/img/tarot-cards/00-maj_0.jpg",
+"art": "assets/img/tarot-art/00-maj_0.jpg",
 "line": "가벼운 짐",
 "daily": [
 "바보는 아무것도 정해지지 않은 자리에서 한 발을 내딛는 카드입니다.",
@@ -28,7 +28,7 @@ window.TAROT78 =[
 "num": 1,
 "ko": "마법사",
 "kw": "가진 도구 · 시작의 손",
-"art": "assets/img/tarot-cards/01-maj_I.jpg",
+"art": "assets/img/tarot-art/01-maj_I.jpg",
 "line": "시작의 손",
 "daily": [
 "마법사는 이미 가진 것으로 시작하는 카드입니다.",
@@ -51,7 +51,7 @@ window.TAROT78 =[
 "num": 2,
 "ko": "여사제",
 "kw": "침묵 · 아직 드러나지 않은 것",
-"art": "assets/img/tarot-cards/02-maj_II.jpg",
+"art": "assets/img/tarot-art/02-maj_II.jpg",
 "line": "직관",
 "daily": [
 "여사제는 말하지 않고 아는 것을 그립니다.",
@@ -74,7 +74,7 @@ window.TAROT78 =[
 "num": 3,
 "ko": "여황제",
 "kw": "돌봄 · 자라남",
-"art": "assets/img/tarot-cards/03-maj_III.jpg",
+"art": "assets/img/tarot-art/03-maj_III.jpg",
 "line": "자라남",
 "daily": [
 "여황제는 돌보는 일이 곧 자라는 일이라는 카드입니다.",
@@ -97,7 +97,7 @@ window.TAROT78 =[
 "num": 4,
 "ko": "황제",
 "kw": "자리 · 규칙",
-"art": "assets/img/tarot-cards/04-maj_IV.jpg",
+"art": "assets/img/tarot-art/04-maj_IV.jpg",
 "line": "경계",
 "daily": [
 "황제는 경계를 세우는 카드입니다.",
@@ -120,7 +120,7 @@ window.TAROT78 =[
 "num": 5,
 "ko": "교황",
 "kw": "배움 · 물려받은 방식",
-"art": "assets/img/tarot-cards/05-maj_V.jpg",
+"art": "assets/img/tarot-art/05-maj_V.jpg",
 "line": "전통",
 "daily": [
 "교황은 혼자 알아낸 것보다 배워 온 것을 쓰는 카드입니다.",
@@ -143,7 +143,7 @@ window.TAROT78 =[
 "num": 6,
 "ko": "연인",
 "kw": "선택 · 마음의 방향",
-"art": "assets/img/tarot-cards/06-maj_VI.jpg",
+"art": "assets/img/tarot-art/06-maj_VI.jpg",
 "line": "마음의 방향",
 "daily": [
 "연인은 둘 중 하나를 고르는 카드입니다.",
@@ -166,7 +166,7 @@ window.TAROT78 =[
 "num": 7,
 "ko": "전차",
 "kw": "전진 · 두 힘의 결속",
-"art": "assets/img/tarot-cards/07-maj_VII.jpg",
+"art": "assets/img/tarot-art/07-maj_VII.jpg",
 "line": "전진",
 "daily": [
 "전차는 서로 다른 두 힘을 한 방향으로 모는 카드입니다.",
@@ -189,7 +189,7 @@ window.TAROT78 =[
 "num": 8,
 "ko": "힘",
 "kw": "다스림 · 부드러운 용기",
-"art": "assets/img/tarot-cards/08-maj_VIII.jpg",
+"art": "assets/img/tarot-art/08-maj_VIII.jpg",
 "line": "다스림",
 "daily": [
 "힘은 사자 입을 손으로 다스리는 그림입니다.",
@@ -212,7 +212,7 @@ window.TAROT78 =[
 "num": 9,
 "ko": "은둔자",
 "kw": "혼자 걷기 · 등불",
-"art": "assets/img/tarot-cards/09-maj_IX.jpg",
+"art": "assets/img/tarot-art/09-maj_IX.jpg",
 "line": "등불",
 "daily": [
 "은둔자는 무리에서 한 걸음 물러나 자기 등불을 드는 카드입니다.",
@@ -235,7 +235,7 @@ window.TAROT78 =[
 "num": 10,
 "ko": "운명의 수레바퀴",
 "kw": "전환 · 도는 흐름",
-"art": "assets/img/tarot-cards/10-maj_X.jpg",
+"art": "assets/img/tarot-art/10-maj_X.jpg",
 "line": "한 바퀴",
 "daily": [
 "운명의 수레바퀴는 국면이 한 바퀴 도는 카드입니다.",
@@ -258,7 +258,7 @@ window.TAROT78 =[
 "num": 11,
 "ko": "정의",
 "kw": "저울 · 판단",
-"art": "assets/img/tarot-cards/11-maj_XI.jpg",
+"art": "assets/img/tarot-art/11-maj_XI.jpg",
 "line": "사실",
 "daily": [
 "정의는 감정이 아니라 사실을 저울에 올리는 카드입니다.",
@@ -281,7 +281,7 @@ window.TAROT78 =[
 "num": 12,
 "ko": "매달린 사람",
 "kw": "멈춤 · 거꾸로 보기",
-"art": "assets/img/tarot-cards/12-maj_XII.jpg",
+"art": "assets/img/tarot-art/12-maj_XII.jpg",
 "line": "다른 각도",
 "daily": [
 "매달린 사람은 거꾸로 매달려 세상을 다른 각도로 보는 카드입니다.",
@@ -304,7 +304,7 @@ window.TAROT78 =[
 "num": 13,
 "ko": "죽음",
 "kw": "끝과 시작 · 접기",
-"art": "assets/img/tarot-cards/13-maj_XIII.jpg",
+"art": "assets/img/tarot-art/13-maj_XIII.jpg",
 "line": "다음 계절",
 "daily": [
 "죽음 카드는 사람의 끝이 아니라 계절의 끝을 말합니다.",
@@ -327,7 +327,7 @@ window.TAROT78 =[
 "num": 14,
 "ko": "절제",
 "kw": "섞기 · 알맞음",
-"art": "assets/img/tarot-cards/14-maj_XIV.jpg",
+"art": "assets/img/tarot-art/14-maj_XIV.jpg",
 "line": "알맞음",
 "daily": [
 "절제는 두 컵 사이로 물을 옮기는 카드입니다.",
@@ -350,7 +350,7 @@ window.TAROT78 =[
 "num": 15,
 "ko": "악마",
 "kw": "족쇄 · 습관",
-"art": "assets/img/tarot-cards/15-maj_XV.jpg",
+"art": "assets/img/tarot-art/15-maj_XV.jpg",
 "line": "습관",
 "daily": [
 "악마는 족쇄를 스스로 차고 있는 그림입니다.",
@@ -373,7 +373,7 @@ window.TAROT78 =[
 "num": 16,
 "ko": "탑",
 "kw": "무너짐 · 드러남",
-"art": "assets/img/tarot-cards/16-maj_XVI.jpg",
+"art": "assets/img/tarot-art/16-maj_XVI.jpg",
 "line": "드러남",
 "daily": [
 "탑은 오래 쌓은 것이 한 번에 드러나는 카드입니다.",
@@ -396,7 +396,7 @@ window.TAROT78 =[
 "num": 17,
 "ko": "별",
 "kw": "희망 · 맑아짐",
-"art": "assets/img/tarot-cards/17-maj_XVII.jpg",
+"art": "assets/img/tarot-art/17-maj_XVII.jpg",
 "line": "붓는 손",
 "daily": [
 "별은 한 사람이 두 항아리로 물을 붓고 있는 카드입니다.",
@@ -419,7 +419,7 @@ window.TAROT78 =[
 "num": 18,
 "ko": "달",
 "kw": "안개 · 흐린 길",
-"art": "assets/img/tarot-cards/18-maj_XVIII.jpg",
+"art": "assets/img/tarot-art/18-maj_XVIII.jpg",
 "line": "직관",
 "daily": [
 "달은 흐릿한 것을 흐릿한 채로 두고 지나가는 카드입니다.",
@@ -442,7 +442,7 @@ window.TAROT78 =[
 "num": 19,
 "ko": "해",
 "kw": "드러남 · 밝음",
-"art": "assets/img/tarot-cards/19-maj_XIX.jpg",
+"art": "assets/img/tarot-art/19-maj_XIX.jpg",
 "line": "따뜻함",
 "daily": [
 "해는 숨기지 않아도 되는 자리를 그립니다.",
@@ -465,7 +465,7 @@ window.TAROT78 =[
 "num": 20,
 "ko": "심판",
 "kw": "부름 · 다시 보기",
-"art": "assets/img/tarot-cards/20-maj_XX.jpg",
+"art": "assets/img/tarot-art/20-maj_XX.jpg",
 "line": "다시 부름",
 "daily": [
 "심판은 새로 시작하는 카드가 아니라 지나온 것을 인정하는 카드입니다.",
@@ -488,7 +488,7 @@ window.TAROT78 =[
 "num": 21,
 "ko": "세계",
 "kw": "완성 · 한 바퀴",
-"art": "assets/img/tarot-cards/21-maj_XXI.jpg",
+"art": "assets/img/tarot-art/21-maj_XXI.jpg",
 "line": "한 바퀴",
 "daily": [
 "세계는 한 바퀴를 다 돌아 문을 나서는 카드입니다.",
@@ -511,7 +511,7 @@ window.TAROT78 =[
 "num": 1,
 "ko": "완드 에이스",
 "kw": "불씨 · 시작의 충동",
-"art": "assets/img/tarot-cards/22-wands_a.jpg",
+"art": "assets/img/tarot-art/22-wands_a.jpg",
 "line": "의욕과 일의 시작",
 "daily": [
 "의욕과 일 쪽에서 그 자리의 문이 막 열린 상태입니다.",
@@ -533,7 +533,7 @@ window.TAROT78 =[
 "num": 2,
 "ko": "완드 2",
 "kw": "계획 · 넓히기 전",
-"art": "assets/img/tarot-cards/23-wands_2.jpg",
+"art": "assets/img/tarot-art/23-wands_2.jpg",
 "line": "의욕과 일의 균형",
 "daily": [
 "의욕과 일 쪽에서 두 가지 사이에 서 있는 상태입니다.",
@@ -555,7 +555,7 @@ window.TAROT78 =[
 "num": 3,
 "ko": "완드 3",
 "kw": "멀리 보기 · 배가 오는 중",
-"art": "assets/img/tarot-cards/24-wands_3.jpg",
+"art": "assets/img/tarot-art/24-wands_3.jpg",
 "line": "의욕과 일의 확장",
 "daily": [
 "의욕과 일 쪽에서 한 사람에서 여럿으로 번지는 상태입니다.",
@@ -577,7 +577,7 @@ window.TAROT78 =[
 "num": 4,
 "ko": "완드 4",
 "kw": "자리 잡기 · 작은 축하",
-"art": "assets/img/tarot-cards/25-wands_4.jpg",
+"art": "assets/img/tarot-art/25-wands_4.jpg",
 "line": "의욕과 일의 고정",
 "daily": [
 "의욕과 일 쪽에서 자리를 굳히고 지키는 상태입니다.",
@@ -599,7 +599,7 @@ window.TAROT78 =[
 "num": 5,
 "ko": "완드 5",
 "kw": "겨루기 · 서로 다른 힘",
-"art": "assets/img/tarot-cards/26-wands_5.jpg",
+"art": "assets/img/tarot-art/26-wands_5.jpg",
 "line": "의욕과 일의 부족",
 "daily": [
 "의욕과 일 쪽에서 무언가 빠져 있다고 느끼는 상태입니다.",
@@ -621,7 +621,7 @@ window.TAROT78 =[
 "num": 6,
 "ko": "완드 6",
 "kw": "인정 · 앞에 서기",
-"art": "assets/img/tarot-cards/27-wands_6.jpg",
+"art": "assets/img/tarot-art/27-wands_6.jpg",
 "line": "의욕과 일의 나눔",
 "daily": [
 "의욕과 일 쪽에서 주고받음이 오가는 상태입니다.",
@@ -643,7 +643,7 @@ window.TAROT78 =[
 "num": 7,
 "ko": "완드 7",
 "kw": "지키기 · 높은 자리",
-"art": "assets/img/tarot-cards/28-wands_7.jpg",
+"art": "assets/img/tarot-art/28-wands_7.jpg",
 "line": "의욕과 일의 평가",
 "daily": [
 "의욕과 일 쪽에서 무엇이 참인지 가려 보는 상태입니다.",
@@ -665,7 +665,7 @@ window.TAROT78 =[
 "num": 8,
 "ko": "완드 8",
 "kw": "속도 · 한꺼번에 오는 소식",
-"art": "assets/img/tarot-cards/29-wands_8.jpg",
+"art": "assets/img/tarot-art/29-wands_8.jpg",
 "line": "의욕과 일의 집중",
 "daily": [
 "의욕과 일 쪽에서 한 곳으로 힘이 모이는 상태입니다.",
@@ -687,7 +687,7 @@ window.TAROT78 =[
 "num": 9,
 "ko": "완드 9",
 "kw": "버팀 · 마지막 한 걸음",
-"art": "assets/img/tarot-cards/30-wands_9.jpg",
+"art": "assets/img/tarot-art/30-wands_9.jpg",
 "line": "의욕과 일의 성숙",
 "daily": [
 "의욕과 일 쪽에서 거의 다 온 상태입니다.",
@@ -709,7 +709,7 @@ window.TAROT78 =[
 "num": 10,
 "ko": "완드 10",
 "kw": "무거운 짐 · 다 짊어짐",
-"art": "assets/img/tarot-cards/31-wands_10.jpg",
+"art": "assets/img/tarot-art/31-wands_10.jpg",
 "line": "의욕과 일의 완결",
 "daily": [
 "의욕과 일 쪽에서 한 바퀴가 닫히는 상태입니다.",
@@ -731,7 +731,7 @@ window.TAROT78 =[
 "num": 11,
 "ko": "완드 시종",
 "kw": "소식 · 새로운 흥미",
-"art": "assets/img/tarot-cards/32-wands_p.jpg",
+"art": "assets/img/tarot-art/32-wands_p.jpg",
 "line": "의욕과 일의 소식",
 "daily": [
 "의욕과 일 쪽에서 작은 소식이 들어오는 상태입니다.",
@@ -753,7 +753,7 @@ window.TAROT78 =[
 "num": 12,
 "ko": "완드 기사",
 "kw": "돌진 · 뜨거운 추진",
-"art": "assets/img/tarot-cards/33-wands_n.jpg",
+"art": "assets/img/tarot-art/33-wands_n.jpg",
 "line": "의욕과 일의 움직임",
 "daily": [
 "의욕과 일 쪽에서 한 방향으로 달려가는 상태입니다.",
@@ -775,7 +775,7 @@ window.TAROT78 =[
 "num": 13,
 "ko": "완드 여왕",
 "kw": "당당함 · 따뜻한 중심",
-"art": "assets/img/tarot-cards/34-wands_q.jpg",
+"art": "assets/img/tarot-art/34-wands_q.jpg",
 "line": "의욕과 일의 품음",
 "daily": [
 "의욕과 일 쪽에서 안으로 깊게 들어가는 상태입니다.",
@@ -797,7 +797,7 @@ window.TAROT78 =[
 "num": 14,
 "ko": "완드 왕",
 "kw": "비전 · 방향 제시",
-"art": "assets/img/tarot-cards/35-wands_k.jpg",
+"art": "assets/img/tarot-art/35-wands_k.jpg",
 "line": "의욕과 일의 다스림",
 "daily": [
 "의욕과 일 쪽에서 밖으로 드러나 이끄는 상태입니다.",
@@ -819,7 +819,7 @@ window.TAROT78 =[
 "num": 1,
 "ko": "컵 에이스",
 "kw": "마음의 시작 · 넘치는 감정",
-"art": "assets/img/tarot-cards/36-cups_a.jpg",
+"art": "assets/img/tarot-art/36-cups_a.jpg",
 "line": "감정과 관계의 시작",
 "daily": [
 "감정과 관계 쪽에서 그 자리의 문이 막 열린 상태입니다.",
@@ -841,7 +841,7 @@ window.TAROT78 =[
 "num": 2,
 "ko": "컵 2",
 "kw": "마주 봄 · 통하는 사이",
-"art": "assets/img/tarot-cards/37-cups_2.jpg",
+"art": "assets/img/tarot-art/37-cups_2.jpg",
 "line": "감정과 관계의 균형",
 "daily": [
 "감정과 관계 쪽에서 두 가지 사이에 서 있는 상태입니다.",
@@ -863,7 +863,7 @@ window.TAROT78 =[
 "num": 3,
 "ko": "컵 3",
 "kw": "함께 기쁨 · 축하",
-"art": "assets/img/tarot-cards/38-cups_3.jpg",
+"art": "assets/img/tarot-art/38-cups_3.jpg",
 "line": "감정과 관계의 확장",
 "daily": [
 "감정과 관계 쪽에서 한 사람에서 여럿으로 번지는 상태입니다.",
@@ -885,7 +885,7 @@ window.TAROT78 =[
 "num": 4,
 "ko": "컵 4",
 "kw": "권태 · 못 본 것",
-"art": "assets/img/tarot-cards/39-cups_4.jpg",
+"art": "assets/img/tarot-art/39-cups_4.jpg",
 "line": "감정과 관계의 고정",
 "daily": [
 "감정과 관계 쪽에서 자리를 굳히고 지키는 상태입니다.",
@@ -907,7 +907,7 @@ window.TAROT78 =[
 "num": 5,
 "ko": "컵 5",
 "kw": "상실 · 남은 두 잔",
-"art": "assets/img/tarot-cards/40-cups_5.jpg",
+"art": "assets/img/tarot-art/40-cups_5.jpg",
 "line": "감정과 관계의 부족",
 "daily": [
 "감정과 관계 쪽에서 무언가 빠져 있다고 느끼는 상태입니다.",
@@ -929,7 +929,7 @@ window.TAROT78 =[
 "num": 6,
 "ko": "컵 6",
 "kw": "그리움 · 오래된 온기",
-"art": "assets/img/tarot-cards/41-cups_6.jpg",
+"art": "assets/img/tarot-art/41-cups_6.jpg",
 "line": "감정과 관계의 나눔",
 "daily": [
 "감정과 관계 쪽에서 주고받음이 오가는 상태입니다.",
@@ -951,7 +951,7 @@ window.TAROT78 =[
 "num": 7,
 "ko": "컵 7",
 "kw": "많은 선택 · 환상",
-"art": "assets/img/tarot-cards/42-cups_7.jpg",
+"art": "assets/img/tarot-art/42-cups_7.jpg",
 "line": "감정과 관계의 평가",
 "daily": [
 "감정과 관계 쪽에서 무엇이 참인지 가려 보는 상태입니다.",
@@ -973,7 +973,7 @@ window.TAROT78 =[
 "num": 8,
 "ko": "컵 8",
 "kw": "떠남 · 더 나은 곳으로",
-"art": "assets/img/tarot-cards/43-cups_8.jpg",
+"art": "assets/img/tarot-art/43-cups_8.jpg",
 "line": "감정과 관계의 집중",
 "daily": [
 "감정과 관계 쪽에서 한 곳으로 힘이 모이는 상태입니다.",
@@ -995,7 +995,7 @@ window.TAROT78 =[
 "num": 9,
 "ko": "컵 9",
 "kw": "만족 · 원하던 것",
-"art": "assets/img/tarot-cards/44-cups_9.jpg",
+"art": "assets/img/tarot-art/44-cups_9.jpg",
 "line": "감정과 관계의 성숙",
 "daily": [
 "감정과 관계 쪽에서 거의 다 온 상태입니다.",
@@ -1017,7 +1017,7 @@ window.TAROT78 =[
 "num": 10,
 "ko": "컵 10",
 "kw": "온기 · 함께 있는 자리",
-"art": "assets/img/tarot-cards/45-cups_10.jpg",
+"art": "assets/img/tarot-art/45-cups_10.jpg",
 "line": "감정과 관계의 완결",
 "daily": [
 "감정과 관계 쪽에서 한 바퀴가 닫히는 상태입니다.",
@@ -1039,7 +1039,7 @@ window.TAROT78 =[
 "num": 11,
 "ko": "컵 시종",
 "kw": "서툰 마음 · 작은 소식",
-"art": "assets/img/tarot-cards/46-cups_p.jpg",
+"art": "assets/img/tarot-art/46-cups_p.jpg",
 "line": "감정과 관계의 소식",
 "daily": [
 "감정과 관계 쪽에서 작은 소식이 들어오는 상태입니다.",
@@ -1061,7 +1061,7 @@ window.TAROT78 =[
 "num": 12,
 "ko": "컵 기사",
 "kw": "청하는 마음 · 다정한 제안",
-"art": "assets/img/tarot-cards/47-cups_n.jpg",
+"art": "assets/img/tarot-art/47-cups_n.jpg",
 "line": "감정과 관계의 움직임",
 "daily": [
 "감정과 관계 쪽에서 한 방향으로 달려가는 상태입니다.",
@@ -1083,7 +1083,7 @@ window.TAROT78 =[
 "num": 13,
 "ko": "컵 여왕",
 "kw": "공감 · 깊은 이해",
-"art": "assets/img/tarot-cards/48-cups_q.jpg",
+"art": "assets/img/tarot-art/48-cups_q.jpg",
 "line": "감정과 관계의 품음",
 "daily": [
 "감정과 관계 쪽에서 안으로 깊게 들어가는 상태입니다.",
@@ -1105,7 +1105,7 @@ window.TAROT78 =[
 "num": 14,
 "ko": "컵 왕",
 "kw": "감정의 균형 · 성숙한 마음",
-"art": "assets/img/tarot-cards/49-cups_k.jpg",
+"art": "assets/img/tarot-art/49-cups_k.jpg",
 "line": "감정과 관계의 다스림",
 "daily": [
 "감정과 관계 쪽에서 밖으로 드러나 이끄는 상태입니다.",
@@ -1127,7 +1127,7 @@ window.TAROT78 =[
 "num": 1,
 "ko": "소드 에이스",
 "kw": "선명한 생각 · 진실의 칼",
-"art": "assets/img/tarot-cards/50-swords_a.jpg",
+"art": "assets/img/tarot-art/50-swords_a.jpg",
 "line": "생각과 말의 시작",
 "daily": [
 "생각과 말 쪽에서 그 자리의 문이 막 열린 상태입니다.",
@@ -1149,7 +1149,7 @@ window.TAROT78 =[
 "num": 2,
 "ko": "소드 2",
 "kw": "두 길 · 눈 감은 선택",
-"art": "assets/img/tarot-cards/51-swords_2.jpg",
+"art": "assets/img/tarot-art/51-swords_2.jpg",
 "line": "생각과 말의 균형",
 "daily": [
 "생각과 말 쪽에서 두 가지 사이에 서 있는 상태입니다.",
@@ -1171,7 +1171,7 @@ window.TAROT78 =[
 "num": 3,
 "ko": "소드 3",
 "kw": "아픈 진실 · 상처",
-"art": "assets/img/tarot-cards/52-swords_3.jpg",
+"art": "assets/img/tarot-art/52-swords_3.jpg",
 "line": "생각과 말의 확장",
 "daily": [
 "생각과 말 쪽에서 한 사람에서 여럿으로 번지는 상태입니다.",
@@ -1193,7 +1193,7 @@ window.TAROT78 =[
 "num": 4,
 "ko": "소드 4",
 "kw": "쉼 · 회복",
-"art": "assets/img/tarot-cards/53-swords_4.jpg",
+"art": "assets/img/tarot-art/53-swords_4.jpg",
 "line": "생각과 말의 고정",
 "daily": [
 "생각과 말 쪽에서 자리를 굳히고 지키는 상태입니다.",
@@ -1215,7 +1215,7 @@ window.TAROT78 =[
 "num": 5,
 "ko": "소드 5",
 "kw": "이기고도 진 · 승부",
-"art": "assets/img/tarot-cards/54-swords_5.jpg",
+"art": "assets/img/tarot-art/54-swords_5.jpg",
 "line": "생각과 말의 부족",
 "daily": [
 "생각과 말 쪽에서 무언가 빠져 있다고 느끼는 상태입니다.",
@@ -1237,7 +1237,7 @@ window.TAROT78 =[
 "num": 6,
 "ko": "소드 6",
 "kw": "옮겨감 · 조용한 이동",
-"art": "assets/img/tarot-cards/55-swords_6.jpg",
+"art": "assets/img/tarot-art/55-swords_6.jpg",
 "line": "생각과 말의 나눔",
 "daily": [
 "생각과 말 쪽에서 주고받음이 오가는 상태입니다.",
@@ -1259,7 +1259,7 @@ window.TAROT78 =[
 "num": 7,
 "ko": "소드 7",
 "kw": "숨은 셈 · 돌아가는 길",
-"art": "assets/img/tarot-cards/56-swords_7.jpg",
+"art": "assets/img/tarot-art/56-swords_7.jpg",
 "line": "생각과 말의 평가",
 "daily": [
 "생각과 말 쪽에서 무엇이 참인지 가려 보는 상태입니다.",
@@ -1281,7 +1281,7 @@ window.TAROT78 =[
 "num": 8,
 "ko": "소드 8",
 "kw": "묶임 · 스스로 만든 벽",
-"art": "assets/img/tarot-cards/57-swords_8.jpg",
+"art": "assets/img/tarot-art/57-swords_8.jpg",
 "line": "생각과 말의 집중",
 "daily": [
 "생각과 말 쪽에서 한 곳으로 힘이 모이는 상태입니다.",
@@ -1303,7 +1303,7 @@ window.TAROT78 =[
 "num": 9,
 "ko": "소드 9",
 "kw": "밤의 걱정 · 커진 생각",
-"art": "assets/img/tarot-cards/58-swords_9.jpg",
+"art": "assets/img/tarot-art/58-swords_9.jpg",
 "line": "생각과 말의 성숙",
 "daily": [
 "생각과 말 쪽에서 거의 다 온 상태입니다.",
@@ -1325,7 +1325,7 @@ window.TAROT78 =[
 "num": 10,
 "ko": "소드 10",
 "kw": "끝 · 더 내려갈 곳 없음",
-"art": "assets/img/tarot-cards/59-swords_10.jpg",
+"art": "assets/img/tarot-art/59-swords_10.jpg",
 "line": "생각과 말의 완결",
 "daily": [
 "생각과 말 쪽에서 한 바퀴가 닫히는 상태입니다.",
@@ -1347,7 +1347,7 @@ window.TAROT78 =[
 "num": 11,
 "ko": "소드 시종",
 "kw": "지켜보기 · 호기심과 경계",
-"art": "assets/img/tarot-cards/60-swords_p.jpg",
+"art": "assets/img/tarot-art/60-swords_p.jpg",
 "line": "생각과 말의 소식",
 "daily": [
 "생각과 말 쪽에서 작은 소식이 들어오는 상태입니다.",
@@ -1369,7 +1369,7 @@ window.TAROT78 =[
 "num": 12,
 "ko": "소드 기사",
 "kw": "직진 · 빠른 말",
-"art": "assets/img/tarot-cards/61-swords_n.jpg",
+"art": "assets/img/tarot-art/61-swords_n.jpg",
 "line": "생각과 말의 움직임",
 "daily": [
 "생각과 말 쪽에서 한 방향으로 달려가는 상태입니다.",
@@ -1391,7 +1391,7 @@ window.TAROT78 =[
 "num": 13,
 "ko": "소드 여왕",
 "kw": "냉정한 판단 · 명료함",
-"art": "assets/img/tarot-cards/62-swords_q.jpg",
+"art": "assets/img/tarot-art/62-swords_q.jpg",
 "line": "생각과 말의 품음",
 "daily": [
 "생각과 말 쪽에서 안으로 깊게 들어가는 상태입니다.",
@@ -1413,7 +1413,7 @@ window.TAROT78 =[
 "num": 14,
 "ko": "소드 왕",
 "kw": "원칙 · 판단의 자리",
-"art": "assets/img/tarot-cards/63-swords_k.jpg",
+"art": "assets/img/tarot-art/63-swords_k.jpg",
 "line": "생각과 말의 다스림",
 "daily": [
 "생각과 말 쪽에서 밖으로 드러나 이끄는 상태입니다.",
@@ -1435,7 +1435,7 @@ window.TAROT78 =[
 "num": 1,
 "ko": "펜타클 에이스",
 "kw": "씨앗 · 현실의 기회",
-"art": "assets/img/tarot-cards/64-pentacles_a.jpg",
+"art": "assets/img/tarot-art/64-pentacles_a.jpg",
 "line": "생활과 돈의 시작",
 "daily": [
 "생활과 돈 쪽에서 그 자리의 문이 막 열린 상태입니다.",
@@ -1457,7 +1457,7 @@ window.TAROT78 =[
 "num": 2,
 "ko": "펜타클 2",
 "kw": "저울질 · 두 가지 사이",
-"art": "assets/img/tarot-cards/65-pentacles_2.jpg",
+"art": "assets/img/tarot-art/65-pentacles_2.jpg",
 "line": "생활과 돈의 균형",
 "daily": [
 "생활과 돈 쪽에서 두 가지 사이에 서 있는 상태입니다.",
@@ -1479,7 +1479,7 @@ window.TAROT78 =[
 "num": 3,
 "ko": "펜타클 3",
 "kw": "함께 짓기 · 역할",
-"art": "assets/img/tarot-cards/66-pentacles_3.jpg",
+"art": "assets/img/tarot-art/66-pentacles_3.jpg",
 "line": "생활과 돈의 확장",
 "daily": [
 "생활과 돈 쪽에서 한 사람에서 여럿으로 번지는 상태입니다.",
@@ -1501,7 +1501,7 @@ window.TAROT78 =[
 "num": 4,
 "ko": "펜타클 4",
 "kw": "쥐고 있기 · 지킴",
-"art": "assets/img/tarot-cards/67-pentacles_4.jpg",
+"art": "assets/img/tarot-art/67-pentacles_4.jpg",
 "line": "생활과 돈의 고정",
 "daily": [
 "생활과 돈 쪽에서 자리를 굳히고 지키는 상태입니다.",
@@ -1523,7 +1523,7 @@ window.TAROT78 =[
 "num": 5,
 "ko": "펜타클 5",
 "kw": "어려운 시기 · 곁의 도움",
-"art": "assets/img/tarot-cards/68-pentacles_5.jpg",
+"art": "assets/img/tarot-art/68-pentacles_5.jpg",
 "line": "생활과 돈의 부족",
 "daily": [
 "생활과 돈 쪽에서 무언가 빠져 있다고 느끼는 상태입니다.",
@@ -1545,7 +1545,7 @@ window.TAROT78 =[
 "num": 6,
 "ko": "펜타클 6",
 "kw": "나눔 · 주고받음",
-"art": "assets/img/tarot-cards/69-pentacles_6.jpg",
+"art": "assets/img/tarot-art/69-pentacles_6.jpg",
 "line": "생활과 돈의 나눔",
 "daily": [
 "생활과 돈 쪽에서 주고받음이 오가는 상태입니다.",
@@ -1567,7 +1567,7 @@ window.TAROT78 =[
 "num": 7,
 "ko": "펜타클 7",
 "kw": "기다림 · 자라는 중",
-"art": "assets/img/tarot-cards/70-pentacles_7.jpg",
+"art": "assets/img/tarot-art/70-pentacles_7.jpg",
 "line": "생활과 돈의 평가",
 "daily": [
 "생활과 돈 쪽에서 무엇이 참인지 가려 보는 상태입니다.",
@@ -1589,7 +1589,7 @@ window.TAROT78 =[
 "num": 8,
 "ko": "펜타클 8",
 "kw": "익히기 · 반복",
-"art": "assets/img/tarot-cards/71-pentacles_8.jpg",
+"art": "assets/img/tarot-art/71-pentacles_8.jpg",
 "line": "생활과 돈의 집중",
 "daily": [
 "생활과 돈 쪽에서 한 곳으로 힘이 모이는 상태입니다.",
@@ -1611,7 +1611,7 @@ window.TAROT78 =[
 "num": 9,
 "ko": "펜타클 9",
 "kw": "스스로 누림 · 자립",
-"art": "assets/img/tarot-cards/72-pentacles_9.jpg",
+"art": "assets/img/tarot-art/72-pentacles_9.jpg",
 "line": "생활과 돈의 성숙",
 "daily": [
 "생활과 돈 쪽에서 거의 다 온 상태입니다.",
@@ -1633,7 +1633,7 @@ window.TAROT78 =[
 "num": 10,
 "ko": "펜타클 10",
 "kw": "오래 쌓은 것 · 함께 있는 자리",
-"art": "assets/img/tarot-cards/73-pentacles_10.jpg",
+"art": "assets/img/tarot-art/73-pentacles_10.jpg",
 "line": "생활과 돈의 완결",
 "daily": [
 "생활과 돈 쪽에서 한 바퀴가 닫히는 상태입니다.",
@@ -1655,7 +1655,7 @@ window.TAROT78 =[
 "num": 11,
 "ko": "펜타클 시종",
 "kw": "배움의 첫걸음 · 관찰",
-"art": "assets/img/tarot-cards/74-pentacles_p.jpg",
+"art": "assets/img/tarot-art/74-pentacles_p.jpg",
 "line": "생활과 돈의 소식",
 "daily": [
 "생활과 돈 쪽에서 작은 소식이 들어오는 상태입니다.",
@@ -1677,7 +1677,7 @@ window.TAROT78 =[
 "num": 12,
 "ko": "펜타클 기사",
 "kw": "꾸준함 · 한 걸음씩",
-"art": "assets/img/tarot-cards/75-pentacles_n.jpg",
+"art": "assets/img/tarot-art/75-pentacles_n.jpg",
 "line": "생활과 돈의 움직임",
 "daily": [
 "생활과 돈 쪽에서 한 방향으로 달려가는 상태입니다.",
@@ -1699,7 +1699,7 @@ window.TAROT78 =[
 "num": 13,
 "ko": "펜타클 여왕",
 "kw": "살림의 지혜 · 돌봄",
-"art": "assets/img/tarot-cards/76-pentacles_q.jpg",
+"art": "assets/img/tarot-art/76-pentacles_q.jpg",
 "line": "생활과 돈의 품음",
 "daily": [
 "생활과 돈 쪽에서 안으로 깊게 들어가는 상태입니다.",
@@ -1721,7 +1721,7 @@ window.TAROT78 =[
 "num": 14,
 "ko": "펜타클 왕",
 "kw": "안정된 자리 · 성취",
-"art": "assets/img/tarot-cards/77-pentacles_k.jpg",
+"art": "assets/img/tarot-art/77-pentacles_k.jpg",
 "line": "생활과 돈의 다스림",
 "daily": [
 "생활과 돈 쪽에서 밖으로 드러나 이끄는 상태입니다.",

@@ -283,7 +283,7 @@ body.lock{overflow:hidden}
   line-height:1.7;color:#5C6B58;margin-top:12px}
 
 @media (min-width:600px){
-  .main{padding:22px 20px 46px}
+  .main{padding:22px 18px 46px}
   h1{font-size:29px}
   .grid{gap:12px}
   .tile-art{height:168px}

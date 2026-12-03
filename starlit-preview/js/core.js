@@ -216,8 +216,8 @@
   function birthFormHTML(opts) {
     opts = opts || {};
     var b = opts.value || {};
-    var years = '';
-    for (var y = 2012; y >= 1930; y--) years += '<option value="' + y + '"' + (+b.y === y ? ' selected' : '') + '>' + y + '년</option>';
+    var years = '', selY = +b.y || 1990;
+    for (var y = 2012; y >= 1930; y--) years += '<option value="' + y + '"' + (selY === y ? ' selected' : '') + '>' + y + '년</option>';
     var months = '';
     for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (+b.m === m ? ' selected' : '') + '>' + m + '월</option>';
     var days = '';

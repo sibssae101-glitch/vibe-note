@@ -1,67 +1,60 @@
-# 별빛서재 — 무료·유료 결제 시험판 (2026-12-02)
+# 별빛서재 — 한 화면 넘김 (2026-12-03)
 
-다섯 화면만 있습니다. 카테고리가 늘어도 화면은 늘지 않습니다.
+대문에서 축 하나를 고르면, 그 축의 화면이 **한 장씩** 넘어갑니다.
+한 화면에는 그 단계 하나만 남고, 앞 단계의 글은 지웁니다. 페이지 이동은 없습니다(`index.html` 한 장).
 
-| 화면 | 파일 | 하는 일 |
+## 흐름
+
+```
+대문(축 네 개 + 종합 리포트 한 줄)
+  → 출생 정보(처음 한 번만, 브라우저에 저장)
+  → 축 첫 그림
+  → 무료 2~3장 (그 축 콘텐츠만)
+  → 잠금 화면 (여기까지 무료 · 아래부터 유료 + 값 + 목차)
+  → 결제 시트 (금액 → 수단 → 완료)
+  → 유료 장 (원고 한 토막씩)
+  → 끝 화면 (보관함 · 처음으로 · 고지)
+```
+
+## 값 — 확정된 세 값만 씁니다
+
+| 상품 | 값 | 자리 |
 |---|---|---|
-| 대문 | `index.html` | 카테고리 격자 (11개) + 한 줄 소개 |
-| 목록 | `list.html?c=<카테고리>` | 그 카테고리 상품 카드만 |
-| 상세 | `detail.html?p=<상품>` | 앞부분 무료 전문 → 흐림 + 잠금 → 결제 버튼 |
-| 결제 시트 | (상세 위에 뜸) | 금액 · 결제수단 5 · 동의 · 결제 |
-| 보관함 | `library.html` | 결제한 결과 다시 열기 |
+| 오늘의 운세 상세 | 2,900원 | 오늘의 운세 |
+| 내 별자리 해설 | 2,900원 | 별자리 |
+| 내 차트 정밀 | 2,900원 | 내 차트 |
+| 타로 한 장 | 2,900원 | 타로 |
+| 타로 세 장 | 4,900원 | 타로 (풀이가 더 깁니다) |
+| 궁합 | 2,900원 | 내 차트 끝 주제 메뉴 |
+| 연애운 · 직장운 · 재물운 | 각 2,900원 | 내 차트 끝 주제 메뉴 |
+| 종합 리포트 | 19,900원 | 대문 아래 한 줄 (교차 풀이 + PDF) |
 
-## 카테고리 · 값
-
-| 카테고리 | 상품 | 값 |
-|---|---|---|
-| 오늘의 운세 | 오늘의 한 문장 / 오늘의 운세 상세 | 0 / 2,900 |
-| 타로 | 오늘의 카드 / 세 장 타로 | 0 / 4,900 |
-| 사주 · 차트 | 출생차트 정밀 리포트 | 9,900 |
-| 별자리 | 내 별자리 해설 | 0 |
-| 궁합 | 궁합 정밀 + 1년 흐름 | 29,900 |
-| 신년운세 2027 | 2027 신년 운세 | 9,900 |
-| 연애운 · 직장운 · 재물운 | 각 1개 | 4,900 |
-| 주역 | 오늘의 괘 | 2,900 |
-| 자미두수 | 명반 (원고 준비 중) | — |
-
-값은 `js/catalog.js` 한 파일에서만 고칩니다.
+머니팔자의 990원 · 9,900원 · 코인 단가는 쓰지 않습니다. 값은 `js/catalog.js` 한 파일에서만 고칩니다.
 
 ## 파일
 
 ```
-index.html list.html detail.html library.html
-css/app.css                  화면 한 벌
-js/catalog.js                카테고리·상품·값
-js/app.js                    네 화면 그리기 + data/manifest.json 연결
-js/core.js                   출생정보 저장 · 계산 호출 · 원판 SVG · 폼
-js/content.js                오늘 · 별자리 · 차트 · 타로 · 신년
-js/content-love.js           궁합
-js/content-extra.js          연애운 · 직장운 · 재물운 · 주역
-js/paywall.js                결제 시트 (3단: 입력 → 진행 → 완료)
-js/data.js js/planets.js js/houses.js js/cards.js   내장 콘텐츠
-data/daily-lines.js data/synastry/synastry.js       내장 콘텐츠
-engine/astro.js              천체 계산 (VSOP87 · ELP2000 · 플라시두스)
-assets/img/poses · tarot_*   루나 그림 (그대로 사용)
+index.html            한 장 — 화면 틀(머리글 · 본문 · 아래 버튼)
+js/flow.js            화면 넘김 엔진 + 축별 단계
+js/catalog.js         상품·값
+js/core.js            출생정보 저장 · 계산 호출 · 원판 SVG · 폼
+js/content.js         오늘 · 별자리 · 차트 · 세 장 타로
+js/content-real.js    실제 원고 붙이기 (data/content/*.json)
+js/content-love.js    궁합
+js/content-extra.js   연애운 · 직장운 · 재물운
+js/paywall.js         결제 시트 (입력 → 진행 → 완료) · 실제 PG 자리는 주석
+js/share.js           결과 이미지 카드 (피드 4:5 · 스토리 9:16 · 정사각)
+engine/astro.js       천체 계산 · engine/saju.js 사주 만세력
+css/app.css · trial.css · four.css · share.css · flow.css
+assets/img/…         루나 그림 · 타로 78장 · 별자리 12장
+free/*.html           별자리 검색 유입용 정적 글 (앱 흐름 밖)
+terms.html            환불 · 이용 규칙
 ```
-
-## 원고를 갈아 끼우는 자리
-
-`work/별빛서재-콘텐츠/`에서 원고가 오면 아래처럼 두면 화면이 그것으로 바뀝니다.
-
-```
-data/manifest.json   { "romance": "romance.json", "tarot-three": "tarot.json" }
-data/romance.json    { "free": "<html>", "full": "<html>" }
-```
-
-`js/app.js`의 `loadOverride()`가 상품별로 읽습니다. 파일이 없으면 내장 문장으로 그립니다.
 
 ## 실제 결제를 붙일 때
 
-`js/paywall.js`의 `pay()` 안 TODO 자리 한 곳입니다. 서버에서 주문번호·금액을 만들고,
-PG SDK(토스페이먼츠·포트원) 호출 → successUrl에서 서버가 금액을 다시 확인한 뒤 `grant()`.
-
-지금 열림 기록은 `localStorage['starlit.orders']` 하나입니다. 기기를 바꾸거나 저장소를 지우면
-사라지므로, 실제 서비스에서는 회원·주문 DB에 남겨야 재열람이 보장됩니다.
+`js/paywall.js`의 `pay()` 안 TODO 한 곳입니다. 지금은 시험판이라 `localStorage['starlit.orders']`에만
+기록하고 돈은 나가지 않습니다. 서버 주문번호 → PG(토스페이먼츠·포트원) → successUrl에서 금액 재확인 → `grant()`.
 
 ## 지켜야 할 선
 
