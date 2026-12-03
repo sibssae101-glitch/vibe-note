@@ -302,12 +302,6 @@
         '<span class="al-see">우리가 보는 것 — ' + S.esc(s.see) + '</span></td></tr>';
     }).join('');
     return '<div class="el-sec al-sec" id="alchemy">' +
-      '<figure class="al-fig">' +
-        '<img src="' + ALCHEMY_ART + '" width="319" height="480" ' +
-          'alt="' + S.esc(ALCHEMY_ALT) + '" ' +
-          'loading="lazy" decoding="async">' +
-        '<figcaption class="al-fig-k">연금술의 재료와 과정</figcaption>' +
-      '</figure>' +
       '<div class="al-body">' +
       '<p class="el-k">연금술이란</p>' +
       '<h2 class="el-h2">납을 금으로 바꾸는 이야기가 아니에요</h2>' +
