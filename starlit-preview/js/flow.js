@@ -381,7 +381,7 @@
       }).join('') : '') + '</div></div>' +
       /* 이달의 길일 달력 — 홈에서 제거(2026-12-04) */
       /* 같은 별자리 유명인 — 홈에서 제거(2026-12-04), 별자리 카드 안에서 봄 */
-      homeReadingsHTML() +
+      /* 지난 점 다시 보기 — 보관함과 겹쳐 홈에서 제거(2026-12-04) */
       '<button class="st-fullline" type="button" data-axis="full">' +
       '<span><b>종합 리포트</b> — 오늘 · 별자리 · 차트를 한 권으로</span><em>한 권으로 보기 ›</em></button>' +
       '<div class="st-homelinks"><button type="button" data-lib>보관함</button><button type="button" data-install>홈 화면에 추가</button><a href="terms.html">이용 규칙</a></div>' +
