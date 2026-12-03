@@ -288,18 +288,12 @@
     { ko: '응고', en: 'Coagulatio', mean: '다시 단단해져 손에 잡히는 형태가 되는 단계예요. 말이 아니라 결과로 남는 자리죠.', see: '말이 아니라 결과로 남았는지 — 상승궁의 자리에서 봐요.' }
   ];
 
-  /* 대문 히어로 — 마녀 연금술사 그림을 제목 위에 작게 (2026-12-04) */
-  function heroHTML() {
-    return '<figure class="al-hero">' +
-      '<img src="assets/img/witch-alchemist.webp" width="1103" height="1426" loading="eager" decoding="async" ' +
-        'alt="은회색 긴 머리의 마녀 연금술사가 짙은 초록 로브를 입고 작업대 앞에 서 있다. 왼손으로 빛나는 플라스크를 들어 살피고 오른손은 펼친 책 위에 얹었다. 뒤로 아치 창의 초승달과 구리 증류기, 유리병이 놓여 있다.">' +
-      '</figure>' +
-      '<h1 class="st-title al-h1">연금술</h1>';
-  }
+  /* 연금술 화면 그림 — 이 경로 하나만 바꾸면 됩니다 (2026-12-04).
+     지금은 홈 카드와 같은 루나 컷(투명 배경)을 그대로 씁니다. 새 그림이 오면 이 파일만 갈아 끼우면 됩니다. */
+  var ALCHEMY_ART = 'assets/img/luna-cut/pouch.webp';
+  var ALCHEMY_ALT = '마녀 루나가 두 손으로 빛나는 작은 병을 들어 살피는 모습';
 
-  /* ③ '연금술이란' — 마녀 연금술사 그림(assets/img/witch-alchemist.webp)을 배경으로 깐 설명부.
-     그림은 figure로 한 번 크게 보여 주고, 설명부 종이에는 같은 그림을 옅게(텍스처) 깔아
-     글 뒤로 이어지게 했습니다. 글자는 크림 종이 위에 있어 375px에서도 대비가 유지됩니다. */
+  /* ③ '연금술이란' — 연금술 일곱 단계 설명부. */
   function alchemyIntroHTML() {
     var rows = STEPS7.map(function (s, i) {
       return '<tr><td class="n"><span class="al-n">' + (i + 1) + ' · ' + S.esc(s.ko) + '</span>' +
@@ -308,6 +302,12 @@
         '<span class="al-see">우리가 보는 것 — ' + S.esc(s.see) + '</span></td></tr>';
     }).join('');
     return '<div class="el-sec al-sec" id="alchemy">' +
+      '<figure class="al-fig">' +
+        '<img src="' + ALCHEMY_ART + '" width="319" height="480" ' +
+          'alt="' + S.esc(ALCHEMY_ALT) + '" ' +
+          'loading="lazy" decoding="async">' +
+        '<figcaption class="al-fig-k">연금술의 재료와 과정</figcaption>' +
+      '</figure>' +
       '<div class="al-body">' +
       '<p class="el-k">연금술이란</p>' +
       '<h2 class="el-h2">납을 금으로 바꾸는 이야기가 아니에요</h2>' +
@@ -391,7 +391,7 @@
       '<button class="el-entry" type="button" data-axis="elements">' +
         '<span class="ee-top">' +
           '<span class="ee-marks">' + ELS.map(function (e) { return glyphSVG(e, 15); }).join('') + '</span>' +
-          '<b>연금술</b>' +
+          '<b>원소 균형 진단</b>' +
           '<em class="ee-go">열기 ›</em>' +
         '</span>' +
         '<span class="ee-sub">네 원소 비율과 부족한 원소까지 무료</span>' +
@@ -413,7 +413,7 @@
     var el = t.weakest, idx = ELS.indexOf(el);
     var si = ELS.indexOf(t.strongest);
     return {
-      kind: '연금술',
+      kind: '원소 균형 진단',
       title: '나의 네 원소',
       sub: '가장 많이 쓰는 쪽은 ' + t.strongest + ' ' + pctText(t.pct[si]) +
         '% · 가장 덜 쓰는 쪽은 ' + el + ' ' + pctText(t.pct[idx]) + '%',
@@ -448,89 +448,6 @@
       '</div>' + noticeHTML();
   }
 
-  /* ── 오늘의 루틴 (무료 · 날짜로 매일 바뀜) ─────────────── */
-  var ROUTINE = {
-    '\uBD88': ['아침 햇빛 10분 — 창가에 서서 숨 세 번', '몸을 먼저 움직이기 — 계단 한 층, 스트레칭 3분'],
-    '\uBB3C': ['물 한 잔 더 — 하루 세 번 중 한 번은 따뜻하게', '한 사람에게 오늘 있었던 일 세 문장으로 말해 두기'],
-    '\uACF5\uAE30': ['결정 하나를 내일로 미루고 이유를 한 줄 적기', '창문 열고 5분 — 숨을 길게 내쉬기'],
-    '\uD751': ['눈에 보이는 일 하나 끝내기 — 서랍 한 칸, 지출 한 줄', '오늘 쓴 돈을 한 번 세어 보기']
-  };
-  function daySeed() {
-    var d = new Date();
-    return d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate();
-  }
-  function routineHTML(t) {
-    var el = t.weakest, list = ROUTINE[el] || [];
-    if (!list.length) return '';
-    var i = daySeed() % list.length;
-    var pick = [list[i], list[(i + 1) % list.length]];
-    return '<div class="el-sec el-routine">' +
-      '<p class="el-k">오늘의 루틴</p>' +
-      '<h2 class="el-h2">' + S.esc(el) + '\uC744 오늘 조금 채워 볼까요</h2>' +
-      '<ul class="el-rt-l">' + pick.map(function (x) {
-        return '<li>' + S.esc(x) + '</li>';
-      }).join('') + '</ul>' +
-      '<p class="el-note">날마다 바뀝니다. 오늘은 하나만 해 보세요.</p></div>';
-  }
-
-  /* ── 원소 궁합 (점수 무료 · 해설 유료) ─────────────────── */
-  var KEY_PARTNER = 'starlit.elements.partner';
-  var LOVE_ID = 'elements-love';
-  function pairBirth() {
-    try { var v = JSON.parse(localStorage.getItem(KEY_PARTNER) || 'null'); return (v && v.y) ? v : null; } catch (e) { return null; }
-  }
-  function savePair(b) { try { localStorage.setItem(KEY_PARTNER, JSON.stringify(b)); } catch (e) {} }
-  /* 두 사람의 원소 비율이 겹치는 만큼(작은 쪽을 더함)을 100점으로 */
-  function pairScore(a, b) {
-    var s = 0;
-    ELS.forEach(function (el) { s += Math.min(a.pct[ELS.indexOf(el)], b.pct[ELS.indexOf(el)]); });
-    return Math.max(0, Math.min(100, Math.round(s)));
-  }
-  function loveLines(a, b, score) {
-    var pa = a.weakest, pb = b.weakest;
-    var sa = a.strongest, sb = b.strongest;
-    var out = [];
-    out.push('두 사람의 원소를 겹쳐 보면 ' + Math.round(score) + '점이에요. 같은 재료를 얼마나 같이 쓰고 있는지를 보는 숫자라, 높다고 더 좋은 사이도 낮다고 나쁜 사이도 아니에요.');
-    out.push('가장 두꺼운 쪽은 ' + sa + '과 ' + sb + '이에요. 이 자리에서는 서로 설명을 덜 해도 통해요. 같은 방식으로 밀어붙이거나 같은 방식으로 물러서는 때가 많아요.');
-    out.push('가장 얇은 쪽은 ' + pa + '과 ' + pb + '이에요. 두 사람이 함께 비어 있는 자리라, 그 자리가 필요한 순간에 서로를 탓하기 쉬워요. 한 사람이 대신 채우려 하기보다, 그 자리가 비어 있다는 걸 먼저 말해 두는 쪽이 나아요.');
-    out.push(pa === pb ? '두 사람 모두 ' + pa + '이 얇아요. 같은 곳이 비어 있으니 그 자리를 같이 채우는 일을 하나 정해 두면 훨씬 편해져요.' : '한 사람의 ' + pa + '은 다른 사람의 ' + (pb === pa ? pa : pb) + ' 쪽에서 채워질 수 있어요. 서로의 빈자리를 번갈아 맡아 보세요.');
-    out.push('오늘 할 한 가지 — 두 사람이 함께 쓰는 원소 하나를 골라, 이번 주에 그 원소로 하는 일을 하나 정해 보세요.');
-    return out;
-  }
-  function loveHTML(t) {
-    var pb = pairBirth();
-    var head = '<div class="el-sec el-love" id="elements-love">' +
-      '<p class="el-k">원소 궁합</p>' +
-      '<h2 class="el-h2">두 사람의 원소를 겹쳐 보기</h2>';
-    if (!pb) {
-      return head +
-        '<p class="el-p">상대의 생년월일을 넣으면 두 사람의 원소 비율을 겹쳐서 봅니다. 점수는 무료이고, 해설은 본편에서 이어집니다.</p>' +
-        '<div class="op-form el-love-form"><p class="op-form-k">상대 생년월일</p>' +
-        S.birthFormHTML({ value: {}, submit: '원소 궁합 보기' }) + '</div>' +
-        '<p class="el-note">생년월일은 이 브라우저에만 저장되고 서버로 보내지 않아요.</p></div>';
-    }
-    var ch = S.chartOf(pb), pt = ch ? tally(ch) : null;
-    if (!pt) {
-      return head + '<p class="el-warn">상대의 출생 정보로 차트를 계산하지 못했어요. 날짜를 다시 확인해 주세요.</p>' +
-        '<button class="el-rebirth" type="button" data-el-partner-reset>다시 넣기</button></div>';
-    }
-    var score = pairScore(t, pt);
-    var lines = loveLines(t, pt, score);
-    var paidOn = !!window.PAYWALL_ON;
-    var bought = paidOn && window.PAYWALL && window.PAYWALL.has(LOVE_ID);
-    var open = !paidOn || bought;
-    var body = '<p class="el-p">' + S.esc(lines[0]) + '</p>' +
-      '<div class="el-love-score"><b>' + score + '</b><i>점</i><span>' + S.esc(lines[1].split('.')[0]) + '</span></div>' +
-      (open
-        ? '<div class="el-love-full">' + lines.slice(1).map(function (x) { return '<p class="el-p">' + S.esc(x) + '</p>'; }).join('') + '</div>'
-        : '<div class="el-love-lock"><p class="el-k">여기부터 본편</p>' +
-          '<p class="el-p">두 사람이 함께 비어 있는 원소, 서로 채워 주는 방식, 오늘 할 한 가지 — 세 문단이 이어집니다.</p>' +
-          '<button class="el-bridge" type="button" data-el-love-pay><span><b>원소 궁합 해설 열기</b>' +
-          '<span>2,900원 · 한 번 결제로 끝까지</span></span><em>열기 ›</em></button></div>') +
-      '<button class="el-rebirth" type="button" data-el-partner-reset>상대 생년월일 다시 넣기</button>';
-    return head + body + '</div>';
-  }
-
   function resultHTML(b, t) {
     var el = t.weakest, pW = pctText(t.pct[ELS.indexOf(el)]);
     /* 같은 점수로 가장 얇은 원소가 둘 이상이면 함께 적습니다(숫자가 같으니 한쪽만 말하면 어긋납니다). */
@@ -539,7 +456,9 @@
     var lastKo = tie.length ? tie[tie.length - 1] : el;
     var josa = hasJong(lastKo) ? '이' : '가';
     var tail = (tie.length ? ' 함께' : '') + ' 가장 얇아요';
-    return '<p class="el-lead">' + S.esc(b.y + '.' + S.pad(b.m) + '.' + S.pad(b.d) +
+    return '<img class="el-art" src="' + ALCHEMY_ART + '" width="319" height="480" ' +
+      'alt="' + S.esc(ALCHEMY_ALT) + '" decoding="async">' +
+      '<p class="el-lead">' + S.esc(b.y + '.' + S.pad(b.m) + '.' + S.pad(b.d) +
       (b.unknown ? ' · 시각 모름' : ' · ' + S.pad(b.h) + ':' + S.pad(b.mi)) +
       (b.city ? ' · ' + b.city : '')) +
       ' — 출생차트의 행성과 상승궁을 네 원소로 나눈 비율이에요.</p>' +
@@ -550,8 +469,6 @@
         '<h2 class="el-h2">' + who + josa + tail + ' — ' + pW + '%</h2>' +
         '<p class="el-side">' + el + ' 하나만 더 꺼내 쓰면 균형이 조금 가까워져요.</p>' +
       '</div>' +
-      routineHTML(t) +
-      loveHTML(t) +
       '<div class="el-sec el-more">' +
         '<p class="el-k">여기서 더 보려면</p>' +
         '<p class="el-p">원소가 지금 어디에 머물러 있는지, 어울리는 원소와 강점, 쉬어가는 법, 연금술 일곱 단계와 인장을 종합 리포트에 한 권으로 담았어요.</p>' +
@@ -613,8 +530,8 @@
     var b = S.birth();
     if (!b || forceForm) {
       return [{
-        id: 'page', k: '', t: '', hideNext: true,
-        html: heroHTML() + formHTML(''),
+        id: 'page', k: '무료 진단', t: '원소 균형 진단', hideNext: true,
+        html: formHTML(''),
         wire: function (host) {
           S.wireBirthForm(host, function () { forceForm = false; if (rebuildFn) rebuildFn(); });
         }
@@ -624,8 +541,8 @@
     var t = ch ? tally(ch) : null;
     if (!t) {
       return [{
-        id: 'page', k: '', t: '', hideNext: true,
-        html: heroHTML() + (window.FRAME ? window.FRAME.bar({ birth: b }) : '') + formHTML('출생 정보로 차트를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.'),
+        id: 'page', k: '무료 진단', t: '원소 균형 진단', hideNext: true,
+        html: (window.FRAME ? window.FRAME.bar({ birth: b }) : '') + formHTML('출생 정보로 차트를 계산하지 못했어요. 생년월일을 다시 확인해 주세요.'),
         wire: function (host) {
           S.wireBirthForm(host, function () { if (rebuildFn) rebuildFn(); });
         }
@@ -635,34 +552,14 @@
     var fctx = { birth: b, chart: ch };
     var fr = window.FRAME;
     return [{
-      id: 'page', k: '', t: '', hideNext: true,
-      html: heroHTML() + '<div class="op-page">' + (fr ? fr.bar(fctx) : '') + resultHTML(b, t) +
+      id: 'page', k: '무료 진단', t: '원소 균형 진단', hideNext: true,
+      html: '<div class="op-page">' + (fr ? fr.bar(fctx) : '') + resultHTML(b, t) +
         (fr ? fr.basis(fctx) : '') + noticeHTML(),
       wire: function (host) {
         var rb = host.querySelector('[data-el-rebirth]');
         if (rb) rb.addEventListener('click', function () { forceForm = true; if (rebuildFn) rebuildFn(); });
         var sb = host.querySelector('[data-elements-share]');
         if (sb) sb.addEventListener('click', function () { if (window.PROMO) window.PROMO.open(shareData(t)); });
-        /* 원소 궁합 — 상대 생년월일 넣기 */
-        var lf = host.querySelector('#elements-love');
-        if (lf) {
-          S.wireBirthForm(lf, function (nb) {
-            if (!nb) return;
-            savePair(nb);
-            if (rebuildFn) rebuildFn();
-          });
-        }
-        [].forEach.call(host.querySelectorAll('[data-el-partner-reset]'), function (b) {
-          b.addEventListener('click', function () {
-            try { localStorage.removeItem(KEY_PARTNER); } catch (e) {}
-            if (rebuildFn) rebuildFn();
-          });
-        });
-        [].forEach.call(host.querySelectorAll('[data-el-love-pay]'), function (b) {
-          b.addEventListener('click', function () {
-            if (window.PAYWALL && window.PAYWALL.open) window.PAYWALL.open(LOVE_ID);
-          });
-        });
       }
     }];
   }

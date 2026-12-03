@@ -121,73 +121,56 @@
   function wheelSVG(ch) {
     if (!ch || !ch.planets) return '';
     var VB = 340, c = VB / 2;
-    var R1 = 150, R2 = 147, RZ = 140, RZin = 112, RHin = 94, RC = 46;
-    /* 타로 카드 톤 — 밤바탕 · 금선 · 아이보리 글자 (2026-12-04) */
-    var NIGHT = '#141019', NIGHT2 = '#1B1526';
-    var GOLD = '#D8B978', GOLDD = '#B79B63', IVORY = '#F2E7CE', DIM = '#A6926B';
+    var R1 = 150, R2 = 147.5, RZ = 141, RZin = 111, RHin = 93, RC = 46;
+    var INK = '#2A2723', GOLD = '#B08A3E', GOLDD = '#8C6B22', LEAF = '#3E5A4C', DIM = '#9C8B62';
     var asc = (ch.angles && ch.timeKnown) ? ch.angles.asc.lon : 0;
     function ang(lon) { return (180 - (lon - asc)) * Math.PI / 180; }
     function pt(lon, rad) { return [c + rad * Math.cos(ang(lon)), c - rad * Math.sin(ang(lon))]; }
     function fx(n) { return Number(n).toFixed(1); }
     function tx(x, y, size, fill, str, weight) {
       return '<text x="' + fx(x) + '" y="' + fx(y) + '" text-anchor="middle" font-size="' + size +
-        '" fill="' + fill + '" font-family="Nanum Myeongjo,Noto Serif KR,Batang,serif"' +
-        (weight ? ' font-weight="' + weight + '"' : '') + '>' + str + '</text>';
+        '" fill="' + fill + '"' + (weight ? ' font-weight="' + weight + '"' : '') + '>' + str + '</text>';
     }
     var o = '<svg class="wheel" viewBox="0 0 ' + VB + ' ' + VB + '" role="img" aria-label="출생차트 원판">';
+    /* 판화의 종이 질감 — 옅은 사선 해칭 (그라데이션 아님) */
     o += '<defs><pattern id="slhatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<line x1="0" y1="0" x2="0" y2="4" stroke="#F2E7CE" stroke-width=".3" opacity=".05"/></pattern></defs>';
-
-    /* 바탕 — 밤색 판 + 얇은 해칭 */
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="' + NIGHT + '"/>';
+      '<line x1="0" y1="0" x2="0" y2="4" stroke="#2A2723" stroke-width=".3" opacity=".06"/></pattern></defs>';
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="#FFFCF3" stroke="' + GOLD + '" stroke-width="1"/>';
     o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="url(#slhatch)"/>';
-
-    /* 테두리 — 카드 프레임처럼 이중 링 + 모서리 장식 */
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="none" stroke="' + GOLD + '" stroke-width="1.3"/>';
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (R1 - 4.2) + '" fill="none" stroke="' + GOLD + '" stroke-width=".5" opacity=".85"/>';
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (R1 - 6.6) + '" fill="none" stroke="' + GOLDD + '" stroke-width=".35" opacity=".7"/>';
-    [[11, 11], [VB - 11, 11], [11, VB - 11], [VB - 11, VB - 11]].forEach(function (p) {
-      o += '<path d="M' + p[0] + ' ' + (p[1] - 4.2) + ' L' + (p[0] + 4.2) + ' ' + p[1] +
-        ' L' + p[0] + ' ' + (p[1] + 4.2) + ' L' + (p[0] - 4.2) + ' ' + p[1] + ' Z" fill="' + GOLD + '" opacity=".9"/>';
-      o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".9" fill="' + NIGHT + '"/>';
-    });
 
     /* 눈금 — 1도 · 5도 · 30도(궁 경계) */
     for (var d = 0; d < 360; d++) {
       var isThirty = (d % 30 === 0), isFive = (d % 5 === 0);
-      var len = isThirty ? 9 : (isFive ? 4.2 : 2.2);
+      var len = isThirty ? 8 : (isFive ? 3.6 : 1.8);
       var a1 = pt(d, R2), a2 = pt(d, R2 - len);
       o += '<line x1="' + fx(a1[0]) + '" y1="' + fx(a1[1]) + '" x2="' + fx(a2[0]) + '" y2="' + fx(a2[1]) +
-        '" stroke="' + GOLD + '" stroke-width="' + (isThirty ? '.9' : isFive ? '.5' : '.28') + '" opacity="' + (isFive ? '.9' : '.5') + '"/>';
+        '" stroke="' + GOLD + '" stroke-width="' + (isThirty ? '.8' : isFive ? '.5' : '.28') + '" opacity="' + (isFive ? '.95' : '.6') + '"/>';
     }
-    [RZ, RZin, RHin, RC].forEach(function (r, i) {
-      o += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + GOLD +
-        '" stroke-width="' + (i === 0 ? '1' : '.75') + '" opacity="' + (i === 0 ? '1' : '.9') + '"/>';
+    [R2, RZ, RZin, RHin, RC].forEach(function (r, i) {
+      o += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + GOLD + '" stroke-width="' + (i === 0 ? 1 : .8) + '"/>';
+      if (i === 0 || i === 2) o += '<circle cx="' + c + '" cy="' + c + '" r="' + (r - 1.7) + '" fill="none" stroke="' + GOLD + '" stroke-width=".4"/>';
     });
-    /* 중심 원판 살짝 밝게 — 글자가 앉을 자리 */
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (RC - 4) + '" fill="' + NIGHT2 + '"/>';
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (RC - 4) + '" fill="none" stroke="' + GOLDD + '" stroke-width=".35" opacity=".8"/>';
 
-    /* 황도 12궁 — 띠 안에는 기호만, 이름은 띠 안쪽에 */
+    /* 황도 12궁 — 띠 안에는 기호만, 이름은 띠 밖에 */
     for (var i = 0; i < 12; i++) {
       var b0 = i * 30, q1 = pt(b0, RZ), q2 = pt(b0, RZin);
       o += '<line x1="' + fx(q1[0]) + '" y1="' + fx(q1[1]) + '" x2="' + fx(q2[0]) + '" y2="' + fx(q2[1]) + '" stroke="' + GOLD + '" stroke-width=".5"/>';
-      var gl = pt(b0 + 15, RZ - 10);
-      o += tx(gl[0], gl[1] + 4.8, 13.6, IVORY, SIGN_GLYPH[SIGNS[i]] || '');
-      var nm = pt(b0 + 15, RZin + 9.5);
-      o += tx(nm[0], nm[1] + 3.4, 10.2, DIM, SIGN_KO[SIGNS[i]].replace('자리', ''));
+      var gl = pt(b0 + 15, RZ - 9);
+      o += tx(gl[0], gl[1] + 4.6, 13, GOLDD, SIGN_GLYPH[SIGNS[i]] || '');
+      var nm = pt(b0 + 15, RZin + 9);
+      o += tx(nm[0], nm[1] + 3.2, 9.2, GOLDD, SIGN_KO[SIGNS[i]].replace('자리', ''));
     }
 
-    /* 하우스 — 1·4·7·10 밝은 금색으로 굵게 + 컵스 도수 */
+    /* 하우스 — 1·4·7·10 굵게 + 컵스 도수 */
     if (ch.houses && ch.houses.length) {
       ch.houses.forEach(function (h) {
         var major = (h.n === 1 || h.n === 4 || h.n === 7 || h.n === 10);
         var p1 = pt(h.cusp, RZin), p2 = pt(h.cusp, major ? RC : RHin);
         o += '<line x1="' + fx(p1[0]) + '" y1="' + fx(p1[1]) + '" x2="' + fx(p2[0]) + '" y2="' + fx(p2[1]) +
-          '" stroke="' + (major ? IVORY : GOLD) + '" stroke-width="' + (major ? '1.3' : '.45') + '" opacity="' + (major ? '.95' : '.6') + '"/>';
-        var t = pt(h.cusp + (major ? 7 : 15), 103);
-        if (major) o += tx(t[0], t[1] + 3.4, 10, IVORY, (h.deg != null ? h.deg : Math.round(((h.cusp % 30) + 30) % 30)) + '\u00B0', 700);
-        else o += tx(t[0], t[1] + 3.4, 9.8, DIM, String(h.n));
+          '" stroke="' + (major ? LEAF : GOLD) + '" stroke-width="' + (major ? 1.15 : .5) + '"/>';
+        var t = pt(h.cusp + (major ? 7 : 15), 102);
+        if (major) o += tx(t[0], t[1] + 3.2, 9.6, LEAF, (h.deg != null ? h.deg : Math.round(((h.cusp % 30) + 30) % 30)) + '\u00B0', 600);
+        else o += tx(t[0], t[1] + 3.2, 9.2, DIM, String(h.n));
       });
     }
 
@@ -201,25 +184,25 @@
           return u.rad === rad && dd < 9;
         });
       }
-      var rad = taken(85) ? (taken(67) ? 85 : 67) : 85;
+      var rad = taken(84) ? (taken(66) ? 84 : 66) : 84;
       var lon = p.lon;
-      if (rad === 85 && taken(85)) lon = p.lon + 5;
+      if (rad === 84 && taken(84)) lon = p.lon + 5;
       used.push({ lon: lon, rad: rad });
       var q = pt(lon, rad);
-      var dq = pt(lon, rad === 85 ? 75 : 57);
+      var dq = pt(lon, rad === 84 ? 74 : 56);
       o += '<line x1="' + fx(q[0]) + '" y1="' + fx(q[1]) + '" x2="' + fx(dq[0]) + '" y2="' + fx(dq[1]) +
-        '" stroke="' + GOLD + '" stroke-width=".45" opacity=".8"/>';
-      o += '<circle cx="' + fx(q[0]) + '" cy="' + fx(q[1]) + '" r="1" fill="' + GOLD + '"/>';
-      o += tx(q[0], q[1] + 5, 14.4, IVORY, PGLYPH[p.key] || '\u00B7');
-      o += tx(dq[0], dq[1] + 3, 9.8, DIM, p.deg + '\u00B0' + (p.retrograde ? '\u211E' : ''));
+        '" stroke="' + LEAF + '" stroke-width=".4"/>';
+      o += '<circle cx="' + fx(q[0]) + '" cy="' + fx(q[1]) + '" r=".9" fill="' + LEAF + '"/>';
+      o += tx(q[0], q[1] + 4.8, 13.2, INK, PGLYPH[p.key] || '\u00B7');
+      o += tx(dq[0], dq[1] + 2.8, 9.2, LEAF, p.deg + '\u00B0' + (p.retrograde ? '\u211E' : ''));
     });
 
     /* 중심 — 태양 · 달 · 상승 한 줄씩 */
     var sun = ch.planets[0], moon = ch.planets[1];
     var ascS = (ch.angles && ch.timeKnown) ? ch.angles.asc : null;
-    o += tx(c, c - 9, 10, GOLD, sun ? '\u2609 ' + sun.signKo.replace('자리', '') + ' ' + sun.deg + '\u00B0' : '');
-    o += tx(c, c + 5, 10, GOLD, moon ? '\u263D ' + moon.signKo.replace('자리', '') + ' ' + moon.deg + '\u00B0' : '');
-    o += tx(c, c + 19, 10, GOLD, ascS ? 'ASC ' + ascS.signKo.replace('자리', '') + ' ' + ascS.deg + '\u00B0' : 'ASC \u2014');
+    o += tx(c, c - 8, 9.4, GOLDD, sun ? '\u2609 ' + sun.signKo.replace('자리', '') + ' ' + sun.deg + '\u00B0' : '');
+    o += tx(c, c + 5, 9.4, GOLDD, moon ? '\u263D ' + moon.signKo.replace('자리', '') + ' ' + moon.deg + '\u00B0' : '');
+    o += tx(c, c + 18, 9.4, GOLDD, ascS ? 'ASC ' + ascS.signKo.replace('자리', '') + ' ' + ascS.deg + '\u00B0' : 'ASC \u2014');
     o += '</svg>';
     return o;
   }

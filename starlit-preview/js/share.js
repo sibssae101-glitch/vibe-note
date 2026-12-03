@@ -277,11 +277,11 @@
 
   /* ---------- 문구 ---------- */
   function hashtags(data) {
-    var base = ['#별빛서재', '#루나의서재'];
-    if (data.type === 'love') return base.concat(['#궁합']).slice(0, 3);
-    if (data.type === 'sign') return base.concat(['#별자리']).slice(0, 3);
-    if (data.type === 'tarot') return base.concat(['#타로']).slice(0, 3);
-    return base.concat(['#오늘의운세']).slice(0, 3);
+    var base = ['#별빛 서재', '#루나의서재'];
+    if (data.type === 'love') return base.concat(['#궁합', '#우리사이', '#별자리궁합']).slice(0, 5);
+    if (data.type === 'sign') return base.concat(['#별자리', '#오늘의운세', '#성격']).slice(0, 5);
+    if (data.type === 'tarot') return base.concat(['#타로', '#오늘의카드', '#카드리딩']).slice(0, 5);
+    return base.concat(['#오늘의운세', '#별자리', '#운세']).slice(0, 5);
   }
   function caption(data) {
     var head, lines = [];
@@ -336,7 +336,7 @@
           '<label class="sh-luna"><input type="checkbox" id="shLuna" checked><span>루나 그림 넣기</span></label>' +
           '<div class="sh-capwrap"><p class="sh-k">바로 쓸 문구</p><textarea id="shCap" readonly rows="5"></textarea></div>' +
           '<div class="sh-acts">' +
-            '<button type="button" class="sh-b" data-sh-save>이미지로 저장 · 공유</button>' +
+            '<button type="button" class="sh-b" data-sh-save>이미지 저장</button>' +
             '<button type="button" class="sh-b main" data-sh-share>공유하기</button>' +
             '<button type="button" class="sh-b" data-sh-copy>문구 복사</button>' +
             '<button type="button" class="sh-b" data-sh-all>세 규격 모두 저장</button>' +

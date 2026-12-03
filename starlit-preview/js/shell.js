@@ -199,7 +199,7 @@
         '<div class="shd-body">' +
           profileHTML() +
           '<button class="shd-librow" type="button" data-lib>' +
-            '<span class="shd-librow-k">' + ic('library') + '보관함</span>' +
+            '<span class="shd-librow-k">' + ic('library') + '운세 보관함</span>' +
             '<em>' + libCount() + '</em><i>›</i></button>' +
           '<nav class="shd-menu" aria-label="전체 메뉴">' + groupsHTML() + '</nav>' +
           '<section class="shd-friends">' +
@@ -208,7 +208,7 @@
             '<p>초대한 친구가 들어오면 이 자리에 함께 남습니다.</p>' +
           '</section>' +
           '<section class="shd-list">' +
-            '<button class="shd-row" type="button" data-lib><span>보관함</span><em>' + libCount() + '</em><i>›</i></button>' +
+            '<button class="shd-row" type="button" data-lib><span>운세 보관함</span><em>' + libCount() + '</em><i>›</i></button>' +
             '<button class="shd-row" type="button" data-act="coupons"><span>쿠폰함</span><em>0</em><i>›</i></button>' +
           '</section>' +
           '<section class="shd-list">' +

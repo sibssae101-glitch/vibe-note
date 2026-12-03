@@ -14,7 +14,7 @@
   var SITE_NAME = (window.SITE && window.SITE.name) || '별빛 서재';
   var SITE_LINE = (window.SITE && window.SITE.host) || 'daonwave323-dot.github.io/starlit-room';
   var BASE = (window.SITE && window.SITE.url) || 'https://daonwave323-dot.github.io/starlit-room/';
-  var FREE_LINE = '타로 · 오늘의 운세 · 별자리 — 매일 0시에 새로';
+  var FREE_LINE = '생년월일시만 넣으면 무료로 원소 균형을 봅니다';
   var SERIF = '"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR","Batang",serif';
   var SANS = '"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
 
@@ -305,14 +305,14 @@
     lines.push('얇다고 모자란 게 아니라, 지금 덜 꺼내 쓰고 있다는 뜻이라고 하더라고요.');
     lines.push('오늘은 그 재료 하나만 작게 꺼내 보는 중입니다.');
     lines.push(FREE_LINE + ' — ' + SITE_LINE);
-    lines.push('#별빛서재 #연금술 #타로');
+    lines.push('#별빛서재 #원소균형 #점성술 #타로 #자기이해');
     return lines.join('\n');
   }
   function captionX(o) {
     var w = siteWords(o);
     var t = '불·물·공기·흙으로 나눠 보니 ' +
       (w.has ? ('가장 얇은 쪽은 ' + w.weak + ', 두꺼운 쪽은 ' + (w.strong || '다른 원소') + '.') : (o.line || '제 재료를 다시 봤습니다.')) +
-      ' 얇은 쪽을 하나만 꺼내 쓰는 중입니다. #별빛서재 #연금술';
+      ' 얇은 쪽을 하나만 꺼내 쓰는 중입니다. #별빛서재 #원소균형';
     return t;
   }
 
@@ -335,7 +335,7 @@
           '</div>' +
           '<div class="ps-acts">' +
             '<button class="ps-b main" type="button" data-ps-share hidden>공유하기</button>' +
-            '<button class="ps-b" type="button" data-ps-save>이미지로 저장 · 공유</button>' +
+            '<button class="ps-b" type="button" data-ps-save>카드 이미지 저장</button>' +
             '<button class="ps-b" type="button" data-ps-x>X에 올리기</button>' +
           '</div>' +
           '<p class="ps-msg" id="psMsg" role="status"></p>' +

@@ -235,26 +235,15 @@
   /* ---------- 대문 ---------- */
   var AXES = [
     { id: 'tarot', ko: '타로', sub: '주제를 고르고 카드를 뽑아요', badge: '오늘 한 장은 무료', art: 'assets/img/poses/card-fan.jpg', lead: true },
-    { id: 'today', ko: '오늘의 운세', sub: '열두 별자리, 매일 새로', badge: '매일 새로 · 전부 무료', art: 'assets/img/poses/orb-peek.jpg' },
-    { id: 'sign', ko: '별자리', sub: '열두 별자리, 골라서 보기', badge: '열두 별자리 무료 · 해설은 유료', art: 'assets/img/poses/skymap.jpg' },
-    { id: 'elements', ko: '연금술', sub: '네 원소의 균형', badge: '무료', bg: 'assets/img/witch-alchemist.webp' },
     { id: 'chart', ko: '내 차트', sub: '빅3와 행성으로 보는 나', badge: '요약은 무료 · 전체는 유료', art: 'assets/img/poses/staff.jpg' },
+    { id: 'today', ko: '오늘의 운세', sub: '열두 별자리, 매일 새로', badge: '매일 새로 · 전부 무료', art: 'assets/img/poses/orb-peek.jpg' },
     { id: 'love', ko: '궁합', sub: '두 사람의 별을 겹쳐', badge: '점수는 무료 · 해설은 유료', art: 'assets/img/poses/thread.jpg' },
-    { id: 'dream', ko: '꿈해몽', sub: '간밤의 꿈을 적으면 가까운 셋', badge: '꿈 148가지 무료', art: 'assets/img/poses/scroll.jpg' },
-    { id: 'sky', ko: '이번 주 하늘', sub: '', subOf: 'sky', badge: '무료', art: 'assets/img/poses/skymap.jpg' }
+    { id: 'dream', ko: '꿈해몽', sub: '간밤의 꿈을 적으면 가까운 셋', badge: '148가지 전부 무료', art: 'assets/img/poses/scroll.jpg' },
+    /* 2026-12-04 — 라이브 다섯 장 뒤에 세 장만 붙입니다. 앞 다섯 장의 순서·문구·art는 그대로입니다. */
+    { id: 'sign', ko: '별자리', sub: '열두 별자리, 골라서 보기', badge: '요약은 무료 · 해설은 유료', art: 'assets/img/poses/skymap.jpg' },
+    { id: 'elements', ko: '연금술', sub: '네 원소의 균형', badge: '전부 무료', art: 'assets/img/luna-cut/pouch.webp' },
+    { id: 'sky', ko: '이번 주 하늘', sub: '이번 주의 흐름, 요일별로', badge: '전부 무료', art: 'assets/img/poses/moon.jpg', lead: true }
   ];
-
-  /* 이번 주 하늘 카드의 부제 — 주간 범위 한 줄 (없으면 빈칸) */
-  function axisSub(a) {
-    if (a.subOf === 'sky') {
-      try {
-        var w = window.SKY ? window.SKY.week() : null;
-        if (w && w.range) return w.range + (w.headline ? ' · ' + w.headline : '');
-      } catch (e) {}
-      return '이번 주의 흐름';
-    }
-    return a.sub;
-  }
 
   function homeGauge() {
     if (!F) return '';
@@ -367,7 +356,6 @@
   function home() {
     flow.axis = null; flow.sub = null; flow.parent = null; flow.steps = []; flow.make = null;
     document.body.classList.remove('onepage');
-    document.body.classList.add('st-night');
     history.replaceState(null, '', location.pathname + location.search);
     var main = document.getElementById('main');
     main.__opUnlock = null;
@@ -376,26 +364,27 @@
       (window.SHELL ? window.SHELL.menuBtn() : '') + '</div>';
     main.innerHTML = '<div class="st-scr"><div class="st-home">' +
       '<h1 class="st-title">오늘은 <em>어디를</em> 볼까요</h1>' +
-      '<p class="st-lead">하나를 고르면 그 이야기가 한 페이지에 이어집니다.</p>' +
+      '<p class="st-lead">하나를 고르면 그 이야기가 한 페이지에 이어집니다. 무료로 두세 줄을 먼저 읽고, 더 깊은 풀이만 열어 보세요.</p>' +
       homeEvHTML() +
       homeGauge() +
+      /* 이번 주 하늘은 아래 카드 한 장으로만 (2026-12-04) */
       '<div class="fhome">' + AXES.map(function (a) {
-        if (a.bg) {
-          return '<button class="fcard fc-bg" type="button" data-axis="' + a.id + '"' +
-            ' style="background-image:url(&quot;' + a.bg + '&quot;)">' +
-            '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + S.esc(axisSub(a)) + '</span>' +
-            '<span class="fc-foot"><span class="fc-badge">' + a.badge + '</span></span></span></button>';
-        }
         return '<button class="fcard' + (a.lead ? ' lead' : '') + '" type="button" data-axis="' + a.id + '">' +
-          '<span class="fc-art"><img src="' + a.art + '" alt=""' + (a.lead ? '' : ' loading="lazy" decoding="async"') + '></span>' +
-          '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + S.esc(axisSub(a)) + '</span>' +
+          '<span class="fc-art"><img src="' + a.art + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + a.sub + '</span>' +
           '<span class="fc-foot"><span class="fc-badge">' + a.badge + '</span></span></span></button>';
       }).join('') + '</div>' +
+      (window.ELEMENTS ? window.ELEMENTS.entryHTML() : '') +
+      dailyCardHTML() +
+      '<div class="topic-wrap"><p class="topic-k">30초 질문 고르기</p><div class="topic-row">' +
+      (P ? P.TOPICS.map(function (t) {
+        return '<button class="topic-chip" type="button" data-topic="' + t.id + '">' + t.ko + '<em>' + t.hint + '</em></button>';
+      }).join('') : '') + '</div></div>' +
+      homeCalHTML() +
       homeCelebsHTML() +
       homeReadingsHTML() +
       '<button class="st-fullline" type="button" data-axis="full">' +
       '<span><b>종합 리포트</b> — 오늘 · 별자리 · 차트를 한 권으로</span><em>한 권으로 보기 ›</em></button>' +
-      (window.REVIEWS ? window.REVIEWS.homeHTML(3) : '') +
       '<div class="st-homelinks"><button type="button" data-lib>보관함</button><button type="button" data-install>홈 화면에 추가</button><a href="terms.html">이용 규칙</a></div>' +
       '<p class="st-note">지금은 결제 없이 모든 풀이를 열어 볼 수 있습니다. 결제를 연결하면 표시된 값으로 열립니다.</p>' +
       (window.FRAME ? window.FRAME.basis((function () { try { return ctxOf(); } catch (e) { return null; } })()) : '') +
@@ -723,11 +712,11 @@
       var grid = S.SIGNS.map(function (x) {
         return S.signCard(x, { className: x === sid ? 'mine' : '', k: x === sid ? '내 별자리' : '' , line: false });
       }).join('');
-      var body = '<div class="sign-hero">' +
-          S.signCard(sid, { className: 'big', k: '내 별자리', line: s.tag, deg: myDeg + '°' }) +
-          '<h1 class="sign-title">' + S.esc(s.ko) + '</h1>' +
-          '<p class="sign-meta">' + S.esc(s.range) + ' · ' + S.esc(s.el) + ' · 지배 행성 ' + S.esc(s.ruler) + '</p>' +
-        '</div>' +
+      var body = heroHTML({
+        art: zodiacArt(sid), k: '내 별자리', t: s.ko,
+        s: s.range + ' · ' + s.el + ' · 지배 행성 ' + s.ruler, tall: true
+      }) +
+        S.signCard(sid, { k: '내 별자리 · ' + s.ko, line: s.tag, deg: myDeg + '°' }) +
         tasteBox('이 별의 두세 줄', lines, '무료') +
         (paid ? paidBlock({ html: catHTML(items) })
           : lockFromItems(p, items, {
@@ -1305,20 +1294,25 @@
       }).join('') + '</div>';
 
       var list = w.planets.map(function (p) {
+        var read = window.SKY.read ? window.SKY.read(p) : '';
         return '<section class="sky-row">' +
           '<p class="sk-h"><b>' + S.esc(p.ko) + '</b><span>' + S.esc(p.signKo) + ' ' + p.deg + '°</span>' +
           (p.retro ? '<i class="rev">역행</i>' : '<i>순행</i>') + '</p>' +
-          '<p class="sk-p">' + S.esc(window.SKY.line(p)) + '</p>' +
+          (read ? '<p class="sk-p">' + S.esc(read) + '</p>'
+                : '<p class="sk-p">' + S.esc(window.SKY.line(p)) + '</p>') +
           '<p class="sk-tag">이번 주의 결 · ' + S.esc(p.adj) + '</p>' +
           (p.event ? '<p class="sk-ev">' + S.esc(p.event) + '</p>' : '') +
           '</section>';
       }).join('');
 
-      var body = '<div class="sky-head">' +
-        '<p class="sky-k">이번 주 하늘</p>' +
-        '<h1 class="sky-t">' + S.esc(w.range) + '</h1>' +
-        '<p class="sky-s">' + S.esc(w.headline) + (w.sub ? ' · ' + S.esc(w.sub) : '') + '</p>' +
-        '</div>' + days + '<div class="sky-list">' + list + '</div>' +
+      var body = heroHTML({
+        art: 'assets/img/poses/skymap.jpg', k: '이번 주 하늘', t: w.range,
+        s: w.headline + (w.sub ? ' · ' + w.sub : ''), tall: true
+      }) + days + '<div class="sky-list">' + list + '</div>' +
+        '<button class="st-fullline" type="button" data-axis="chart">' +
+        '<span><b>내 차트로 맞춤 심화</b> — 오늘 하늘을 내 출생차트와 겹쳐 읽기</span><em>2,900원 · 열기 ›</em></button>' +
+        '<button class="st-fullline" type="button" data-axis="full">' +
+        '<span><b>종합 리포트</b> — 오늘 · 별자리 · 차트를 한 권으로</span><em>19,900원 · 보기 ›</em></button>' +
         '<p class="sky-basis">' + S.esc(w.basis) + '</p>' +
         '<p class="sky-note">별자리와 역행, 달의 위상은 실제 천체 계산값입니다. 해설은 그 자리를 읽는 전통적인 방식이며 미래를 확정하지 않습니다.</p>';
       return [pageStep({ k: '', body: body })];
@@ -1427,32 +1421,7 @@
   }
 
   /* ---------- 보관함 — 산 것마다 표지로 쌓기 · 다시 보기 · PDF ---------- */
-  /* ---------- 본 기록 (섹션별 최근 5건) ----------
-     같은 브라우저에만 남깁니다. 로그인·서버로 옮길 때 이 두 함수만 바꾸면 됩니다. */
-  var RECENT_KEY = 'starlit.recent';
-  function recentList() {
-    try { var v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(v) ? v : []; }
-    catch (e) { return []; }
-  }
-  function pushRecent(kind, ko, line) {
-    if (!kind || ['today', 'sign', 'elements', 'chart'].indexOf(kind) < 0) return;
-    var d = new Date();
-    var bucket = (kind === 'chart') ? 'elements' : kind;
-    var key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '|' + bucket;
-    var list = recentList().filter(function (x) { return x && x.key !== key; });
-    list.unshift({ key: key, kind: bucket, ko: ko || '', line: (line || '').slice(0, 50), at: Date.now() });
-    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {}
-  }
-  function recentLine() {
-    try {
-      var t = document.querySelector('.el-rt-l li, .op-taste ol li, .op-read .p, .el-p');
-      if (t) return (t.textContent || '').trim();
-    } catch (e) {}
-    return '';
-  }
-
   function renderLibrary() {
-    document.body.classList.remove('st-night');
     flow.axis = 'library'; flow.sub = null; flow.make = null; flow.steps = []; flow.parent = null;
     document.body.classList.remove('onepage');
     history.replaceState(null, '', location.pathname + location.search + '#/library');
@@ -1471,6 +1440,10 @@
     var body = '<div class="st-scr"><p class="st-kick">보관함</p><h1 class="st-title">읽은 것을 다시 엽니다</h1>' +
       '<p class="st-lead">산 풀이는 표지로 꽂히고, 필요하면 A4 PDF로 내려받습니다. 결제 기록과 지난 타로는 이 브라우저에만 남습니다.</p>';
 
+    if (!list.length && !recs.length) {
+      body += '<div class="sh-libempty"><p>아직 보관한 풀이가 없어요.<br>오늘의 운세는 매일 무료로 새로 열립니다.</p>' +
+        '<button type="button" data-axis="today">오늘의 운세 열기</button></div>';
+    }
 
     if (list.length) {
       body += '<p class="lib-k">산 것</p><div class="sh-lib">' + list.map(function (o) {
@@ -1489,10 +1462,8 @@
       }).join('') + '</div>';
     }
 
-    /* 서비스별 섹션 — 최근 3건 + 더 보기, 빈 자리는 배너 */
-    var recent = recentList();
-    function tarotCards() {
-      return recs.map(function (r) {
+    if (recs.length) {
+      body += '<p class="lib-k" style="margin-top:22px">지난 타로</p><div class="sh-lib">' + recs.map(function (r) {
         var d = new Date(r.at);
         var tk = '타로';
         if (P) P.TOPICS.forEach(function (t) { if (t.id === r.topic) tk = t.ko; });
@@ -1505,58 +1476,8 @@
             '<div class="btns"><button class="go" type="button" data-open-reading="' + S.esc(r.id) + '">다시 보기 ›</button>' +
             '<button class="pdf" type="button" data-pdf-reading="' + S.esc(r.id) + '">⤓ PDF</button></div>' +
           '</div></div>';
-      });
+      }).join('') + '</div>';
     }
-    function paidCards() {
-      return list.map(function (o) {
-        var p = prod(o.product);
-        var d = new Date(o.at);
-        var art = (p && p.art) || 'assets/img/poses/two-stars.jpg';
-        var title = o.name || (p && p.ko) || '별빛 서재 풀이';
-        return '<div class="sh-libcard">' +
-          '<span class="cv"><img src="' + S.esc(art) + '" alt="" loading="lazy"></span>' +
-          '<div class="tx"><b>' + S.esc(title) + '</b>' +
-            '<em>' + won(o.price) + '원 · ' + S.esc(o.methodName || '카드') + '</em>' +
-            '<u>' + d.getFullYear() + '. ' + S.pad(d.getMonth() + 1) + '. ' + S.pad(d.getDate()) + '.</u>' +
-            '<div class="btns"><button class="go" type="button" data-open-product="' + S.esc(o.product) + '">다시 보기 ›</button>' +
-            '<button class="pdf" type="button" data-pdf-order="' + S.esc(o.id) + '">⤓ PDF</button></div>' +
-          '</div></div>';
-      });
-    }
-    function seenRows(id) {
-      return recent.filter(function (x) { return x && x.kind === id; }).map(function (r) {
-        var d = new Date(r.at);
-        return '<div class="sh-seen-row"><button type="button" data-axis="' + S.esc(r.kind) + '">' +
-          '<b>' + S.esc(r.ko || '') + '</b>' +
-          (r.line ? '<span>' + S.esc(r.line) + '</span>' : '') + '</button>' +
-          '<em>' + (d.getMonth() + 1) + '.' + d.getDate() + '</em></div>';
-      });
-    }
-    var SEC = [
-      { id: 'today', ko: '오늘의 운세', btn: '오늘의 운세 열기', axis: 'today' },
-      { id: 'tarot', ko: '타로', btn: '타로 열기', axis: 'tarot' },
-      { id: 'sign', ko: '별자리', btn: '별자리 열기', axis: 'sign' },
-      { id: 'elements', ko: '연금술 · 내 차트', btn: '연금술 열기', axis: 'elements' },
-      { id: 'paid', ko: '산 풀이', btn: '보관함 둘러보기', axis: 'full' }
-    ];
-    SEC.forEach(function (s) {
-      var items = s.id === 'tarot' ? tarotCards() : (s.id === 'paid' ? paidCards() : seenRows(s.id));
-      body += '<p class="lib-k" style="margin-top:22px">' + s.ko + '</p>';
-      if (!items.length) {
-        body += '<button class="sh-empty-banner" type="button" data-axis="' + s.axis + '">' +
-          '<span><b>아직 풀이가 없어요</b><em>' + s.btn + '</em></span><i>›</i></button>';
-        return;
-      }
-      var wrapCls = s.id === 'tarot' || s.id === 'paid' ? 'sh-lib' : 'sh-seen';
-      var html = items.map(function (h, i) {
-        return i < 3 ? h : h.replace('class="' + (s.id === 'tarot' || s.id === 'paid' ? 'sh-libcard' : 'sh-seen-row') + '"',
-          'class="' + (s.id === 'tarot' || s.id === 'paid' ? 'sh-libcard' : 'sh-seen-row') + ' sh-hidden"');
-      }).join('');
-      body += '<div class="' + wrapCls + '" data-sec="' + s.id + '">' + html + '</div>';
-      if (items.length > 3) {
-        body += '<button class="sh-more" type="button" data-more="' + s.id + '">더 보기 (' + (items.length - 3) + ')</button>';
-      }
-    });
 
     if (window.SHELL && window.SHELL.shelfHTML) body += window.SHELL.shelfHTML(list.length + recs.length);
     body += '<p class="sh-libfoot">PDF는 A4로 인쇄되는 사본입니다. 풀이는 한 벌이고, 보는 방법만 둘입니다.</p></div>';
@@ -1564,19 +1485,6 @@
     var main = document.getElementById('main');
     main.__opUnlock = null;
     main.innerHTML = body;
-    [].forEach.call(main.querySelectorAll('[data-more]'), function (b) {
-      b.addEventListener('click', function () {
-        var id = b.getAttribute('data-more');
-        var sec = main.querySelector('[data-sec="' + id + '"]');
-        if (!sec) return;
-        var open = sec.getAttribute('data-open') === '1';
-        sec.setAttribute('data-open', open ? '0' : '1');
-        [].forEach.call(sec.children, function (n, i) {
-          if (i >= 3) n.classList.toggle('sh-hidden', open);
-        });
-        b.textContent = open ? ('더 보기 (' + (sec.children.length - 3) + ')') : '접기';
-      });
-    });
     var bar = document.getElementById('bar');
     bar.hidden = true;
     bar.innerHTML = '';
@@ -1617,7 +1525,7 @@
     if (axis === 'love') return '궁합';
     if (axis === 'sky') return '이번 주 하늘';
     if (axis === 'celebs') return '유명인 차트';
-    if (axis === 'elements') return '연금술';
+    if (axis === 'elements') return '원소 균형 진단';
     if (axis === 'dream') return '꿈해몽';
     return '별빛 서재';
   }
@@ -1655,7 +1563,6 @@
     var n = flow.steps.length;
     var single = n === 1;
     document.body.classList.toggle('onepage', single);
-    document.body.classList.remove('st-night');
     document.getElementById('top').innerHTML =
       '<div class="st-top-in">' +
         '<button class="st-back" type="button" data-back aria-label="뒤로">←</button>' +
@@ -1674,20 +1581,6 @@
     bar.hidden = true;
     bar.innerHTML = '';
     try { if (st.wire) st.wire(main); } catch (e) { if (window.console) console.warn('[wire]', e); }
-    /* 후기 칸 — 결과 화면 아래에만 (폼·목록 화면 제외) */
-    try {
-      var RV = window.REVIEWS;
-      var axisForRv = flow.axis;
-      var okAxis = ['tarot', 'today', 'sign', 'love', 'chart', 'elements', 'full'].indexOf(axisForRv) >= 0;
-      if (okAxis) { try { pushRecent(axisForRv, flow.title, recentLine()); } catch (e3) {} }
-      if (RV && okAxis) {
-        var host = main.querySelector('.op-page') || main.querySelector('.st-scr') || main;
-        var box = document.createElement('div');
-        box.innerHTML = RV.blockHTML(axisForRv);
-        if (box.firstChild) host.appendChild(box.firstChild);
-        RV.bind(host, axisForRv, function () { if (window.SHELL) window.SHELL.sync(); });
-      }
-    } catch (e2) { if (window.console) console.warn('[reviews]', e2); }
     window.scrollTo(0, 0);
     if (window.SHELL) window.SHELL.sync();
     if (pendingSel) {
