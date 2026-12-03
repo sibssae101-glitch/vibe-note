@@ -40,6 +40,7 @@
 .tcards3 .pos{display:block;text-align:center;font-size:9.4px;font-weight:800;letter-spacing:.05em;
   color:var(--gold-d);padding-bottom:5px;white-space:nowrap}
 .tcards3 .dir{display:block;text-align:center;margin-top:5px;font-size:8.8px;letter-spacing:.02em;color:var(--silver2)}
+.tcards3 .line{display:block;margin-top:4px;font-size:9.2px;line-height:1.55;color:#4F5C4A;word-break:keep-all}
 
 /* 한 장 — 카드 아래 결과 문장 */
 .tcard-wrap{display:flex;flex-direction:column;align-items:center}
@@ -61,4 +62,5 @@
   .tcard.lg{max-width:282px;font-size:16.5px}
   .tcard.sm{font-size:9.4px}
   .tcards3{gap:12px}
+  .tcards3 .line{font-size:10.2px}
 }

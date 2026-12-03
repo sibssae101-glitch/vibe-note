@@ -372,6 +372,13 @@
     if (c.arcana === 'major') return '메이저 아르카나';
     return '마이너 아르카나 · ' + (SUIT_KO[c.suit] || '');
   }
+  /* 이름 뒤에 '으로/로'를 받침에 맞춰 붙입니다 */
+  function josaRo(word) {
+    var s = String(word || ''), ch = s.charAt(s.length - 1), jong = false;
+    if (ch >= '0' && ch <= '9') jong = '013678'.indexOf(ch) >= 0;
+    else { var cc = ch.charCodeAt(0); jong = (cc >= 0xAC00 && cc <= 0xD7A3) && (cc - 0xAC00) % 28 !== 0; }
+    return word + (jong ? '으로' : '로');
+  }
   function cardFace(c, rev, size) {
     if (!c) return '';
     return '<figure class="tcard ' + (size || 'md') + (rev ? ' rev' : '') + '">' +
@@ -579,9 +586,10 @@
         body = '<div class="tcards3">' + st.cards.map(function (c, i) {
           return '<div class="col"><span class="pos">' + posName(i) + '</span>' +
             cardFace(c, st.rev[i], 'sm') +
-            '<span class="dir">' + (st.rev[i] ? '역방향' : '정방향') + '</span></div>';
+            '<span class="dir">' + (st.rev[i] ? '역방향' : '정방향') + '</span>' +
+            '<span class="line">' + S.esc(conclOf(c, st.rev[i])) + '</span></div>';
         }).join('') + '</div>' +
-          '<p class="st-hint">' + S.esc(st.cards[0].ko + '에서 ' + st.cards[1].ko + '로, 다시 ' + st.cards[2].ko + '로 이어집니다.') + '</p>';
+          '<p class="st-hint">' + S.esc(st.cards[0].ko + '에서 ' + josaRo(st.cards[1].ko) + ', 다시 ' + josaRo(st.cards[2].ko) + ' 이어집니다.') + '</p>';
         shareCards = st.cards.map(function (c, i) { return { art: c.art, name: c.ko, pos: posName(i) }; });
         shareLine = st.cards.map(function (c, i) { return posName(i) + ' ' + c.ko; }).join(' · ');
       }
