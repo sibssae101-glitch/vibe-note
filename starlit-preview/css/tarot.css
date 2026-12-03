@@ -9,9 +9,9 @@
   border:1px solid var(--gold);border-radius:9px;padding:7.5% 7.5% 7%;font-size:12px;line-height:1.24;
   box-shadow:inset 0 0 0 2px #FCF5E2, inset 0 0 0 3px #DCC79B, 0 16px 30px -24px rgba(60,40,10,.9)}
 .tcard .tc-num{display:block;font-family:var(--serif);font-size:1em;font-weight:700;letter-spacing:.16em;color:var(--gold-d)}
-.tcard .tc-art{display:block;position:relative;margin-top:5%;overflow:hidden;background:#F1E6CE;
+.tcard .tc-art{display:block;position:relative;margin-top:5%;overflow:hidden;background:#F1E6CE;aspect-ratio:2/3;
   border:1px solid #D8C69C;box-shadow:inset 0 0 0 1px #FCF5E2}
-.tcard .tc-art img{display:block;width:100%;height:auto}
+.tcard .tc-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
 .tcard.rev .tc-art img{transform:rotate(180deg)}
 .tcard .tc-kw{display:block;margin-top:7%;font-family:var(--serif);font-size:.95em;line-height:1.45;
   letter-spacing:.01em;color:#7B6B3E;word-break:keep-all}
