@@ -395,6 +395,7 @@
       homeReadingsHTML() +
       '<button class="st-fullline" type="button" data-axis="full">' +
       '<span><b>종합 리포트</b> — 오늘 · 별자리 · 차트를 한 권으로</span><em>한 권으로 보기 ›</em></button>' +
+      (window.REVIEWS ? window.REVIEWS.homeHTML(3) : '') +
       '<div class="st-homelinks"><button type="button" data-lib>보관함</button><button type="button" data-install>홈 화면에 추가</button><a href="terms.html">이용 규칙</a></div>' +
       '<p class="st-note">지금은 결제 없이 모든 풀이를 열어 볼 수 있습니다. 결제를 연결하면 표시된 값으로 열립니다.</p>' +
       (window.FRAME ? window.FRAME.basis((function () { try { return ctxOf(); } catch (e) { return null; } })()) : '') +
@@ -1469,6 +1470,7 @@
     }
 
     if (recs.length) {
+      recs = recs.slice(0, 5);
       body += '<p class="lib-k" style="margin-top:22px">지난 타로</p><div class="sh-lib">' + recs.map(function (r) {
         var d = new Date(r.at);
         var tk = '타로';
@@ -1588,6 +1590,19 @@
     bar.hidden = true;
     bar.innerHTML = '';
     try { if (st.wire) st.wire(main); } catch (e) { if (window.console) console.warn('[wire]', e); }
+    /* 후기 칸 — 결과 화면 아래에만 (폼·목록 화면 제외) */
+    try {
+      var RV = window.REVIEWS;
+      var axisForRv = flow.axis;
+      var okAxis = ['tarot', 'today', 'sign', 'love', 'chart', 'elements', 'full'].indexOf(axisForRv) >= 0;
+      if (RV && okAxis) {
+        var host = main.querySelector('.op-page') || main.querySelector('.st-scr') || main;
+        var box = document.createElement('div');
+        box.innerHTML = RV.blockHTML(axisForRv);
+        if (box.firstChild) host.appendChild(box.firstChild);
+        RV.bind(host, axisForRv, function () { if (window.SHELL) window.SHELL.sync(); });
+      }
+    } catch (e2) { if (window.console) console.warn('[reviews]', e2); }
     window.scrollTo(0, 0);
     if (window.SHELL) window.SHELL.sync();
     if (pendingSel) {

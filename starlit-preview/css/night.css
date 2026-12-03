@@ -208,3 +208,65 @@ body.st-night .fhome .fcard:nth-child(8) .fc-body{justify-content:center;padding
 
 /* 오늘의 운세 카드 — 여백이 넓은 그림이라 조금 당겨 다른 카드와 상체 크기를 맞춤 */
 body.st-night .fc-art img[src*="orb-peek"]{object-position:50% 38%;transform:scale(2.1)}
+
+/* ---------- 11. 연금술 결과 : 오늘의 루틴 · 원소 궁합 ---------- */
+.el-routine{background:#FFFDF8}
+.el-rt-l{list-style:none;margin:10px 0 0;padding:0}
+.el-rt-l li{position:relative;margin-top:8px;padding:10px 12px 10px 30px;border:1px solid var(--gold);
+  border-radius:12px;background:#FBF4E2;font-size:12.6px;line-height:1.6;color:#333B32}
+.el-rt-l li:first-child{margin-top:0}
+.el-rt-l li::before{content:"✦";position:absolute;left:11px;top:9px;color:var(--gold-d);font-size:11px}
+.el-love{margin-top:26px;padding-top:20px;border-top:1px solid rgba(201,183,138,.6)}
+.el-love-form{margin-top:12px;border:1px solid var(--gold);border-radius:14px;background:#FFFDF8;padding:12px}
+.el-love-score{display:flex;align-items:baseline;gap:5px;margin:10px 0 4px;flex-wrap:wrap}
+.el-love-score b{font-family:var(--serif);font-size:34px;line-height:1;color:var(--deep)}
+.el-love-score i{font-style:normal;font-size:12px;color:var(--gold-d);font-weight:800}
+.el-love-score span{font-size:11px;color:var(--leaf);line-height:1.5}
+.el-love-full{margin-top:6px}
+.el-love-lock{margin-top:10px;padding:13px;border:1px dashed rgba(140,107,34,.5);border-radius:14px;background:#FBF4E2}
+.el-love-lock .el-bridge{margin-top:10px}
+
+/* ---------- 12. 후기 칸 ---------- */
+.rv{margin:26px 0 0;padding:15px 14px 13px;border:1px solid var(--gold);border-radius:16px;background:#FFFDF8}
+.rv-k{font-size:8.6px;font-weight:800;letter-spacing:.24em;color:var(--gold-d)}
+.rv-t{margin-top:4px;font-family:var(--serif);font-size:14.5px;color:var(--deep)}
+.rv-stars{display:flex;gap:6px;margin-top:10px}
+.rv-star{width:34px;height:34px;font-size:20px;line-height:1;color:#DCCFAC;background:none;border:none;
+  -webkit-tap-highlight-color:transparent}
+.rv-star.on{color:#C6A96E}
+.rv-name,.rv-text{display:block;width:100%;margin-top:9px;padding:9px 11px;border:1px solid #E2D3AE;
+  border-radius:11px;background:#FFFDF8;font-family:inherit;font-size:12.4px;color:#333B32}
+.rv-text{resize:vertical;min-height:54px;line-height:1.6}
+.rv-acts{display:flex;gap:8px;margin-top:10px}
+.rv-b{flex:1;min-height:40px;border-radius:11px;background:var(--deep);color:var(--cream);font-size:12.6px;font-weight:800}
+.rv-b2{flex:0 0 auto;padding:0 14px;min-height:40px;border-radius:11px;border:1px solid #E2D3AE;color:var(--gold-d);
+  font-size:11.5px;font-weight:800;background:#FFFDF8}
+.rv-msg{margin-top:8px;font-size:11px;color:var(--leaf);min-height:14px}
+.rv-note{margin-top:6px;font-size:9.6px;line-height:1.6;color:var(--silver2)}
+
+/* 홈 후기 줄 — 밤톤 */
+body.st-night .rv-home{margin-top:20px}
+body.st-night .rv-home-k{font-size:9px;font-weight:800;letter-spacing:.2em;color:#C6A96E}
+body.st-night .rv-home-row{display:flex;gap:10px;margin-top:9px;overflow-x:auto;scrollbar-width:none}
+body.st-night .rv-home-row::-webkit-scrollbar{display:none}
+body.st-night .rv-card{flex:0 0 78%;padding:12px 13px;border:1px solid rgba(198,169,110,.6);border-radius:14px;
+  background:linear-gradient(170deg,#1E1826,#171220)}
+body.st-night .rv-c-stars{font-size:12px;letter-spacing:2px;color:#D8B978}
+body.st-night .rv-c-stars i{font-style:normal;opacity:.35}
+body.st-night .rv-c-stars i.on{opacity:1}
+body.st-night .rv-c-t{margin-top:6px;font-size:12.4px;line-height:1.6;color:#EFE4 CA;color:#EFE4CA}
+body.st-night .rv-c-n{margin-top:6px;font-size:9.6px;color:#8A7E68}
+.rv-locked .rv-lock-line{margin-top:10px;font-size:12.4px;color:var(--leaf)}
+.rv-login{margin-top:10px;width:100%;min-height:44px;border-radius:12px;background:#FEE500;color:#3C1E1E;
+  font-size:13px;font-weight:800}
+.rv-locked .rv-note{margin-top:9px}
+
+/* ---------- 13. 보관함 : 이번 주에 본 것 ---------- */
+.sh-seen{margin-top:8px;border:1px solid #E2D3AE;border-radius:14px;background:#FFFDF8;overflow:hidden}
+.sh-seen-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #F0E5C9}
+.sh-seen-row:first-child{border-top:none}
+.sh-seen-row button{flex:1;min-width:0;text-align:left}
+.sh-seen-row b{display:block;font-family:var(--serif);font-size:13px;color:var(--deep)}
+.sh-seen-row span{display:block;margin-top:2px;font-size:10.6px;color:var(--silver2);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.sh-seen-row em{flex:0 0 auto;font-style:normal;font-size:9.6px;color:var(--gold-d)}
