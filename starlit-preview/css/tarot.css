@@ -40,7 +40,8 @@
 .tcards3 .pos{display:block;text-align:center;font-size:9.4px;font-weight:800;letter-spacing:.05em;
   color:var(--gold-d);padding-bottom:5px;white-space:nowrap}
 .tcards3 .dir{display:block;text-align:center;margin-top:5px;font-size:8.8px;letter-spacing:.02em;color:var(--silver2)}
-.tcards3 .line{display:block;margin-top:4px;font-size:9.2px;line-height:1.55;color:#4F5C4A;word-break:keep-all}
+.tcards3 .line{display:-webkit-box;margin-top:4px;font-size:9.2px;line-height:1.55;color:#4F5C4A;word-break:keep-all;
+  -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 /* 잠금 화면 — 그림과 이름은 보이고 해설만 잠깁니다 */
 .st-gate-card{display:flex;justify-content:center;align-items:flex-start;gap:8px;margin:14px 0 2px}
