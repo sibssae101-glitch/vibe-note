@@ -380,7 +380,7 @@
         return '<button class="topic-chip" type="button" data-topic="' + t.id + '">' + t.ko + '<em>' + t.hint + '</em></button>';
       }).join('') : '') + '</div></div>' +
       /* 이달의 길일 달력 — 홈에서 제거(2026-12-04) */
-      homeCelebsHTML() +
+      /* 같은 별자리 유명인 — 홈에서 제거(2026-12-04), 별자리 카드 안에서 봄 */
       homeReadingsHTML() +
       '<button class="st-fullline" type="button" data-axis="full">' +
       '<span><b>종합 리포트</b> — 오늘 · 별자리 · 차트를 한 권으로</span><em>한 권으로 보기 ›</em></button>' +
