@@ -379,7 +379,7 @@
       (P ? P.TOPICS.map(function (t) {
         return '<button class="topic-chip" type="button" data-topic="' + t.id + '">' + t.ko + '<em>' + t.hint + '</em></button>';
       }).join('') : '') + '</div></div>' +
-      homeCalHTML() +
+      /* 이달의 길일 달력 — 홈에서 제거(2026-12-04) */
       homeCelebsHTML() +
       homeReadingsHTML() +
       '<button class="st-fullline" type="button" data-axis="full">' +
