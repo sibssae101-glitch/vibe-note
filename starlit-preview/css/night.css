@@ -1,0 +1,204 @@
+/* =========================================================
+   별빛 서재 · 타로 톤 (2026-12-04)
+   대문과 껍데기(상단·하단 탭)만 밤색·금색으로 맞춥니다.
+   하위 화면의 본문 색은 건드리지 않습니다.
+   ========================================================= */
+
+/* ---------- 1. 대문 : 밤색 바탕 ---------- */
+body.st-night{
+  background-color:#120E19;
+  background-image:
+    radial-gradient(1px 1px at 18% 12%, rgba(242,231,206,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 8%, rgba(242,231,206,.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 26%, rgba(242,231,206,.35) 50%, transparent 51%),
+    radial-gradient(1px 1px at 32% 34%, rgba(242,231,206,.28) 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 52%, rgba(242,231,206,.22) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 12% 62%, rgba(242,231,206,.3) 50%, transparent 51%),
+    radial-gradient(120% 70% at 50% -12%, #26203A 0%, #191323 42%, #120E19 100%);
+  background-attachment:fixed;
+  color:#EFE4CA;
+}
+body.st-night .st-top{background:transparent;border-bottom:1px solid rgba(198,169,110,.35)}
+body.st-night .st-name{color:#E7D7B2;letter-spacing:.2em}
+body.st-night .sh-menu{color:#E7D7B2}
+body.st-night .sh-menu:active{background:rgba(242,231,206,.08)}
+body.st-night .st-prog{background:rgba(198,169,110,.2)}
+body.st-night .st-prog i{background:#C6A96E}
+
+body.st-night .st-home{padding-top:4px}
+body.st-night .st-title{color:#F4EAD3;letter-spacing:-.02em}
+body.st-night .st-title em{color:#D8B978;font-style:normal}
+body.st-night .st-lead{color:#B7A88B}
+body.st-night .st-homelinks button,
+body.st-night .st-homelinks a{color:#C6A96E}
+body.st-night .st-note{color:#8A7E68}
+
+/* ---------- 2. 대문 카드 : 타로 카드처럼 ---------- */
+body.st-night .fhome{gap:13px;margin-top:20px}
+body.st-night .fcard{
+  background:linear-gradient(172deg,#211A2B 0%,#1A1424 58%,#161120 100%);
+  border:1px solid #C6A96E;border-radius:16px;
+  box-shadow:0 18px 34px -26px rgba(0,0,0,.85), inset 0 0 0 1px rgba(242,231,206,.06);
+  transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+body.st-night .fcard:active{transform:translateY(1px)}
+@media (hover:hover){
+  body.st-night .fcard:hover{transform:translateY(-3px);border-color:#E3C98E;
+    box-shadow:0 26px 44px -24px rgba(0,0,0,.9), 0 0 0 1px rgba(226,201,142,.35), inset 0 0 0 1px rgba(242,231,206,.09)}
+}
+body.st-night .fcard:focus-visible{outline:2px solid #D8B978;outline-offset:3px}
+
+/* 그림 — 카드마다 같은 비율·같은 크기 */
+body.st-night .fc-art{
+  display:block;height:auto;aspect-ratio:4/5;padding:0;background:#0D0A13;overflow:hidden;
+  border-bottom:1px solid rgba(198,169,110,.45);
+}
+body.st-night .fc-art img{
+  width:100%;height:100%;object-fit:cover;object-position:50% 18%;
+  -webkit-mask-image:none;mask-image:none;mix-blend-mode:normal;
+}
+/* 인물이 작게 잡힌 그림은 조금 당겨서 다른 카드와 같은 크기로 보이게 */
+body.st-night .fc-art img[src*="skymap"]{object-position:50% 10%;transform:scale(1.18)}
+body.st-night .fc-art img[src*="orb-peek"]{object-position:50% 26%}
+
+body.st-night .fc-body{padding:11px 12px 13px}
+body.st-night .fc-body b{color:#F4EAD3;font-size:16.5px}
+body.st-night .fc-sub{color:#B7A88B}
+body.st-night .fc-badge{
+  background:transparent;border:1px solid rgba(198,169,110,.65);color:#D8B978;
+}
+body.st-night .fcard.lead{
+  border-color:#D8B978;
+  box-shadow:0 22px 40px -26px rgba(0,0,0,.9), inset 0 0 0 1px rgba(242,231,206,.08);
+}
+body.st-night .fcard.lead .fc-badge{background:#C6A96E;border-color:#C6A96E;color:#1A1424;font-weight:800}
+body.st-night .fcard.lead .fc-art{border-bottom:none;border-right:1px solid rgba(198,169,110,.45);aspect-ratio:auto}
+
+/* 여섯 장 — 마지막 한 장은 두 칸을 써서 빈자리를 만들지 않는다 */
+body.st-night .fhome .fcard:nth-child(6){grid-column:1/-1;flex-direction:row;height:116px}
+body.st-night .fhome .fcard:nth-child(6) .fc-art{flex:0 0 40%;height:100%;aspect-ratio:auto;
+  border-bottom:none;border-right:1px solid rgba(198,169,110,.45)}
+body.st-night .fhome .fcard:nth-child(6) .fc-art img{object-position:50% 22%}
+body.st-night .fhome .fcard:nth-child(6) .fc-body{justify-content:center;padding:10px 13px}
+
+/* ---------- 3. 껍데기 : 상단·하단 탭을 같은 밤색으로 ---------- */
+#shtabs.vA{background:#0E0A14;border-top:1px solid #C6A96E}
+#shtabs.vA .shtab{color:#8E8268}
+#shtabs.vA .shtab.on{color:#F4EAD3}
+#shtabs.vA .shtab.on::before{background:#D8B978;width:22px}
+
+/* ---------- 4. 내 차트 : 원판을 카드처럼 ---------- */
+.astro-card{background:#141019;border-color:#C6A96E;
+  box-shadow:0 20px 40px -30px rgba(20,15,26,.9)}
+.astro-card:before{border-color:rgba(216,185,120,.55)}
+.astro-card:after{background:#141019;border-color:#C6A96E}
+.ac-corner{background:#141019;border-color:#C6A96E}
+.ac-k{color:#D8B978;border-bottom-color:rgba(216,185,120,.4)}
+.ac-sum{color:#F2E7CE}
+.ac-cap{color:#9E8F71}
+.ac-legend{border-top-color:rgba(216,185,120,.4);color:#9E8F71}
+
+/* ---------- 5. 별자리 : 그림 하나만, 잘리지 않게 ---------- */
+.sign-hero{display:flex;flex-direction:column;align-items:stretch}
+.zcard.big{
+  aspect-ratio:auto;padding:12px 12px 14px;border-color:#C6A96E;background:#141019;
+  box-shadow:0 20px 40px -30px rgba(20,15,26,.9);
+}
+.zcard.big .zc-art{aspect-ratio:2/3;flex:0 0 auto;margin-bottom:12px;
+  border-color:rgba(216,185,120,.6);background:#0D0A13}
+.zcard.big .zc-art img{object-fit:contain;object-position:50% 50%;opacity:1}
+.zcard.big .zc-k{color:#D8B978}
+.zcard.big .zc-name{color:#F4EAD3;font-size:17px}
+.zcard.big .zc-range{color:#A6926B}
+.zcard.big .zc-meta{color:#D8B978;border-top-color:rgba(216,185,120,.4)}
+.zcard.big .zc-line{color:#C9BC9E}
+.zcard.big .zc-deg{color:#D8B978}
+.sign-title{margin-top:18px;font-family:var(--serif);font-size:25px;font-weight:700;line-height:1.3;
+  color:var(--deep);text-align:center;letter-spacing:-.02em}
+.sign-meta{margin-top:6px;font-size:11.5px;color:var(--leaf);text-align:center;letter-spacing:-.01em}
+
+/* 목록 썸네일도 잘리지 않게 (상징 그림 전체가 보이도록) */
+.zgrid .zc-art img{object-fit:contain;object-position:50% 50%;background:#F8F2E2}
+
+/* ---------- 6. 대문의 다른 블록도 같은 밤톤으로 ---------- */
+body.st-night .fr-ev{background:#191322;border-color:rgba(198,169,110,.45);color:#9C8E72}
+body.st-night .fr-ev-k{color:#D8B978}
+body.st-night .fr-ev-i{color:#C9BC9E}
+body.st-night .fr-ev-d{color:#6F6455}
+
+body.st-night .home-orb{background:linear-gradient(160deg,#211A2B,#181220);
+  border-color:#C6A96E;border-radius:16px}
+body.st-night .ho-say .k{color:#D8B978}
+body.st-night .ho-say .t{color:#EFE4CA}
+body.st-night .ho-score b{color:#F4EAD3}
+body.st-night .ho-score i,body.st-night .ho-score span{color:#D8B978}
+body.st-night .ho-say .s{color:#8A7E68}
+
+body.st-night .home-sky,
+body.st-night .home-celeb{background:linear-gradient(170deg,#1E1826,#171220);
+  border-color:#C6A96E;border-radius:16px}
+body.st-night .home-sky:active,body.st-night .home-celeb:active{background:#1A1424}
+body.st-night .hs-top b{color:#F4EAD3}
+body.st-night .hs-top em{color:#D8B978}
+body.st-night .hs-line{color:#EFE4CA}
+body.st-night .hs-sub{color:#A79A7C}
+body.st-night .hs-days i b{color:#EFE4CA}
+body.st-night .hs-days i u{color:#8A7E68}
+body.st-night .hs-days i em{color:#D8B978}
+body.st-night .hc-k{color:#D8B978}
+body.st-night .hce-row i b{color:#EFE4CA}
+body.st-night .hce-row i u{color:#8A7E68}
+body.st-night .hce-note{color:#8A7E68}
+body.st-night .hs-go{color:#D8B978}
+
+body.st-night .home-recs{background:linear-gradient(170deg,#1E1826,#171220);
+  border-color:#C6A96E;border-radius:16px}
+body.st-night .hr-row span{color:#EFE4CA}
+body.st-night .hr-row em{color:#8A7E68}
+body.st-night .hr-row{border-top-color:rgba(198,169,110,.28)!important}
+body.st-night .hc-go{color:#D8B978}
+
+body.st-night .st-fullline{background:linear-gradient(168deg,#241C30,#191323);
+  border-color:#C6A96E;border-radius:16px}
+body.st-night .st-fullline span{color:#EFE4CA}
+body.st-night .st-fullline span b{color:#F4EAD3}
+body.st-night .st-fullline em{color:#D8B978}
+
+body.st-night .st-notice{border-top-color:rgba(198,169,110,.4);color:#7E7460}
+body.st-night details.basis{background:#171220;border-color:rgba(198,169,110,.4)}
+body.st-night details.basis summary{color:#A79A7C}
+body.st-night details.basis .b{color:#9C8E72}
+
+body.st-night .hs-days i,
+body.st-night .hce-row i{background:#1E1826;border-color:rgba(198,169,110,.45)}
+body.st-night .hs-days i b,
+body.st-night .hce-row i b{color:#EFE4CA}
+body.st-night .fr-basis{border-top-color:rgba(198,169,110,.35);color:#8A7E68}
+body.st-night .fr-basis b{color:#C6A96E}
+
+/* ---------- 7. 이번 주 하늘 화면 : 히어로 그림 없이 글부터 ---------- */
+.sky-head{margin:2px 0 14px;padding:14px 15px 15px;border:1px solid #E2D3AE;border-radius:16px;background:#FFFDF8}
+.sky-k{font-size:8.6px;font-weight:800;letter-spacing:.24em;color:var(--gold-d)}
+.sky-t{margin-top:5px;font-family:var(--serif);font-size:23px;line-height:1.25;color:var(--deep);letter-spacing:-.02em}
+.sky-s{margin-top:6px;font-size:12px;line-height:1.65;color:var(--leaf)}
+
+/* ---------- 8. 연금술 카드 : 그림을 카드 배경으로 ---------- */
+body.st-night .fcard.fc-bg{
+  position:relative;aspect-ratio:4/5;justify-content:flex-end;
+  background-size:cover;background-position:50% 22%;
+  background-repeat:no-repeat;border-color:#B79B63;
+}
+body.st-night .fcard.fc-bg::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(18,12,24,.10) 0%,rgba(18,12,24,.45) 46%,rgba(18,12,24,.86) 78%,rgba(18,12,24,.94) 100%);
+}
+body.st-night .fcard.fc-bg .fc-body{position:relative;z-index:1;justify-content:flex-end;padding:12px 12px 13px}
+body.st-night .fcard.fc-bg .fc-body b{color:#F7EDD6;text-shadow:0 1px 8px rgba(10,6,16,.7)}
+body.st-night .fcard.fc-bg .fc-sub{color:#E2D3B4;text-shadow:0 1px 8px rgba(10,6,16,.7)}
+body.st-night .fcard.fc-bg .fc-badge{background:rgba(20,14,26,.55);border-color:rgba(216,185,120,.8);color:#F0DDAE}
+
+/* ---------- 9. 연금술 화면 : 제목 위 작은 히어로 ---------- */
+.al-hero{margin:0 auto 12px;max-width:260px;padding:6px;border:1px solid var(--gold);border-radius:14px;
+  background:#141019;box-shadow:0 16px 30px -26px rgba(20,15,26,.7)}
+.al-hero img{display:block;width:100%;height:auto;max-height:200px;object-fit:contain;border-radius:9px}
+.al-h1{margin-top:2px;text-align:center}

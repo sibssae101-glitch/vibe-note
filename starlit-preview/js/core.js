@@ -84,7 +84,7 @@
   }
   function won(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function signOf(id) {
-    var list = (window.TARARIN && window.TARARIN.signs) || [];
+    var list = (window.STARLIT_DATA && window.STARLIT_DATA.signs) || [];
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return list[0];
   }
@@ -114,43 +114,169 @@
     return best;
   }
 
-  /* ---------- 원판 ---------- */
+  /* ---------- 원판 (출생차트) ----------
+     2026-12-04 — 카드 한 장의 격으로 다시 그림.
+     12궁 칸·기호·이름, 하우스 컵스(1·4·7·10 굵게), 행성 글리프+도수, 중심 한 줄.
+     그라데이션 없이 얇은 선과 글자만 씁니다. */
   function wheelSVG(ch) {
     if (!ch || !ch.planets) return '';
-    var S = 340, c = S / 2, R = 154, r = 112, r2 = 78;
+    var VB = 340, c = VB / 2;
+    var R1 = 150, R2 = 147, RZ = 140, RZin = 112, RHin = 94, RC = 46;
+    /* 타로 카드 톤 — 밤바탕 · 금선 · 아이보리 글자 (2026-12-04) */
+    var NIGHT = '#141019', NIGHT2 = '#1B1526';
+    var GOLD = '#D8B978', GOLDD = '#B79B63', IVORY = '#F2E7CE', DIM = '#A6926B';
     var asc = (ch.angles && ch.timeKnown) ? ch.angles.asc.lon : 0;
     function ang(lon) { return (180 - (lon - asc)) * Math.PI / 180; }
     function pt(lon, rad) { return [c + rad * Math.cos(ang(lon)), c - rad * Math.sin(ang(lon))]; }
-    var o = '<svg class="wheel" viewBox="0 0 ' + S + ' ' + S + '" role="img" aria-label="출생차트 원판">';
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R + '" fill="#FFFDF7" stroke="#C9B78A"/>';
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (r + 18) + '" fill="none" stroke="#E3E2DC"/>';
-    o += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="#C9B78A" stroke-width=".8"/>';
-    for (var i = 0; i < 12; i++) {
-      var a0 = i * 30, p1 = pt(a0, R), p2 = pt(a0, r);
-      o += '<line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="#C9B78A" stroke-width=".7"/>';
-      var mid = pt(a0 + 15, (R + r) / 2 + 6);
-      o += '<text x="' + mid[0].toFixed(1) + '" y="' + (mid[1] + 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="#8C6B22">' + SIGN_KO[SIGNS[i]].replace('자리', '') + '</text>';
+    function fx(n) { return Number(n).toFixed(1); }
+    function tx(x, y, size, fill, str, weight) {
+      return '<text x="' + fx(x) + '" y="' + fx(y) + '" text-anchor="middle" font-size="' + size +
+        '" fill="' + fill + '" font-family="Nanum Myeongjo,Noto Serif KR,Batang,serif"' +
+        (weight ? ' font-weight="' + weight + '"' : '') + '>' + str + '</text>';
     }
+    var o = '<svg class="wheel" viewBox="0 0 ' + VB + ' ' + VB + '" role="img" aria-label="출생차트 원판">';
+    o += '<defs><pattern id="slhatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<line x1="0" y1="0" x2="0" y2="4" stroke="#F2E7CE" stroke-width=".3" opacity=".05"/></pattern></defs>';
+
+    /* 바탕 — 밤색 판 + 얇은 해칭 */
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="' + NIGHT + '"/>';
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="url(#slhatch)"/>';
+
+    /* 테두리 — 카드 프레임처럼 이중 링 + 모서리 장식 */
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + R1 + '" fill="none" stroke="' + GOLD + '" stroke-width="1.3"/>';
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (R1 - 4.2) + '" fill="none" stroke="' + GOLD + '" stroke-width=".5" opacity=".85"/>';
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (R1 - 6.6) + '" fill="none" stroke="' + GOLDD + '" stroke-width=".35" opacity=".7"/>';
+    [[11, 11], [VB - 11, 11], [11, VB - 11], [VB - 11, VB - 11]].forEach(function (p) {
+      o += '<path d="M' + p[0] + ' ' + (p[1] - 4.2) + ' L' + (p[0] + 4.2) + ' ' + p[1] +
+        ' L' + p[0] + ' ' + (p[1] + 4.2) + ' L' + (p[0] - 4.2) + ' ' + p[1] + ' Z" fill="' + GOLD + '" opacity=".9"/>';
+      o += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".9" fill="' + NIGHT + '"/>';
+    });
+
+    /* 눈금 — 1도 · 5도 · 30도(궁 경계) */
+    for (var d = 0; d < 360; d++) {
+      var isThirty = (d % 30 === 0), isFive = (d % 5 === 0);
+      var len = isThirty ? 9 : (isFive ? 4.2 : 2.2);
+      var a1 = pt(d, R2), a2 = pt(d, R2 - len);
+      o += '<line x1="' + fx(a1[0]) + '" y1="' + fx(a1[1]) + '" x2="' + fx(a2[0]) + '" y2="' + fx(a2[1]) +
+        '" stroke="' + GOLD + '" stroke-width="' + (isThirty ? '.9' : isFive ? '.5' : '.28') + '" opacity="' + (isFive ? '.9' : '.5') + '"/>';
+    }
+    [RZ, RZin, RHin, RC].forEach(function (r, i) {
+      o += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + GOLD +
+        '" stroke-width="' + (i === 0 ? '1' : '.75') + '" opacity="' + (i === 0 ? '1' : '.9') + '"/>';
+    });
+    /* 중심 원판 살짝 밝게 — 글자가 앉을 자리 */
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (RC - 4) + '" fill="' + NIGHT2 + '"/>';
+    o += '<circle cx="' + c + '" cy="' + c + '" r="' + (RC - 4) + '" fill="none" stroke="' + GOLDD + '" stroke-width=".35" opacity=".8"/>';
+
+    /* 황도 12궁 — 띠 안에는 기호만, 이름은 띠 안쪽에 */
+    for (var i = 0; i < 12; i++) {
+      var b0 = i * 30, q1 = pt(b0, RZ), q2 = pt(b0, RZin);
+      o += '<line x1="' + fx(q1[0]) + '" y1="' + fx(q1[1]) + '" x2="' + fx(q2[0]) + '" y2="' + fx(q2[1]) + '" stroke="' + GOLD + '" stroke-width=".5"/>';
+      var gl = pt(b0 + 15, RZ - 10);
+      o += tx(gl[0], gl[1] + 4.8, 13.6, IVORY, SIGN_GLYPH[SIGNS[i]] || '');
+      var nm = pt(b0 + 15, RZin + 9.5);
+      o += tx(nm[0], nm[1] + 3.4, 10.2, DIM, SIGN_KO[SIGNS[i]].replace('자리', ''));
+    }
+
+    /* 하우스 — 1·4·7·10 밝은 금색으로 굵게 + 컵스 도수 */
     if (ch.houses && ch.houses.length) {
       ch.houses.forEach(function (h) {
-        var q = pt(h.cusp, r), q2 = pt(h.cusp, r - 16);
-        o += '<line x1="' + q[0].toFixed(1) + '" y1="' + q[1].toFixed(1) + '" x2="' + q2[0].toFixed(1) + '" y2="' + q2[1].toFixed(1) + '" stroke="#8C9A93" stroke-width=".8"/>';
-        var t = pt(h.cusp + 15, r - 8);
-        o += '<text x="' + t[0].toFixed(1) + '" y="' + (t[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="7.5" fill="#8C9A93">' + h.n + '</text>';
+        var major = (h.n === 1 || h.n === 4 || h.n === 7 || h.n === 10);
+        var p1 = pt(h.cusp, RZin), p2 = pt(h.cusp, major ? RC : RHin);
+        o += '<line x1="' + fx(p1[0]) + '" y1="' + fx(p1[1]) + '" x2="' + fx(p2[0]) + '" y2="' + fx(p2[1]) +
+          '" stroke="' + (major ? IVORY : GOLD) + '" stroke-width="' + (major ? '1.3' : '.45') + '" opacity="' + (major ? '.95' : '.6') + '"/>';
+        var t = pt(h.cusp + (major ? 7 : 15), 103);
+        if (major) o += tx(t[0], t[1] + 3.4, 10, IVORY, (h.deg != null ? h.deg : Math.round(((h.cusp % 30) + 30) % 30)) + '\u00B0', 700);
+        else o += tx(t[0], t[1] + 3.4, 9.8, DIM, String(h.n));
       });
     }
-    (ch.planets || []).forEach(function (p, idx) {
-      var rad = r - 30 - (idx % 2) * 13;
-      var q = pt(p.lon, rad);
-      o += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="1.6" fill="#2F5445"/>';
-      o += '<text x="' + q[0].toFixed(1) + '" y="' + (q[1] - 5).toFixed(1) + '" text-anchor="middle" font-size="13" fill="#1E3A31">' + (PGLYPH[p.key] || '·') + '</text>';
+
+    /* 행성 — 겹치면 안쪽 고리로, 도수·역행(℞) 표기 */
+    var list = (ch.planets || []).slice().sort(function (a, b) { return a.lon - b.lon; });
+    var used = [];
+    list.forEach(function (p) {
+      function taken(rad) {
+        return used.some(function (u) {
+          var dd = Math.abs(((u.lon - p.lon) % 360 + 540) % 360 - 180);
+          return u.rad === rad && dd < 9;
+        });
+      }
+      var rad = taken(85) ? (taken(67) ? 85 : 67) : 85;
+      var lon = p.lon;
+      if (rad === 85 && taken(85)) lon = p.lon + 5;
+      used.push({ lon: lon, rad: rad });
+      var q = pt(lon, rad);
+      var dq = pt(lon, rad === 85 ? 75 : 57);
+      o += '<line x1="' + fx(q[0]) + '" y1="' + fx(q[1]) + '" x2="' + fx(dq[0]) + '" y2="' + fx(dq[1]) +
+        '" stroke="' + GOLD + '" stroke-width=".45" opacity=".8"/>';
+      o += '<circle cx="' + fx(q[0]) + '" cy="' + fx(q[1]) + '" r="1" fill="' + GOLD + '"/>';
+      o += tx(q[0], q[1] + 5, 14.4, IVORY, PGLYPH[p.key] || '\u00B7');
+      o += tx(dq[0], dq[1] + 3, 9.8, DIM, p.deg + '\u00B0' + (p.retrograde ? '\u211E' : ''));
     });
-    if (ch.angles && ch.timeKnown) {
-      var ap = pt(ch.angles.asc.lon, R + 12);
-      o += '<text x="' + ap[0].toFixed(1) + '" y="' + (ap[1] + 3).toFixed(1) + '" text-anchor="middle" font-size="8" fill="#8E4A32">ASC</text>';
-    }
+
+    /* 중심 — 태양 · 달 · 상승 한 줄씩 */
+    var sun = ch.planets[0], moon = ch.planets[1];
+    var ascS = (ch.angles && ch.timeKnown) ? ch.angles.asc : null;
+    o += tx(c, c - 9, 10, GOLD, sun ? '\u2609 ' + sun.signKo.replace('자리', '') + ' ' + sun.deg + '\u00B0' : '');
+    o += tx(c, c + 5, 10, GOLD, moon ? '\u263D ' + moon.signKo.replace('자리', '') + ' ' + moon.deg + '\u00B0' : '');
+    o += tx(c, c + 19, 10, GOLD, ascS ? 'ASC ' + ascS.signKo.replace('자리', '') + ' ' + ascS.deg + '\u00B0' : 'ASC \u2014');
     o += '</svg>';
     return o;
+  }
+
+  /* 카드 한 장으로 감싼 출생차트 — 제목·캡션·범례 */
+  function chartCard(ch, b) {
+    if (!ch || !ch.planets) return '';
+    var sun = ch.planets[0], moon = ch.planets[1];
+    var asc = (ch.angles && ch.timeKnown) ? ch.angles.asc : null;
+    var cap = '';
+    if (b) {
+      cap = (b.name ? esc(b.name) + ' \u00B7 ' : '') +
+        b.y + '. ' + pad(b.m) + '. ' + pad(b.d) + '. \u00B7 ' +
+        (b.unknown ? '\uC2DC\uAC01 \uBAA8\uB984 \u00B7 \uC815\uC624 \uAE30\uC900' : pad(b.h) + ':' + pad(b.mi)) +
+        (b.calendar === 'lunar' && b.lunar ? ' \u00B7 \uC74C\uB825 ' + b.lunar.y + '. ' + pad(b.lunar.m) + '. ' + pad(b.lunar.d) + '.' + (b.lunar.leap ? '(\uC724)' : '') : '') +
+        (b.city ? ' \u00B7 ' + esc(b.city) : '');
+    }
+    return '<div class="card astro-card">' +
+      '<p class="ac-k">\uCD9C\uC0DD\uCC28\uD2B8</p>' +
+      wheelSVG(ch) +
+      '<p class="ac-sum">\uD0DC\uC591 ' + sun.signKo + ' \u00B7 \uB2EC ' + moon.signKo + (asc ? ' \u00B7 \uC0C1\uC2B9 ' + asc.signKo : '') + '</p>' +
+      '<p class="ac-cap">' + cap + '</p>' +
+      '<p class="ac-legend"><span>\uAE30\uD638 = \uD589\uC131</span><span>\uC22B\uC790 = \uD558\uC6B0\uC2A4</span><span>\uAC00\uC6B4 \uC120 = 1\u00B74\u00B77\u00B710\uAD81</span></p>' +
+      '</div>';
+  }
+
+  /* 별자리 카드 — 12궁 그리드와 상세에 같이 씁니다 */
+  var SIGN_SEASON = { aries: '봄', taurus: '봄', gemini: '봄', cancer: '여름', leo: '여름', virgo: '여름',
+    libra: '가을', scorpio: '가을', sagittarius: '가을', capricorn: '겨울', aquarius: '겨울', pisces: '겨울' };
+  var SIGN_SYM = { aries: '숫양', taurus: '황소', gemini: '쌍둥이', cancer: '게', leo: '사자', virgo: '처녀',
+    libra: '저울', scorpio: '전갈', sagittarius: '궁수', capricorn: '뿔염소', aquarius: '물동이', pisces: '두 물고기' };
+
+  function signCard(sid, o) {
+    o = o || {};
+    var s = signOf(sid);
+    if (!s) return '';
+    var glyph = SIGN_GLYPH[sid] || '';
+    var cn = o.className || '';
+    var idx = SIGNS.indexOf(sid);
+    var from = idx * 30, to = from + 30;
+    var fallback = (window.STARMAP && STARMAP.draw) ? STARMAP.draw(sid) : '<b class="zc-ph">' + glyph + '</b>';
+    var hasArt = !window.ZODIAC_ART || window.ZODIAC_ART.indexOf(sid) >= 0;
+    var art = o.art === false ? '' :
+      '<span class="zc-art' + (hasArt ? ' has' : '') + '">' + fallback +
+      (hasArt ? '<img src="assets/img/zodiac/' + sid + '.webp" alt="' + esc(s.ko) + ' \uC0C1\uC9D5 \uADF8\uB9BC" loading="lazy" decoding="async" ' +
+        'onload="this.parentNode.classList.add(\'has\')" onerror="this.parentNode.classList.remove(\'has\');this.remove()">' : '') +
+      '</span>';
+    return '<div class="zcard ' + cn + '">' +
+      (o.k ? '<p class="zc-k">' + esc(o.k) + '</p>' : '') +
+      (o.art === false ? '<p class="zc-glyph">' + glyph + '</p>' : art) +
+      '<p class="zc-name">' + esc(s.ko) + '</p>' +
+      '<p class="zc-range">' + esc(s.range || '') + '</p>' +
+      '<p class="zc-meta">' + esc(s.el || '') + ' \u00B7 ' + esc(s.ruler || '') + '</p>' +
+      '<p class="zc-sub"><i>' + esc(SIGN_SEASON[sid] || '') + '</i><i>' + from + '\u00B0\u2013' + to + '\u00B0</i><i>' + esc(SIGN_SYM[sid] || '') + '</i></p>' +
+      (o.line !== false ? '<p class="zc-line">' + esc(o.line || s.tag || '') + '</p>' : '') +
+      (o.deg ? '<p class="zc-deg">\uD0DC\uC591 ' + esc(o.deg) + '</p>' : '') +
+      '</div>';
   }
 
   /* ---------- 6축 (공유 카드) — 각을 맺은 수로 셉니다 ---------- */
@@ -212,16 +338,68 @@
   var ZODIAC = ['쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양', '원숭이', '닭', '개', '돼지'];
   function zodiacOf(y) { return ZODIAC[((y - 4) % 12 + 12) % 12]; }
 
+  /* ---------- 양력·음력 (2026-12-04) ----------
+     양력/음력 단추와 윤달. 음력은 engine/saju.js(KASI 음양력 표)로 양력으로 바꿔 넘깁니다.
+     저장되는 y·m·d 는 언제나 양력입니다 — 기존 화면·엔진이 그대로 쓰도록.
+     음력으로 넣은 경우에만 calendar:'lunar', leap, lunar:{y,m,d,leap} 를 함께 남겨
+     다시 열 때 음력 값을 그대로 되살립니다. */
+  var WEEK_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  function solarDays(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function weekOf(y, m, d) { return WEEK_KO[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; }
+  function ymdText(y, m, d) { return y + '. ' + pad(m) + '. ' + pad(d) + '.'; }
+  function lunarLeapMonth(y) {
+    var S = window.SaJu;
+    if (!S || !S.leapMonthOf) return 0;
+    try { return +S.leapMonthOf(y) || 0; } catch (e) { return 0; }
+  }
+  /* 그 음력 해의 달 목록. 표 범위 밖이면 null */
+  function lunarMonths(y) {
+    var S = window.SaJu;
+    if (!S || !S.lunarMonths) return null;
+    try { return S.lunarMonths(y) || null; } catch (e) { return null; }
+  }
+  /* 그 음력 달의 일수(29/30). 없는 달·범위 밖이면 0 */
+  function lunarMonthLen(y, m, leap) {
+    var ms = lunarMonths(y);
+    if (!ms) return 0;
+    for (var i = 0; i < ms.length; i++) if (ms[i].m === m && !!ms[i].leap === !!leap) return ms[i].len;
+    return 0;
+  }
+  /* 음력 → 양력. 실패하면 사람이 읽을 수 있는 이유를 돌려줍니다 */
+  function lunarToSolarSafe(y, m, d, leap) {
+    var S = window.SaJu;
+    if (!S || !S.lunarToSolar) return { ok: false, msg: '음력 변환을 불러오지 못했습니다. 양력으로 넣어 주세요.' };
+    var ms = lunarMonths(y);
+    if (!ms) return { ok: false, msg: '음력 ' + y + '년은 지원 범위 밖입니다. 양력으로 넣어 주세요.' };
+    var len = lunarMonthLen(y, m, leap);
+    if (!len) return { ok: false, msg: '음력 ' + y + '년 ' + (leap ? '윤' : '') + m + '월은 없는 달입니다. 달을 다시 골라 주세요.' };
+    if (d < 1 || d > len) return { ok: false, msg: '음력 ' + (leap ? '윤' : '') + m + '월은 ' + len + '일까지입니다. 날짜를 다시 골라 주세요.' };
+    var sol = null;
+    try { sol = S.lunarToSolar(y, m, d, !!leap); } catch (e) { sol = null; }
+    if (!sol) return { ok: false, msg: '음력 ' + ymdText(y, m, d) + ' 을(를) 양력으로 바꾸지 못했습니다. 양력으로 넣어 주세요.' };
+    return { ok: true, y: sol.y, m: sol.m, d: sol.d };
+  }
+  function lunarLine(y, m, d, leap, sol) {
+    return '음력 ' + ymdText(y, m, d) + (leap ? ' (윤달)' : '') + ' → 양력 ' + ymdText(sol.y, sol.m, sol.d) +
+      ' (' + weekOf(sol.y, sol.m, sol.d) + ')';
+  }
+
   /* ---------- 출생 정보 폼 (한 화면, 한 번) ---------- */
   function birthFormHTML(opts) {
     opts = opts || {};
     var b = opts.value || {};
-    var years = '', selY = +b.y || 1990;
+    var isLunar = !!(b.calendar === 'lunar' && b.lunar && b.lunar.y);
+    var src = isLunar ? b.lunar : b;
+    var years = '', selY = +src.y || 1990, selM = +src.m || 0, selD = +src.d || 0;
+    if (selY < 1930 || selY > 2012) years += '<option value="' + selY + '" selected>' + selY + '년</option>';
     for (var y = 2012; y >= 1930; y--) years += '<option value="' + y + '"' + (selY === y ? ' selected' : '') + '>' + y + '년</option>';
     var months = '';
-    for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (+b.m === m ? ' selected' : '') + '>' + m + '월</option>';
+    for (var m = 1; m <= 12; m++) months += '<option value="' + m + '"' + (selM === m ? ' selected' : '') + '>' + m + '월</option>';
     var days = '';
-    for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (+b.d === d ? ' selected' : '') + '>' + d + '일</option>';
+    for (var d = 1; d <= 31; d++) days += '<option value="' + d + '"' + (selD === d ? ' selected' : '') + '>' + d + '일</option>';
+    var lmNum = isLunar ? lunarLeapMonth(selY) : 0;
+    var showLeap = !!(isLunar && lmNum && selM === lmNum);
+    var leapOn = !!(showLeap && b.lunar && b.lunar.leap);
     var hours = '<option value="">모름</option>';
     for (var h = 0; h <= 23; h++) hours += '<option value="' + h + '"' + (b.h === h ? ' selected' : '') + '>' + pad(h) + '시</option>';
     var mins = '';
@@ -244,11 +422,15 @@
         '<select name="m" aria-label="태어난 달">' + months + '</select>' +
         '<select name="d" aria-label="태어난 날">' + days + '</select>' +
       '</div>' +
-      '<div class="cal" role="group" aria-label="달력">' +
-        '<button type="button" class="cal-b on" data-cal="solar">양력</button>' +
-        '<button type="button" class="cal-b" data-cal="lunar" disabled title="준비 중">음력 <i>준비 중</i></button>' +
-        '<label class="leap"><input type="checkbox" name="leap" disabled> 윤달</label>' +
-      '</div></div>' +
+      '<div class="cal" role="group" aria-label="달력 종류">' +
+        '<button type="button" class="cal-b' + (isLunar ? '' : ' on') + '" data-cal="solar" aria-pressed="' + (isLunar ? 'false' : 'true') + '">양력</button>' +
+        '<button type="button" class="cal-b' + (isLunar ? ' on' : '') + '" data-cal="lunar" aria-pressed="' + (isLunar ? 'true' : 'false') + '">음력</button>' +
+        '<label class="leap" data-leap-wrap' + (showLeap ? '' : ' hidden') + '>' +
+          '<input type="checkbox" name="leap"' + (leapOn ? ' checked' : '') + ' aria-label="윤달로 보기">' +
+          ' <span data-leap-txt>윤' + (lmNum || '') + '월</span></label>' +
+      '</div>' +
+      '<p class="cal-note" data-cal-note aria-live="polite" tabindex="-1" hidden></p>' +
+      '</div>' +
       '<div class="frow"><span class="lbl">태어난 시간</span><div class="fr">' +
         '<select name="h" aria-label="태어난 시">' + hours + '</select>' +
         '<select name="mi" aria-label="태어난 분">' + mins + '</select>' +
@@ -277,6 +459,80 @@
         [].forEach.call(f.querySelectorAll('[data-g]'), function (x) { x.classList.toggle('on', x === b); });
       });
     });
+
+    /* ---- 양력 / 음력 ---- */
+    var ySel = f.querySelector('[name=y]'), mSel2 = f.querySelector('[name=m]'), dSel = f.querySelector('[name=d]');
+    var calBtns = [].slice.call(f.querySelectorAll('[data-cal]'));
+    var leapWrap = f.querySelector('[data-leap-wrap]'), leapIn = f.querySelector('[name=leap]');
+    var leapTxt = f.querySelector('[data-leap-txt]');
+    var note = f.querySelector('[data-cal-note]');
+    var mode = 'solar';
+    calBtns.forEach(function (btn) { if (btn.classList.contains('on')) mode = btn.getAttribute('data-cal'); });
+
+    function leapChecked() { return !!(leapIn.checked && leapWrap && !leapWrap.hidden); }
+    function maxDay() {
+      var y = +ySel.value, m = +mSel2.value;
+      if (mode === 'solar') return solarDays(y, m);
+      return lunarMonthLen(y, m, leapChecked()) || 30;
+    }
+    /* 그 달에 없는 날짜는 목록에서 빼되, 고른 날이 남아 있으면 그대로 둔다 */
+    function rebuildDays() {
+      var max = maxDay(), cur = +dSel.value || 1;
+      var want = Math.min(Math.max(cur, 1), max);
+      if (dSel.options.length !== max) {
+        var html = '';
+        for (var i = 1; i <= max; i++) html += '<option value="' + i + '"' + (i === want ? ' selected' : '') + '>' + i + '일</option>';
+        dSel.innerHTML = html;
+      }
+      if (+dSel.value !== want) dSel.value = String(want);
+    }
+    /* 지금 화면의 입력으로 음력→양력 확인 */
+    function lunarCheck() {
+      var y = +ySel.value, m = +mSel2.value, d = +dSel.value;
+      var leap = leapChecked();
+      var r = lunarToSolarSafe(y, m, d, leap);
+      if (!r.ok) return r;
+      return { ok: true, y: y, m: m, d: d, leap: leap, sol: { y: r.y, m: r.m, d: r.d } };
+    }
+    function refresh() {
+      var y = +ySel.value, m = +mSel2.value;
+      var lm = mode === 'lunar' ? lunarLeapMonth(y) : 0;
+      var show = !!(mode === 'lunar' && lm > 0 && m === lm);
+      if (!show) leapIn.checked = false;
+      leapWrap.hidden = !show;
+      if (leapTxt) leapTxt.textContent = '윤' + (lm || '') + '월';
+      rebuildDays();
+      if (mode !== 'lunar') {
+        note.hidden = true; note.className = 'cal-note'; note.textContent = '';
+        return;
+      }
+      var r = lunarCheck();
+      note.hidden = false;
+      if (r.ok) {
+        note.className = 'cal-note';
+        note.textContent = lunarLine(r.y, r.m, r.d, r.leap, r.sol);
+      } else {
+        note.className = 'cal-note err';
+        note.textContent = r.msg;
+      }
+    }
+    calBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        mode = btn.getAttribute('data-cal') === 'lunar' ? 'lunar' : 'solar';
+        calBtns.forEach(function (x) {
+          var on = x === btn;
+          x.classList.toggle('on', on);
+          x.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        refresh();
+      });
+    });
+    ySel.addEventListener('change', refresh);
+    mSel2.addEventListener('change', refresh);
+    dSel.addEventListener('change', refresh);
+    leapIn.addEventListener('change', refresh);
+    refresh();
+
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var cityText = (f.cityText.value || '').trim();
@@ -290,7 +546,7 @@
       var unknown = f.h.value === '';
       var b = {
         name: (f.name.value || '').trim(),
-        y: +f.y.value, m: +f.m.value, d: +f.d.value,
+        y: +ySel.value, m: +mSel2.value, d: +dSel.value,
         calendar: 'solar', leap: false,
         unknown: unknown,
         h: unknown ? null : +f.h.value,
@@ -298,6 +554,21 @@
         cityKey: c.key || c.ko, city: c.ko, lat: c.lat, lon: c.lon,
         gender: gIn.value || ''
       };
+      if (mode === 'lunar') {
+        var r = lunarCheck();
+        if (!r.ok) {
+          note.hidden = false;
+          note.className = 'cal-note err';
+          note.textContent = r.msg;
+          try { note.focus(); } catch (e2) {}
+          return;
+        }
+        b.y = r.sol.y; b.m = r.sol.m; b.d = r.sol.d;
+        b.calendar = 'lunar';
+        b.leap = r.leap;
+        b.lunar = { y: r.y, m: r.m, d: r.d, leap: r.leap };
+        b.solarText = ymdText(r.sol.y, r.sol.m, r.sol.d);
+      }
       saveBirth(b);
       if (onSave) onSave(b);
     });
@@ -309,7 +580,7 @@
     birth: birth, saveBirth: saveBirth, partner: partner, savePartner: savePartner, cityOf: cityOf,
     inputOf: inputOf, chartOf: chartOf, signOf: signOf,
     norm: norm, pad: pad, esc: esc, won: won, dateKey: dateKey, kstNow: kstNow,
-    jdAt: jdAt, posAt: posAt, aspectBetween: aspectBetween, wheelSVG: wheelSVG, zodiacOf: zodiacOf, axesOf: axesOf, radarSVG: radarSVG,
+    jdAt: jdAt, posAt: posAt, aspectBetween: aspectBetween, wheelSVG: wheelSVG, chartCard: chartCard, signCard: signCard, signGlyph: function (id) { return SIGN_GLYPH[id] || ''; }, zodiacOf: zodiacOf, axesOf: axesOf, radarSVG: radarSVG,
     birthFormHTML: birthFormHTML, wireBirthForm: wireBirthForm
   };
 }());

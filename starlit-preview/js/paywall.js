@@ -1,4 +1,4 @@
-/* 별빛서재 · 결제 시트 (2026-12-02)
+/* 별빛 서재 · 결제 시트 (2026-12-02)
    한 장으로 끝냅니다 — 상품·금액·결제수단·동의·결제. 다른 링크 없음.
    시험판: 실제 PG 아님. 결제 기록은 이 브라우저에만 ('starlit.orders').
    실제 PG를 붙일 자리는 pay() 안의 TODO 에 적어 두었습니다. */
@@ -63,7 +63,10 @@
         '<section data-pane="form">' +
           '<div class="sheet-hd"><div><p class="k">결제</p><h2 id="pwName"></h2><p class="sub" id="pwSub"></p></div>' +
           '<button class="sheet-x" type="button" data-close aria-label="닫기">×</button></div>' +
-          '<div class="money"><b id="pwAmt">0</b><span>원</span><span class="r">1회 결제</span></div>' +
+          '<div class="money"><b id="pwAmt">0</b><span>원</span><span class="r">1회 결제 · 구독 아님</span></div>' +
+          '<p class="pw-coinline" id="pwCoin"></p>' +
+          '<p class="pay-addon" id="pwAddon" hidden></p>' +
+          '<p class="pay-note" id="pwNote" hidden></p>' +
           '<div class="methods" id="pwMethods" role="radiogroup" aria-label="결제수단"></div>' +
           '<label class="agree"><input type="checkbox" id="pwAgree"><span><a href="terms.html" target="_blank" rel="noopener">환불 규정</a>과 주문 내용을 확인했습니다 <b>(필수)</b></span></label>' +
           '<p class="msg" id="pwMsg"></p>' +
@@ -108,20 +111,53 @@
   function open(id) {
     var p = product(id);
     if (!p) return;
+    /* 결제 직전 한 번 로그인 — PAYWALL_ON 일 때만 (js/login.js) */
+    if (window.LOGIN && window.LOGIN.needed()) { window.LOGIN.open(function () { open(id); }); return; }
     build();
     state.id = id;
     state.method = 'kakao';
     modal.querySelector('#pwName').textContent = p.ko;
     modal.querySelector('#pwSub').textContent = p.sub;
-    modal.querySelector('#pwAmt').textContent = won(p.price);
-    modal.querySelector('#pwPay').textContent = won(p.price) + '원 결제하기';
+    /* 선택 추가(인장 · 연금술 단계 해석)가 담겨 있으면 금액에 함께 넣어 보여 줍니다. */
+    var addonSum = (window.SEALS ? (window.SEALS.addonFor(id) + window.SEALS.alchemyFor(id)) : 0);
+    var total = p.price + addonSum;
+    modal.querySelector('#pwAmt').textContent = won(total);
+    modal.querySelector('#pwPay').textContent = window.PAYWALL_READY ? (won(total) + '원 결제하기') : '결제 준비 중';
+    var addLine = modal.querySelector('#pwAddon');
+    if (addLine) {
+      if (addonSum) {
+        var parts = [won(p.price) + '원'];
+        if (window.SEALS && window.SEALS.alchemyFor(id)) parts.push('연금술 단계 해석 ' + won(4900) + '원');
+        if (window.SEALS && window.SEALS.addonFor(id)) {
+          var sealAdd = window.SEALS.addonFor(id);
+          var sealNames = window.SEALS.sealLine(id === 'full' ? 'full' : (id === 'chart' ? 'chart' : 'tarot'));
+          parts.push('인장 ' + (window.SEALS.addonKind(id) === 'seal-set' ? '3종 세트 ' : '1장 ') + won(sealAdd) + '원' + (sealNames ? ' (' + sealNames + ')' : ''));
+        }
+        addLine.hidden = false;
+        addLine.textContent = parts.join(' + ') + ' = ' + won(total) + '원';
+      } else {
+        addLine.hidden = true;
+        addLine.textContent = '';
+      }
+    }
     modal.querySelector('#pwMethods').innerHTML = METHODS.map(function (m, i) {
       return '<label class="m"><input type="radio" name="pwMethod" value="' + m.key + '"' + (i === 0 ? ' checked' : '') + '>' +
         '<span class="ic">' + m.ic + '</span><span class="tx">' + m.name + '<i>' + m.note + '</i></span>' +
         '<span class="dot"></span></label>';
     }).join('');
+    var note = modal.querySelector('#pwNote');
+    if (note) {
+      if (id === 'full') { note.hidden = false; note.textContent = '궁합은 포함되지 않습니다. 궁합은 별도 2,900원입니다.'; }
+      else { note.hidden = true; note.textContent = ''; }
+    }
     modal.querySelector('#pwAgree').checked = false;
     modal.querySelector('#pwMsg').classList.remove('on');
+    var coin = modal.querySelector('#pwCoin');
+    if (coin) {
+      if (window.SHELL && window.SHELL.coinBalance) {
+        coin.innerHTML = '<span class="k">가지고 있는 은화</span><b>' + window.SHELL.coinText() + '</b>';
+      } else { coin.innerHTML = ''; }
+    }
     pane('form');
     modal.classList.add('on');
     document.body.classList.add('lock');
@@ -137,11 +173,16 @@
   function pay() {
     var p = product(state.id);
     if (!p) return;
+    if (window.PAYWALL_READY === false) {
+      var m = modal.querySelector('#pwMsg');
+      if (m) { m.textContent = '결제 연결 전입니다. 지금은 결제가 진행되지 않습니다.'; m.classList.add('on'); }
+      return;
+    }
     var agree = modal.querySelector('#pwAgree');
     var msg = modal.querySelector('#pwMsg');
     if (!agree.checked) { msg.textContent = '환불 규정 확인에 체크해야 결제할 수 있습니다.'; msg.classList.add('on'); return; }
     pane('doing');
-    modal.querySelector('#pwDoing').textContent = methodName(state.method) + '로 ' + won(p.price) + '원을 확인하고 있습니다.';
+    modal.querySelector('#pwDoing').textContent = methodName(state.method) + '로 ' + won(p.price + (window.SEALS ? (window.SEALS.addonFor(p.id) + window.SEALS.alchemyFor(p.id)) : 0)) + '원을 확인하고 있습니다.';
 
     /* ------------------------------------------------------------------
        TODO: PG(포트원 · 토스페이먼츠) 결제 요청 지점
@@ -155,19 +196,32 @@
 
   function grant(p) {
     var list = readOrders();
+    var addonSeal = window.SEALS ? window.SEALS.addonFor(p.id) : 0;
+    var addonAlchemy = window.SEALS ? window.SEALS.alchemyFor(p.id) : 0;
+    var st = (window.SEALS && window.SEALS.state) ? window.SEALS.state() : null;
     var order = {
       id: 'SL' + Date.now().toString(36).toUpperCase(),
-      product: p.id, name: p.ko, price: p.price,
+      product: p.id, name: p.ko, price: p.price + addonSeal + addonAlchemy, base: p.price,
       method: state.method, methodName: methodName(state.method),
       at: Date.now(), status: 'paid', trial: true
     };
+    /* 인장은 결제 뒤에 만들어 보내는 상품입니다 — 고른 값과 입력을 주문에 함께 남겨 둡니다.
+       실제 제작·전송(PG 결제 확인 → 파일 생성 → 전달)은 아직 붙이지 않았습니다. */
+    if (addonSeal && st) {
+      order.addons = {
+        seal: { price: addonSeal, name: st.name, intent: st.intent, set: (window.SEALS && window.SEALS.addonKind ? window.SEALS.addonKind(p.id) === 'seal-set' : false) },
+        alchemy: addonAlchemy || 0
+      };
+    } else if (addonAlchemy) {
+      order.addons = { alchemy: addonAlchemy };
+    }
     list.push(order);
     writeOrders(list);
 
     modal.querySelector('#pwDoneSub').textContent = p.ko + '을 열었습니다.';
     modal.querySelector('#pwDoneCard').innerHTML =
       '<p><span>상품</span><b>' + p.ko + '</b></p>' +
-      '<p><span>금액</span><b>' + won(p.price) + '원</b></p>' +
+      '<p><span>금액</span><b>' + won(order.price) + '원</b></p>' +
       '<p><span>결제수단</span><b>' + methodName(state.method) + '</b></p>' +
       '<p><span>주문번호</span><b>' + order.id + '</b></p>';
     pane('done');
