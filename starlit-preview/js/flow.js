@@ -620,7 +620,7 @@
               ? st.cards.map(function (c, i) {
                 return '<span class="gcol"><span class="gpos">' + posName(i) + '</span>' + cardFace(c, st.rev[i], 'xs') + '</span>';
               }).join('')
-              : cardFace(st.cards[0], st.rev[0], 'sm')
+              : '<span class="gcol solo">' + cardFace(st.cards[0], st.rev[0], 'sm') + '</span>'
           ) + '</div>'
         }));
         out.push(endStep({ again: '다시 뽑기', line: '카드는 같은 질문에 정답을 주지 않습니다. 오늘 읽은 한 줄만 챙겨 가세요.' }));
