@@ -375,10 +375,7 @@
           '<span class="fc-foot"><span class="fc-badge">' + a.badge + '</span></span></span></button>';
       }).join('') + '</div>' +
       /* 무료로 보기(원소 균형 진단) 줄·오늘의 한 장 카드는 카드와 겹쳐 2026-12-04 제거 */
-      '<div class="topic-wrap"><p class="topic-k">30초 질문 고르기</p><div class="topic-row">' +
-      (P ? P.TOPICS.map(function (t) {
-        return '<button class="topic-chip" type="button" data-topic="' + t.id + '">' + t.ko + '<em>' + t.hint + '</em></button>';
-      }).join('') : '') + '</div></div>' +
+      /* 30초 질문 고르기 — 타로 안에 있어 홈에서 제거(2026-12-04) */
       /* 이달의 길일 달력 — 홈에서 제거(2026-12-04) */
       /* 같은 별자리 유명인 — 홈에서 제거(2026-12-04), 별자리 카드 안에서 봄 */
       /* 지난 점 다시 보기 — 보관함과 겹쳐 홈에서 제거(2026-12-04) */
