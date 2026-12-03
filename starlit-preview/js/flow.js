@@ -235,12 +235,26 @@
   /* ---------- 대문 ---------- */
   var AXES = [
     { id: 'tarot', ko: '타로', sub: '주제를 고르고 카드를 뽑아요', badge: '오늘 한 장은 무료', art: 'assets/img/poses/card-fan.jpg', lead: true },
+    { id: 'today', ko: '오늘의 운세', sub: '열두 별자리, 매일 새로', badge: '매일 새로 · 전부 무료', art: 'assets/img/poses/orb-peek.jpg' },
     { id: 'sign', ko: '별자리', sub: '열두 별자리, 골라서 보기', badge: '열두 별자리 무료 · 해설은 유료', art: 'assets/img/poses/skymap.jpg' },
     { id: 'elements', ko: '연금술', sub: '네 원소의 균형', badge: '무료', bg: 'assets/img/witch-alchemist.webp' },
     { id: 'chart', ko: '내 차트', sub: '빅3와 행성으로 보는 나', badge: '요약은 무료 · 전체는 유료', art: 'assets/img/poses/staff.jpg' },
     { id: 'love', ko: '궁합', sub: '두 사람의 별을 겹쳐', badge: '점수는 무료 · 해설은 유료', art: 'assets/img/poses/thread.jpg' },
-    { id: 'dream', ko: '꿈해몽', sub: '간밤의 꿈을 적으면 가까운 셋', badge: '꿈 148가지 무료', art: 'assets/img/poses/scroll.jpg' }
+    { id: 'dream', ko: '꿈해몽', sub: '간밤의 꿈을 적으면 가까운 셋', badge: '꿈 148가지 무료', art: 'assets/img/poses/scroll.jpg' },
+    { id: 'sky', ko: '이번 주 하늘', sub: '', subOf: 'sky', badge: '무료', art: 'assets/img/poses/skymap.jpg' }
   ];
+
+  /* 이번 주 하늘 카드의 부제 — 주간 범위 한 줄 (없으면 빈칸) */
+  function axisSub(a) {
+    if (a.subOf === 'sky') {
+      try {
+        var w = window.SKY ? window.SKY.week() : null;
+        if (w && w.range) return w.range + (w.headline ? ' · ' + w.headline : '');
+      } catch (e) {}
+      return '이번 주의 흐름';
+    }
+    return a.sub;
+  }
 
   function homeGauge() {
     if (!F) return '';
@@ -369,15 +383,14 @@
         if (a.bg) {
           return '<button class="fcard fc-bg" type="button" data-axis="' + a.id + '"' +
             ' style="background-image:url(&quot;' + a.bg + '&quot;)">' +
-            '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + a.sub + '</span>' +
+            '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + S.esc(axisSub(a)) + '</span>' +
             '<span class="fc-foot"><span class="fc-badge">' + a.badge + '</span></span></span></button>';
         }
         return '<button class="fcard' + (a.lead ? ' lead' : '') + '" type="button" data-axis="' + a.id + '">' +
           '<span class="fc-art"><img src="' + a.art + '" alt=""' + (a.lead ? '' : ' loading="lazy" decoding="async"') + '></span>' +
-          '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + a.sub + '</span>' +
+          '<span class="fc-body"><b>' + a.ko + '</b><span class="fc-sub">' + S.esc(axisSub(a)) + '</span>' +
           '<span class="fc-foot"><span class="fc-badge">' + a.badge + '</span></span></span></button>';
       }).join('') + '</div>' +
-      homeSkyHTML() +
       homeCelebsHTML() +
       homeReadingsHTML() +
       '<button class="st-fullline" type="button" data-axis="full">' +

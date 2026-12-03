@@ -74,12 +74,8 @@ body.st-night .fcard.lead{
 body.st-night .fcard.lead .fc-badge{background:#C6A96E;border-color:#C6A96E;color:#1A1424;font-weight:800}
 body.st-night .fcard.lead .fc-art{border-bottom:none;border-right:1px solid rgba(198,169,110,.45);aspect-ratio:auto}
 
-/* 여섯 장 — 마지막 한 장은 두 칸을 써서 빈자리를 만들지 않는다 */
-body.st-night .fhome .fcard:nth-child(6){grid-column:1/-1;flex-direction:row;height:116px}
-body.st-night .fhome .fcard:nth-child(6) .fc-art{flex:0 0 40%;height:100%;aspect-ratio:auto;
-  border-bottom:none;border-right:1px solid rgba(198,169,110,.45)}
-body.st-night .fhome .fcard:nth-child(6) .fc-art img{object-position:50% 22%}
-body.st-night .fhome .fcard:nth-child(6) .fc-body{justify-content:center;padding:10px 13px}
+/* 일곱 장 — 큰 카드 하나 + 두 칸짜리 여섯 장(3줄) */
+body.st-night .fhome{gap:12px}
 
 /* ---------- 3. 껍데기 : 상단·하단 탭을 같은 밤색으로 ---------- */
 #shtabs.vA{background:#0E0A14;border-top:1px solid #C6A96E}
@@ -202,3 +198,13 @@ body.st-night .fcard.fc-bg .fc-badge{background:rgba(20,14,26,.55);border-color:
   background:#141019;box-shadow:0 16px 30px -26px rgba(20,15,26,.7)}
 .al-hero img{display:block;width:100%;height:auto;max-height:200px;object-fit:contain;border-radius:9px}
 .al-h1{margin-top:2px;text-align:center}
+
+/* ---------- 10. 카드 여덟 장 : 마지막 '이번 주 하늘'은 두 칸 ---------- */
+body.st-night .fhome .fcard:nth-child(8){grid-column:1/-1;flex-direction:row;height:118px}
+body.st-night .fhome .fcard:nth-child(8) .fc-art{flex:0 0 40%;height:100%;aspect-ratio:auto;
+  border-bottom:none;border-right:1px solid rgba(198,169,110,.45)}
+body.st-night .fhome .fcard:nth-child(8) .fc-art img{object-position:50% 16%;transform:scale(1.05)}
+body.st-night .fhome .fcard:nth-child(8) .fc-body{justify-content:center;padding:10px 13px}
+
+/* 오늘의 운세 카드 — 여백이 넓은 그림이라 조금 당겨 다른 카드와 상체 크기를 맞춤 */
+body.st-night .fc-art img[src*="orb-peek"]{object-position:50% 38%;transform:scale(2.1)}
