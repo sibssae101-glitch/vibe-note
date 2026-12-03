@@ -176,7 +176,7 @@
         '<p class="st-gate-k">여기까지 무료 · 아래부터 유료</p>' +
         '<p class="st-gate-t">' + S.esc(p.sub || p.ko) + '</p>' +
         '<p class="st-gate-p"><b>' + won(p.price) + '</b>원 <span>한 번 결제 · 보관함에서 다시 열기</span></p>' +
-        both + here + teaser +
+        both + here + (opts.card || '') + teaser +
         '<p class="st-gate-h">이 화면부터 이어집니다</p>' +
         '<ol class="st-toc">' + tocHTML + '</ol>' +
         '<button class="st-gate-buy" type="button" data-buy="' + p.id + '"><b>' + won(p.price) + '원</b>으로 열기</button>' +
@@ -614,7 +614,15 @@
         out.push(resultStep());
         var p = prodOf();
         if (bought(p.id)) paidSteps(p, st.out.full).forEach(function (s) { out.push(s); });
-        else out.push(gateStep(p, st.out.full, st.out.blur));
+        else out.push(gateStep(p, st.out.full, st.out.blur, {
+          card: '<div class="st-gate-card">' + (
+            st.mode === 'three'
+              ? st.cards.map(function (c, i) {
+                return '<span class="gcol"><span class="gpos">' + posName(i) + '</span>' + cardFace(c, st.rev[i], 'xs') + '</span>';
+              }).join('')
+              : cardFace(st.cards[0], st.rev[0], 'sm')
+          ) + '</div>'
+        }));
         out.push(endStep({ again: '다시 뽑기', line: '카드는 같은 질문에 정답을 주지 않습니다. 오늘 읽은 한 줄만 챙겨 가세요.' }));
       }
       return out;
