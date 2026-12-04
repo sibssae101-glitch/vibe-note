@@ -39,6 +39,10 @@
   }
   function toggle() {
     apply(current() === 'night' ? 'day' : 'night', true);
+    /* 확인용 주소(?theme=)로 열었어도 직접 고른 뒤에는 그 선택이 남게 주소를 정리합니다 */
+    try {
+      if (param()) history.replaceState(null, '', location.pathname + (location.hash || ''));
+    } catch (e) {}
   }
 
   window.STARLIT_THEME = { apply: apply, toggle: toggle, current: current, label: label };
