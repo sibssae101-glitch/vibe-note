@@ -1,5 +1,5 @@
 /* =========================================================
-   별빛 서재 · 무료 '원소 균형 진단' (2026-12-04)
+   별빛서재 · 무료 '원소 균형 진단' (2026-12-04)
    대문 '무료로 보기' 한 칸 + 진단 화면 + '연금술이란' 설명부.
    색은 기존 팔레트만 씁니다 — 크림 · 먹 · 짙은 초록 · 금. 그라데이션 없음.
    ========================================================= */
@@ -68,7 +68,10 @@
   font-size:10.5px;line-height:1.75;color:var(--silver2);word-break:keep-all}
 
 /* ---------- 연금술 화면 맨 위 그림 (2026-12-04) — 틀·배경 없이 원본 비율 그대로 ---------- */
-.el-art{display:block;width:auto;max-width:100%;height:420px;margin:2px auto 12px}
+.el-art{display:block;width:100%;height:min(30vh,250px);object-fit:cover;object-position:50% 8%;
+  margin:0 0 8px;border-radius:0;box-shadow:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 70%,rgba(0,0,0,.62) 86%,rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 70%,rgba(0,0,0,.62) 86%,rgba(0,0,0,0) 100%)}
 
 /* ---------- 연금술이란 : 그림을 배경으로 ---------- */
 .al-sec{position:relative;margin-top:26px;padding:0;overflow:hidden;border:1px solid var(--gold);

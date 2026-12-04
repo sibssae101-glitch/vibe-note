@@ -1,4 +1,4 @@
-/* 별빛 서재 · 화면 껍데기 — 하단 탭 · 프로필 드로어 · 은화 · 보관함 (2026-12-04)
+/* 별빛서재 · 화면 껍데기 — 하단 탭 · 프로필 드로어 · 은화 · 보관함 (2026-12-04)
    ─────────────────────────────────────────────────────────────
    모든 화면이 같은 탭과 같은 드로어를 씁니다. 화면마다 따로 만들지 않습니다.
      ① 하단 고정 탭 4개 : 홈 · 오늘의 운세 · 타로 · 보관함   (기본 A안 '먹띠')
@@ -144,11 +144,6 @@
     return o + r;
   }
 
-  function themeLabel() {
-    try { if (window.STARLIT_THEME) return window.STARLIT_THEME.label(); } catch (e) {}
-    return '낮';
-  }
-
   function profileHTML() {
     var b = S.birth();
     var ch = null;
@@ -198,7 +193,7 @@
     return '<div class="shd-bg" data-shd-close></div>' +
       '<aside class="shd-panel" role="dialog" aria-modal="true" aria-label="프로필과 전체 메뉴">' +
         '<header class="shd-hd">' +
-          '<span class="shd-brand"><b>별빛 서재</b><i>STARLIT ROOM</i></span>' +
+          '<span class="shd-brand"><b>별빛서재</b><i>STARLIT ROOM</i></span>' +
           '<button class="shd-x" type="button" data-shd-close aria-label="닫기">' + ic('close') + '</button>' +
         '</header>' +
         '<div class="shd-body">' +
@@ -225,7 +220,6 @@
           '<section class="shd-list">' +
             '<p class="shd-cap">계정 설정</p>' +
             '<button class="shd-row" type="button" data-act="birth"><span>생년월일</span><em>' + (S.birth() ? S.birth().y + '. ' + S.pad(S.birth().m) + '. ' + S.pad(S.birth().d) + '.' : '넣기') + '</em><i>›</i></button>' +
-            '<button class="shd-row" type="button" data-act="theme"><span>화면</span><em data-theme-label>' + themeLabel() + '</em><i>›</i></button>' +
             '<button class="shd-row" type="button" data-act="install"><span>홈 화면에 추가</span><em></em><i>›</i></button>' +
           '</section>' +
           '<p class="shd-note">생년월일과 결제 기록은 이 브라우저에만 저장됩니다. 서버로 보내지 않습니다.</p>' +
@@ -284,13 +278,6 @@
     if (a === 'invite') { closeDrawer(); openInvite(); return; }
     if (a === 'coupons') { closeDrawer(); openCoupons(); return; }
     if (a === 'birth') { closeDrawer(); if (window.STARLIT_FLOW) window.STARLIT_FLOW.openBirth(); return; }
-    if (a === 'theme') {
-      /* 서랍은 닫지 않고 그 자리에서 낮 ↔ 밤만 바꿉니다 */
-      if (window.STARLIT_THEME) window.STARLIT_THEME.toggle();
-      var tl = drawer && drawer.querySelector('[data-theme-label]');
-      if (tl) tl.textContent = themeLabel();
-      return;
-    }
     if (a === 'install') {
       closeDrawer();
       /* js/install.js 가 [data-install] 클릭을 받습니다 — 어느 화면에서든 같은 안내가 뜨게 임시 단추로 넘깁니다 */
@@ -417,7 +404,7 @@
     return '<div class="shp">' +
       '<section class="shp-cover">' +
         (it.art ? '<img src="' + S.esc(it.art) + '" alt="">' : '') +
-        '<p class="shp-brand">별빛 서재 · STARLIT ROOM</p>' +
+        '<p class="shp-brand">별빛서재 · STARLIT ROOM</p>' +
         '<h1>' + S.esc(it.title) + '</h1>' +
         (it.sub ? '<p class="shp-sub">' + S.esc(it.sub) + '</p>' : '') +
         '<p class="shp-name">' + S.esc(myName()) + '</p>' +
@@ -438,7 +425,7 @@
         }).join('') + '</div>' : '') +
         '<p class="shp-fine">이 PDF는 보관함의 풀이를 그대로 옮긴 사본입니다. 풀이는 한 벌이고, 보는 방법만 둘입니다.</p>' +
       '</section>' +
-      '<footer class="shp-foot">별빛 서재 · ' +
+      '<footer class="shp-foot">별빛서재 · ' +
         S.esc((window.SITE && window.SITE.host) || 'daonwave323-dot.github.io/starlit-room') +
         ' · ' + S.esc(it.dateDot) + '</footer>' +
       '</div>';
@@ -469,7 +456,7 @@
     if (!o) return;
     var p = productArt(o.product);
     var d = new Date(o.at);
-    var title = o.name || (p && p.ko) || '별빛 서재 풀이';
+    var title = o.name || (p && p.ko) || '별빛서재 풀이';
     var rows = [
       ['산 날', ymdDot(d)],
       ['값', S.won(o.price) + '원'],
