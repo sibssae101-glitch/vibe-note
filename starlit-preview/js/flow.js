@@ -969,14 +969,14 @@
         var got = null;
         for (tries = 0; tries < 600; tries++) {
           var relax = tries > 500 ? 0.82 : (tries > 380 ? 0.92 : 1);
-          var x = 6 + Math.random() * 88, y = 7 + Math.random() * 86;
+          var x = 8.4 + Math.random() * 83.2, y = 7.5 + Math.random() * 85;
           var ok = true;
           for (var k = 0; k < pts.length; k++) {
             if (Math.abs(x - pts[k].x) < minDx * relax && Math.abs(y - pts[k].y) < minDy * relax) { ok = false; break; }
           }
           if (ok) { got = { x: x, y: y }; break; }
         }
-        if (!got) { got = { x: 6 + Math.random() * 88, y: 7 + Math.random() * 86 }; }
+        if (!got) { got = { x: 8.4 + Math.random() * 83.2, y: 7.5 + Math.random() * 85 }; }
         got.rot = (Math.random() - 0.5) * 34;
         got.dl = Math.round(Math.random() * 230);
         got.dx = Math.round((Math.random() - 0.5) * 44);
