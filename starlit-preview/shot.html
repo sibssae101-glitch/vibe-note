@@ -8,6 +8,6 @@
 var q = new URLSearchParams(location.search);
 var t = q.get('theme') === 'night' ? 'night' : 'day';
 var s = q.get('screen') || '';
-document.getElementById('f').src = 'index.html?theme=' + t + (s ? '#/' + s : '');
+document.getElementById('f').src = 'index.html?theme=' + t + '&v=' + Date.now() + (s ? '#/' + s : '');
 </script>
 </body></html>
