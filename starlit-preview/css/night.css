@@ -1058,10 +1058,52 @@ html[data-theme="night"] textarea:-webkit-autofill{
   -webkit-box-shadow:0 0 0 1000px #1F232B inset;
 }
 
+
+/* 화면 틀(js/frame.js)이 런타임에 넣는 근거 줄·꼬리표 — 밤 값으로 */
+html[data-theme="night"] .fr-ev{border:1px solid #3A3527;background:#1F232B;color:#C9CEC5}
+html[data-theme="night"] .fr-ev-k{color:#D2B269}
+html[data-theme="night"] .fr-ev-d{color:#7A6B4C}
+html[data-theme="night"] .fr-tag span{color:#A9A396;background:#22262B;border:1px solid #3A3527}
+html[data-theme="night"] .fr-basis{border-top:1px dashed #3A3527;color:#8E9188}
+html[data-theme="night"] .fr-basis b{color:#A9A396}
+html[data-theme="night"] .fr-sum{color:#B4BCB0}
+html[data-theme="night"] .p.lead{color:#D2D6CC}
+
+/* 그림으로 그리는 원판·레이더(js/core.js·stars.js) — 선과 글자 색만 */
+html[data-theme="night"] svg [fill="#FFFCF3"],
+html[data-theme="night"] svg [fill="#FFFDF7"],
+html[data-theme="night"] svg [fill="#fffcf3"]{fill:#1F232B}
+html[data-theme="night"] svg [fill="#2A2723"],
+html[data-theme="night"] svg [fill="#2a2723"]{fill:#E8E4D7}
+html[data-theme="night"] svg [fill="#8C6B22"],
+html[data-theme="night"] svg [fill="#8c6b22"]{fill:#D2B269}
+html[data-theme="night"] svg [fill="#B08A3E"],
+html[data-theme="night"] svg [fill="#b08a3e"]{fill:#C9A96B}
+html[data-theme="night"] svg [fill="#4E6E5C"],
+html[data-theme="night"] svg [fill="#4e6e5c"]{fill:#8FB39B}
+html[data-theme="night"] svg [stroke="#2A2723"],
+html[data-theme="night"] svg [stroke="#2a2723"]{stroke:#E8E4D7}
+html[data-theme="night"] svg [stroke="#B08A3E"],
+html[data-theme="night"] svg [stroke="#b08a3e"]{stroke:#C9A96B}
+html[data-theme="night"] svg [stroke="#C9B78A"],
+html[data-theme="night"] svg [stroke="#c9b78a"]{stroke:#6A5B3A}
+html[data-theme="night"] svg [stroke="#E3E2DC"],
+html[data-theme="night"] svg [stroke="#e3e2dc"]{stroke:#3A3F48}
+html[data-theme="night"] svg [stroke="#EDE6D2"],
+html[data-theme="night"] svg [stroke="#ede6d2"]{stroke:#3A3F48}
+html[data-theme="night"] svg [stroke="#EFE4C8"],
+html[data-theme="night"] svg [stroke="#efe4c8"]{stroke:#33373F}
+html[data-theme="night"] svg [stroke="#2F5445"],
+html[data-theme="night"] svg [stroke="#2f5445"]{stroke:#7FB295}
+html[data-theme="night"] svg [stroke="#8E4A32"],
+html[data-theme="night"] svg [stroke="#8e4a32"]{stroke:#C97A5E}
+html[data-theme="night"] svg text{fill:#D2D6CC}
+
 /* 브라우저 기본 위젯(스크롤바·컨트롤)도 밤으로 */
 html[data-theme="night"]{scrollbar-color:#3A3F48 #14161B}
 
 /* 인쇄는 종이 그대로 — 밤 테마에서도 인쇄물은 낮 팔레트 */
 @media print{
-  html[data-theme="night"]{color-scheme:only light}
+  html[data-theme="night"]{color-scheme:only light;background:#fff;color:#1C2018}
+  html[data-theme="night"] body{background:#fff;color:#1C2018}
 }
