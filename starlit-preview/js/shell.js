@@ -144,6 +144,11 @@
     return o + r;
   }
 
+  function themeLabel() {
+    try { if (window.STARLIT_THEME) return window.STARLIT_THEME.label(); } catch (e) {}
+    return '낮';
+  }
+
   function profileHTML() {
     var b = S.birth();
     var ch = null;
@@ -220,6 +225,7 @@
           '<section class="shd-list">' +
             '<p class="shd-cap">계정 설정</p>' +
             '<button class="shd-row" type="button" data-act="birth"><span>생년월일</span><em>' + (S.birth() ? S.birth().y + '. ' + S.pad(S.birth().m) + '. ' + S.pad(S.birth().d) + '.' : '넣기') + '</em><i>›</i></button>' +
+            '<button class="shd-row" type="button" data-act="theme"><span>화면</span><em data-theme-label>' + themeLabel() + '</em><i>›</i></button>' +
             '<button class="shd-row" type="button" data-act="install"><span>홈 화면에 추가</span><em></em><i>›</i></button>' +
           '</section>' +
           '<p class="shd-note">생년월일과 결제 기록은 이 브라우저에만 저장됩니다. 서버로 보내지 않습니다.</p>' +
@@ -278,6 +284,13 @@
     if (a === 'invite') { closeDrawer(); openInvite(); return; }
     if (a === 'coupons') { closeDrawer(); openCoupons(); return; }
     if (a === 'birth') { closeDrawer(); if (window.STARLIT_FLOW) window.STARLIT_FLOW.openBirth(); return; }
+    if (a === 'theme') {
+      /* 서랍은 닫지 않고 그 자리에서 낮 ↔ 밤만 바꿉니다 */
+      if (window.STARLIT_THEME) window.STARLIT_THEME.toggle();
+      var tl = drawer && drawer.querySelector('[data-theme-label]');
+      if (tl) tl.textContent = themeLabel();
+      return;
+    }
     if (a === 'install') {
       closeDrawer();
       /* js/install.js 가 [data-install] 클릭을 받습니다 — 어느 화면에서든 같은 안내가 뜨게 임시 단추로 넘깁니다 */

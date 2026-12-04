@@ -236,13 +236,13 @@
   var AXES = [
     { id: 'tarot', ko: '타로', sub: '주제를 고르고 카드를 뽑아요', badge: '오늘 한 장은 무료', art: 'assets/img/poses/card-fan.jpg', lead: true },
     { id: 'chart', ko: '내 차트', sub: '빅3와 행성으로 보는 나', badge: '요약은 무료 · 전체는 유료', art: 'assets/img/poses/staff.jpg' },
-    { id: 'today', ko: '오늘의 운세', sub: '열두 별자리, 매일 새로', badge: '매일 새로 · 전부 무료', art: 'assets/img/poses/orb-peek.jpg' },
+    /* 2026-12-04 — '오늘의 운세' 카드는 하단 탭과 겹쳐 홈 카드에서 제거 */
     { id: 'love', ko: '궁합', sub: '두 사람의 별을 겹쳐', badge: '점수는 무료 · 해설은 유료', art: 'assets/img/poses/thread.jpg' },
     { id: 'dream', ko: '꿈해몽', sub: '간밤의 꿈을 적으면 가까운 셋', badge: '148가지 전부 무료', art: 'assets/img/poses/scroll.jpg' },
     /* 2026-12-04 — 라이브 다섯 장 뒤에 세 장만 붙입니다. 앞 다섯 장의 순서·문구·art는 그대로입니다. */
-    { id: 'sign', ko: '별자리', sub: '열두 별자리, 골라서 보기', badge: '요약은 무료 · 해설은 유료', art: 'assets/img/poses/skymap.jpg' },
+    { id: 'sign', ko: '별자리', sub: '열두 별자리, 골라서 보기', badge: '요약은 무료 · 해설은 유료', art: 'assets/img/poses/moon.jpg' },
+    { id: 'sky', ko: '이번 주 하늘', sub: '이번 주의 흐름, 요일별로', badge: '전부 무료', art: 'assets/img/poses/skymap.jpg' },
     { id: 'elements', ko: '연금술', sub: '네 원소의 균형', badge: '전부 무료', art: 'assets/img/luna-cut/pouch.webp' },
-    { id: 'sky', ko: '이번 주 하늘', sub: '이번 주의 흐름, 요일별로', badge: '전부 무료', art: 'assets/img/poses/moon.jpg', lead: true }
   ];
 
   function homeGauge() {
@@ -254,7 +254,7 @@
       '<div class="ho-say"><p class="k">루나</p>' +
       '<p class="t">' + S.esc(d.line) + '</p>' +
       '<div class="ho-score"><b>' + d.score + '</b><i>°</i><span>' + S.esc(d.band) + '</span></div>' +
-      '<p class="s">오늘 온도는 무료입니다. 눌러서 수정구를 열어 보세요.</p></div>' +
+      '<p class="s">매일 수정구를 문질러 보세요. 그러면 오늘의 온도를 알 수 있습니다.</p></div>' +
       '</button>';
   }
 
@@ -556,7 +556,7 @@
       if (paid) { paidHTML += '<div class="op-visual">' + calendarHTML(sid, true) + '</div><div class="op-visual">' + sparkHTML(sid, true) + '</div>'; }
 
       var freeBody = scoreVisual(d.score, d.band, d.line) +
-        tasteBox('루나가 먼저 하는 말', lines, '무료') +
+        tasteBox('루나가 전하는 말', lines, '무료') +
         '<div class="op-visual">' + calendarHTML(sid, false) + '</div>' +
         '<div class="op-visual">' + sparkHTML(sid, false) + '</div>';
 
@@ -576,7 +576,7 @@
         (doneBefore ? '' : '<button class="orb-hit" type="button" data-orb-hit aria-label="수정구를 문질러 주세요"></button>') +
         '</div>' +
         '</div>' +
-        '<p class="orb-hint" data-orb-hint>' + (doneBefore ? '루나가 오늘의 말을 꺼내 두었습니다' : '수정구를 손가락으로 문질러 보세요') + '</p>';
+        '<p class="orb-hint" data-orb-hint>' + (doneBefore ? '<b>하루에 한 번</b>, 수정구를 문질러 보세요. 그러면 오늘의 온도를 알 수 있습니다.' : '<b>하루에 한 번</b>, 수정구를 문질러 보세요') + '</p>';
 
       var body = scene +
         '<div class="op-read' + (doneBefore ? ' on' : '') + '" data-op-read>' +
@@ -619,7 +619,7 @@
       setTimeout(function () {
         orbMark(dayKeyStr());
         if (read) { read.classList.add('on'); }
-        if (hint) hint.textContent = '루나가 오늘의 말을 꺼냅니다';
+        if (hint) hint.textContent = '루나가 전하는 말';
         var t = host.querySelector('[data-op-taste]');
         if (t) {
           var y = t.getBoundingClientRect().top + (window.pageYOffset || 0) - 52;
@@ -647,6 +647,8 @@
         ev.preventDefault();
       });
       hit.addEventListener('pointermove', function (ev) { move(ev.clientX, ev.clientY); ev.preventDefault(); });
+      /* 2026-12-04 — 문지르기가 안 먹는 기기에서도 한 번 누르면 열리게 */
+      hit.addEventListener('click', function () { if (fired) return; e = 1; paint(); flash(); });
       hit.addEventListener('pointerup', function () { dragging = false; });
       hit.addEventListener('pointercancel', function () { dragging = false; });
       hit.addEventListener('pointerleave', function () { dragging = false; });
@@ -1048,7 +1050,7 @@
       var paid = paywallOn() && bought(p.id);
       var basic = '';
       if (!isDaily()) {
-        basic = tasteBox('루나가 먼저 하는 말', lines, '무료 세 줄') +
+        basic = tasteBox('루나가 전하는 말', lines, '무료 세 줄') +
           planBox({
             checks: TAROT_CHECKS[st.topic] || TAROT_CHECKS.today,
             inside: one ? ['총운', '이 카드가 말하는 것', '지금 내 자리', '조심할 것', '이번 주에 할 한 가지', '이번 달 흐름']
@@ -1062,7 +1064,7 @@
         '<p class="tp-res-k">' + S.esc(topicKo()) + ' · ' + (one ? '한 장' : '세 장') +
           (st.question ? ' · ' + S.esc(st.question) : '') + '</p>' +
         '<p class="tp-res-t">' + head + '</p>' + mini +
-        (isDaily() ? tasteBox('루나가 먼저 하는 말', lines, '오늘 무료') : '') +
+        (isDaily() ? tasteBox('루나가 전하는 말', lines, '오늘 무료') : '') +
         (isDaily()
           ? '<p class="tp-daily-note">오늘의 한 장은 하루 한 번, 자정에 새로 뽑힙니다.</p>' + basic
           : (paid ? paidBlock({ html: catHTML(st.out.items) })
@@ -1124,6 +1126,7 @@
       buildOut();
       host.outerHTML = resultHTML();
       var box = document.querySelector('[data-tp-out]');
+      try { attachReview(document.getElementById('main'), 'tarot'); } catch (e5) {}
       var again = document.querySelector('[data-tp-again]');
       if (again) again.addEventListener('click', function () {
         st.picks = []; st.out = null; st.phase = 'shuffle'; st.saved = false;
@@ -1416,7 +1419,31 @@
     };
   }
 
-  /* ---------- 보관함 — 산 것마다 표지로 쌓기 · 다시 보기 · PDF ---------- */
+  /* ---------- 보관함 — 섹션별(운세 종류별) 최근 3건 · 더 보기 · 빈 자리 ---------- */
+  /* 본 기록 — 운세 종류별로 최근에 본 풀이를 적어 둡니다. 같은 브라우저에만 남기고,
+     로그인·서버로 옮길 때 이 두 함수만 바꾸면 보관함이 그대로 따라옵니다. */
+  var RECENT_KEY = 'starlit.recent';
+  function recentList() {
+    try { var v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+  }
+  function pushRecent(kind, ko, line) {
+    if (!kind || ['today', 'sign', 'elements', 'chart'].indexOf(kind) < 0) return;
+    var d = new Date();
+    var bucket = (kind === 'chart') ? 'elements' : kind;
+    var key = S.dateKey(d) + '|' + bucket;   /* 같은 날 같은 갈래는 한 줄만 */
+    var list = recentList().filter(function (x) { return x && x.key !== key; });
+    list.unshift({ key: key, kind: bucket, ko: ko || '', line: (line || '').slice(0, 50), at: Date.now() });
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 40))); } catch (e) {}
+  }
+  function recentLine() {
+    try {
+      var t = document.querySelector('.op-taste ol li, .op-taste .t, .el-oneline .el-h2, .td-read .td-p, .op-read .p');
+      if (t) return (t.textContent || '').trim();
+    } catch (e) {}
+    return '';
+  }
+
   function renderLibrary() {
     flow.axis = 'library'; flow.sub = null; flow.make = null; flow.steps = []; flow.parent = null;
     document.body.classList.remove('onepage');
@@ -1426,23 +1453,21 @@
     var seen = {};
     list = list.filter(function (o) { if (seen[o.product]) return false; seen[o.product] = 1; return true; });
     var recs = readings();
+    var recent = recentList();
+    var total = list.length + recs.length + recent.length;
 
     document.getElementById('top').innerHTML = '<div class="st-top-in">' +
       '<button class="st-back" type="button" data-back aria-label="뒤로">←</button>' +
-      '<span class="st-name">보관함</span><span class="st-cnt">' + (list.length + recs.length) + '건</span>' +
+      '<span class="st-name">보관함</span><span class="st-cnt">' + total + '건</span>' +
       (window.SHELL ? window.SHELL.menuBtn() : '') + '</div>' +
       '<div class="st-prog"><i style="width:100%"></i></div>';
 
     var body = '<div class="st-scr"><p class="st-kick">보관함</p><h1 class="st-title">읽은 것을 다시 엽니다</h1>' +
-      '<p class="st-lead">산 풀이는 표지로 꽂히고, 필요하면 A4 PDF로 내려받습니다. 결제 기록과 지난 타로는 이 브라우저에만 남습니다.</p>';
+      '<p class="st-lead">산 풀이는 표지로 꽂히고, 필요하면 A4 PDF로 내려받습니다. 결제 기록과 지난 타로, 오늘 본 풀이는 이 브라우저에만 남습니다.</p>';
 
-    if (!list.length && !recs.length) {
-      body += '<div class="sh-libempty"><p>아직 보관한 풀이가 없어요.<br>오늘의 운세는 매일 무료로 새로 열립니다.</p>' +
-        '<button type="button" data-axis="today">오늘의 운세 열기</button></div>';
-    }
-
-    if (list.length) {
-      body += '<p class="lib-k">산 것</p><div class="sh-lib">' + list.map(function (o) {
+    /* 산 것 — 표지 카드 */
+    function paidCards() {
+      return list.map(function (o) {
         var p = prod(o.product);
         var d = new Date(o.at);
         var art = (p && p.art) || 'assets/img/poses/two-stars.jpg';
@@ -1455,11 +1480,11 @@
             '<div class="btns"><button class="go" type="button" data-open-product="' + S.esc(o.product) + '">다시 보기 ›</button>' +
             '<button class="pdf" type="button" data-pdf-order="' + S.esc(o.id) + '">⤓ PDF</button></div>' +
           '</div></div>';
-      }).join('') + '</div>';
+      });
     }
-
-    if (recs.length) {
-      body += '<p class="lib-k" style="margin-top:22px">지난 타로</p><div class="sh-lib">' + recs.map(function (r) {
+    /* 지난 타로 — 뽑은 카드 표지 */
+    function tarotCards() {
+      return recs.map(function (r) {
         var d = new Date(r.at);
         var tk = '타로';
         if (P) P.TOPICS.forEach(function (t) { if (t.id === r.topic) tk = t.ko; });
@@ -1472,15 +1497,65 @@
             '<div class="btns"><button class="go" type="button" data-open-reading="' + S.esc(r.id) + '">다시 보기 ›</button>' +
             '<button class="pdf" type="button" data-pdf-reading="' + S.esc(r.id) + '">⤓ PDF</button></div>' +
           '</div></div>';
-      }).join('') + '</div>';
+      });
+    }
+    /* 오늘의 운세 · 별자리 · 연금술 — 이 브라우저에 남은 한 줄 */
+    function seenRows(id) {
+      return recent.filter(function (x) { return x && x.kind === id; }).map(function (r) {
+        var d = new Date(r.at);
+        return '<div class="sh-seen-row"><button type="button" data-axis="' + S.esc(r.kind) + '">' +
+          '<b>' + S.esc(r.ko || '') + '</b>' +
+          (r.line ? '<span>' + S.esc(r.line) + '</span>' : '') + '</button>' +
+          '<em>' + (d.getMonth() + 1) + '.' + d.getDate() + '</em></div>';
+      });
     }
 
-    if (window.SHELL && window.SHELL.shelfHTML) body += window.SHELL.shelfHTML(list.length + recs.length);
-    body += '<p class="sh-libfoot">PDF는 A4로 인쇄되는 사본입니다. 풀이는 한 벌이고, 보는 방법만 둘입니다.</p></div>';
+    /* 운세 종류별 섹션 — 최근 3건을 보이고 나머지는 '더 보기'로 펼칩니다.
+       비어 있는 섹션은 '아직 풀이가 없어요' 배너로 그 자리를 대신합니다. */
+    var SEC = [
+      { id: 'today', ko: '오늘의 운세', btn: '오늘의 운세 열기', axis: 'today' },
+      { id: 'tarot', ko: '지난 타로', btn: '타로 열기', axis: 'tarot' },
+      { id: 'sign', ko: '별자리', btn: '별자리 열기', axis: 'sign' },
+      { id: 'elements', ko: '연금술 · 내 차트', btn: '연금술 열기', axis: 'elements' },
+      { id: 'paid', ko: '산 풀이', btn: '종합 리포트 보기', axis: 'full' }
+    ];
+    SEC.forEach(function (s) {
+      var items = s.id === 'tarot' ? tarotCards() : (s.id === 'paid' ? paidCards() : seenRows(s.id));
+      body += '<p class="lib-k" style="margin-top:22px">' + s.ko + '</p>';
+      if (!items.length) {
+        body += '<button class="sh-empty-banner" type="button" data-axis="' + s.axis + '">' +
+          '<span><b>아직 풀이가 없어요</b><em>' + s.btn + '</em></span><i>›</i></button>';
+        return;
+      }
+      var cls = (s.id === 'tarot' || s.id === 'paid') ? 'sh-libcard' : 'sh-seen-row';
+      var wrapCls = (s.id === 'tarot' || s.id === 'paid') ? 'sh-lib' : 'sh-seen';
+      body += '<div class="' + wrapCls + '" data-sec="' + s.id + '">' + items.map(function (h, i) {
+        return i < 3 ? h : h.replace('class="' + cls + '"', 'class="' + cls + ' sh-hidden"');
+      }).join('') + '</div>';
+      if (items.length > 3) {
+        body += '<button class="sh-more" type="button" data-more="' + s.id + '">더 보기 (' + (items.length - 3) + ')</button>';
+      }
+    });
+
+    if (window.SHELL && window.SHELL.shelfHTML) body += window.SHELL.shelfHTML(total);
+    body += '<p class="sh-libfoot">PDF는 A4로 인쇄되는 사본입니다. 풀이는 한 벌이고, 보는 방법만 둡니다.</p></div>';
 
     var main = document.getElementById('main');
     main.__opUnlock = null;
     main.innerHTML = body;
+    [].forEach.call(main.querySelectorAll('[data-more]'), function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-more');
+        var sec = main.querySelector('[data-sec="' + id + '"]');
+        if (!sec) return;
+        var open = sec.getAttribute('data-open') === '1';
+        sec.setAttribute('data-open', open ? '0' : '1');
+        [].forEach.call(sec.children, function (n, i) {
+          if (i >= 3) n.classList.toggle('sh-hidden', open);
+        });
+        b.textContent = open ? ('더 보기 (' + (sec.children.length - 3) + ')') : '접기';
+      });
+    });
     var bar = document.getElementById('bar');
     bar.hidden = true;
     bar.innerHTML = '';
@@ -1553,6 +1628,19 @@
   }
   function prev() { home(); }
 
+  /* 결과 화면 아래에 후기 칸을 붙입니다 — render()와 타로 결과(showResult)가 함께 씁니다.
+     로그인 전이면 js/reviews.js 가 잠금 안내만 그립니다. */
+  function attachReview(host, kind) {
+    if (!host || !window.REVIEWS) return;
+    if (host.querySelector('[data-rv="' + kind + '"]')) return;
+    var target = host.querySelector('.op-page') || host.querySelector('.st-scr') || host;
+    var box = document.createElement('div');
+    box.innerHTML = window.REVIEWS.blockHTML(kind);
+    if (!box.firstChild) return;
+    target.appendChild(box.firstChild);
+    window.REVIEWS.bind(target, kind, function () { if (window.SHELL) window.SHELL.sync(); });
+  }
+
   function render() {
     var st = flow.steps[flow.i];
     if (!st) { home(); return; }
@@ -1577,6 +1665,17 @@
     bar.hidden = true;
     bar.innerHTML = '';
     try { if (st.wire) st.wire(main); } catch (e) { if (window.console) console.warn('[wire]', e); }
+    /* 후기 칸 · 본 기록 — 풀이 결과 화면에만 붙입니다(폼·목록 화면은 뺍니다).
+       로그인 전에는 잠금 안내만 보이고, 지어낸 후기·수치는 쓰지 않습니다(js/reviews.js). */
+    try {
+      var rvAxis = flow.axis;
+      var rvAxes = ['tarot', 'today', 'sign', 'love', 'chart', 'elements', 'full'];
+      var rvOk = rvAxes.indexOf(rvAxis) >= 0 && /op-taste|tp-res|el-oneline|td-read/.test(st.html || '');
+      if (rvOk) {
+        try { pushRecent(rvAxis, flow.title, recentLine()); } catch (e3) {}
+        attachReview(main, rvAxis);
+      }
+    } catch (e2) { if (window.console) console.warn('[reviews]', e2); }
     window.scrollTo(0, 0);
     if (window.SHELL) window.SHELL.sync();
     if (pendingSel) {
