@@ -1391,6 +1391,92 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     background:var(--accent-soft);border:1px solid var(--accent-line);
   }
 </style>
+<style id="vn-tools-style">
+  /* ── 메모 도구 줄 — 받아쓰기·녹음·복사·공유·PDF ──── */
+  .edtools{
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+    padding:8px 12px;border-bottom:1px solid var(--line);background:var(--bg-soft);
+  }
+  .tool{
+    font-family:inherit;font-size:11.5px;font-weight:800;color:var(--dim);
+    background:var(--card);border:1px solid var(--line);border-radius:999px;
+    padding:6px 10px;cursor:pointer;white-space:nowrap;
+  }
+  .tool.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .tool.rec.on{background:#d93b30}
+  .edtools .hint{flex:1 1 100%;font-size:10.5px;line-height:1.55;color:var(--dim2)}
+  #ed-clips{display:flex;flex-direction:column;gap:8px;padding:0 16px 18px}
+  .clip{
+    display:flex;align-items:center;gap:8px;
+    background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:8px 10px;
+  }
+  .clip .cwhen{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--dim)}
+  .clip audio{flex:1;min-width:0;height:32px}
+  .clip .cdel{
+    flex:0 0 auto;border:0;background:none;color:var(--accent);
+    font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:2px 4px;
+  }
+
+  /* ── 일정(웹) — 브라우저에 저장하는 일정과 .ics ──── */
+  .evbox{
+    margin:14px 0 0;padding:13px 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow-sm);
+  }
+  .evrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .evrow input{
+    font-family:inherit;font-size:12.5px;color:var(--text);
+    background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0;
+  }
+  .evrow input[type="date"]{flex:0 0 auto;width:132px}
+  .evrow input[type="time"]{flex:0 0 auto;width:98px}
+  .evrow input[type="text"]{flex:1 1 130px}
+  .evrow button{
+    font-family:inherit;font-size:12px;font-weight:800;border-radius:10px;
+    padding:7px 11px;cursor:pointer;
+    border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+  }
+  .evrow button.plain{background:var(--fill);border-color:var(--line);color:var(--dim)}
+  .evnote{margin:9px 0 0;font-size:10.5px;line-height:1.6;color:var(--dim2)}
+  .evlist{margin:10px 0 0;display:flex;flex-direction:column;gap:6px}
+  .evitem{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text)}
+  .evitem .d{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--accent)}
+  .evitem .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .evitem .x{border:0;background:none;color:var(--dim2);font-family:inherit;font-size:13px;cursor:pointer;padding:0 4px}
+
+  /* ── 알림 카드 ──────────────────────────────── */
+  .notecard{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:13px 14px;box-shadow:var(--shadow-sm);
+  }
+  .notecard .nrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .notecard .st{font-size:11.5px;font-weight:800;color:var(--ok)}
+  .notecard .st.off{color:var(--dim2)}
+
+  /* ── 잠깐 뜨는 안내 ─────────────────────────── */
+  .vn-toast{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(78px + env(safe-area-inset-bottom));z-index:80;
+    max-width:calc(100vw - 32px);padding:10px 14px;border-radius:12px;
+    background:#1b1f27;color:#fff;font-size:12.5px;line-height:1.5;
+    box-shadow:0 12px 30px rgba(0,0,0,.3);
+  }
+
+  /* ── PDF(인쇄) — 화면은 숨기고 종이 내용만 ──── */
+  #print-area{display:none}
+  @media print{
+    body{background:#fff !important;color:#000 !important}
+    body > *{display:none !important}
+    #print-area{display:block !important}
+    #print-area h1{font-size:16pt;margin:0 0 8pt;letter-spacing:-.3pt}
+    #print-area .pmeta{font-size:9pt;color:#555;margin:0 0 12pt}
+    #print-area pre{
+      white-space:pre-wrap;word-break:break-word;
+      font-family:inherit;font-size:10.5pt;line-height:1.62;margin:0;
+    }
+  }
+  @page{margin:16mm 14mm}
+</style>
 </head>
 <body>
 
@@ -1446,6 +1532,26 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     </section>
 
     <section>
+      <h2>일정 <span class="count zero" id="ev-count">0</span></h2>
+      <div class="evbox">
+        <div class="evrow">
+          <input type="date" id="ev-date" aria-label="일정 날짜">
+          <input type="time" id="ev-time" aria-label="일정 시각 (비우면 종일)">
+          <input type="text" id="ev-title" maxlength="80" placeholder="일정 이름" aria-label="일정 이름">
+          <button id="ev-add" type="button">＋</button>
+        </div>
+        <div class="evrow" style="margin-top:8px">
+          <button class="plain" id="ev-import" type="button">.ics 가져오기</button>
+          <button class="plain" id="ev-export" type="button">.ics 내보내기</button>
+          <button class="plain" id="ev-share" type="button">공유</button>
+        </div>
+        <div class="evlist" id="ev-list"></div>
+        <p class="evnote" id="ev-note">여기 적은 일정은 이 기기 브라우저에만 저장되고, 날짜별 기록 위에 함께 보입니다.
+          폰 달력(구글 캘린더 등)을 직접 읽는 것과 정시 알람·홈 화면 위젯은 앱에서만 됩니다 — 앱에서 쓴 일정은 .ics로 내보내 가져올 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section>
       <h2>날짜별 기록</h2>
       <article class="entry" id="day-card"></article>
     </section>
@@ -1464,6 +1570,12 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
         <button class="chip" id="brief-chip" type="button" aria-label="달력 펼치기">오늘</button>
         <button class="nav" id="brief-next" type="button" aria-label="다음 날">›</button>
       </div>
+    </div>
+
+    <div class="evrow" id="brief-tools" style="margin:12px 2px 0">
+      <button class="plain" id="brief-copy" type="button">복사</button>
+      <button class="plain" id="brief-pdf" type="button">PDF</button>
+      <button class="plain" id="brief-share" type="button">공유</button>
     </div>
 
     <div class="cal memo-cal" id="brief-cal" hidden>
@@ -1514,16 +1626,30 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     </section>
 
     <section>
+      <h2>알림</h2>
+      <div class="notecard">
+        <div class="nrow">
+          <button class="tool" id="noti-on" type="button">브라우저 알림 켜기</button>
+          <input type="time" id="noti-time" value="08:00" aria-label="알림 시각">
+          <span class="st off" id="noti-st">꺼짐</span>
+        </div>
+        <p class="evnote" id="noti-note">이 화면을 열어 둔 동안 그 시각에 '안 끝난 일'을 알려 줍니다.
+          화면을 닫아도 오는 정시 알람과 홈 화면 위젯은 안드로이드 앱에서만 됩니다.</p>
+      </div>
+    </section>
+
+    <section>
       <h2>앱에서만 되는 것</h2>
       <div class="apponly">
         <ul>
           <li><b>성적</b> — 남긴 판단이 맞았는지 채점해 보는 표</li>
           <li><b>파일</b> — 사진·PDF를 앱에 모아 두고 열기</li>
           <li><b>맵</b> — 손가락으로 그리는 마인드맵</li>
-          <li><b>알림·기기 달력</b> — 정해 둔 시각 알림, 폰 달력 일정 받아오기</li>
-          <li><b>받아쓰기·녹음</b> — 말로 적기</li>
+          <li><b>정시 알람·홈 화면 위젯</b> — 화면을 닫아도 울리는 알람</li>
+          <li><b>기기 달력 읽기</b> — 폰 달력(구글 캘린더)의 일정을 그대로 받아오기</li>
         </ul>
-        <p>이 다섯 가지는 안드로이드 앱(버딕트 APK)에만 있습니다. 기록·메모·칸반·브리핑은 여기 웹에서도 그대로 됩니다.</p>
+        <p>이 넷은 안드로이드 앱(버딕트 APK)에만 있습니다. 기록·메모·받아쓰기·녹음·칸반·브리핑·복사·공유·PDF·
+          일정(.ics)은 여기 웹에서도 됩니다.</p>
       </div>
     </section>
   </section>
@@ -1540,6 +1666,14 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     <button class="edbtn" id="ed-pen" type="button">✎ 손글씨</button>
     <button class="edbtn" id="ed-del" type="button">삭제</button>
   </div>
+  <div class="edtools" id="ed-tools">
+    <button class="tool" id="ed-dict" type="button" hidden>🎤 받아쓰기</button>
+    <button class="tool rec" id="ed-rec" type="button" hidden>● 녹음</button>
+    <button class="tool" id="ed-copy" type="button">복사</button>
+    <button class="tool" id="ed-share" type="button" hidden>공유</button>
+    <button class="tool" id="ed-pdf" type="button">PDF</button>
+    <span class="hint" id="ed-hint" hidden></span>
+  </div>
   <div class="edconfirm" id="ed-confirm" hidden>
     <span>이 메모를 지울까요?</span>
     <button class="edbtn solid" id="ed-del-yes" type="button">지우기</button>
@@ -1548,6 +1682,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   <div class="edbody">
     <textarea id="ed-text" placeholder="여기에 그냥 쓰세요. 쓰는 대로 남습니다." aria-label="메모 본문"></textarea>
     <img class="edimg" id="ed-img" alt="손글씨 그림" hidden>
+    <div id="ed-clips"></div>
   </div>
 </div>
 
@@ -4591,6 +4726,32 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
 
 })(window, document);
 </script>
+<script id="vn-web-cal">
+/* 웹 일정 다리 — 앱(CalendarBridge)이 없을 때만 붙는다.
+   브라우저에 저장한 일정을 앱과 같은 모양({events:[{date,start,end,allDay,title,calendar,place}]})으로 내준다.
+   앱 안에서는 window.VibeNoteCalendar 가 이미 있으므로 아무것도 하지 않는다. */
+(function () {
+  "use strict";
+  if (window.VibeNoteCalendar) return;
+  var K = "vn-events-v1";
+  function read() {
+    try { var a = JSON.parse(localStorage.getItem(K) || "[]"); return Object.prototype.toString.call(a) === "[object Array]" ? a : []; }
+    catch (e) { return []; }
+  }
+  function write(a) {
+    try { localStorage.setItem(K, JSON.stringify(a)); return true; } catch (e) { return false; }
+  }
+  window.VibeNoteEvents = { read: read, write: write };
+  window.VibeNoteCalendar = {
+    events: function (from, to) {
+      var out = read().filter(function (ev) { return ev && ev.date >= from && ev.date <= to; });
+      out.sort(function (a, b) { return String(a.date + (a.start || "")).localeCompare(String(b.date + (b.start || ""))); });
+      return JSON.stringify({ events: out });
+    }
+  };
+  window.__vnWebCal = true;
+})();
+</script>
 <script id="app-js">
 (function () {
   "use strict";
@@ -4881,7 +5042,9 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     drawPanel: id("draw-panel"), drawCanvas: id("draw-canvas"), canvasWrap: id("canvas-wrap"),
     drawPen: id("draw-pen"), drawErase: id("draw-erase"), drawUndo: id("draw-undo"),
     drawClear: id("draw-clear"), drawClose: id("draw-close"), drawHint: id("draw-hint"),
-    drawAny: id("draw-any")
+    drawAny: id("draw-any"),
+    edDict: id("ed-dict"), edRec: id("ed-rec"), edCopy: id("ed-copy"),
+    edShare: id("ed-share"), edPdf: id("ed-pdf"), edHint: id("ed-hint")
   };
 
   var S = {
@@ -5446,7 +5609,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   }
   function devList(k, evs) {
     var box = E("div", "devcal");
-    var lab = E("p", "lab", "기기 일정 ");
+    var lab = E("p", "lab", window.__vnWebCal ? "일정 " : "기기 일정 ");
     lab.appendChild(E("span", "count", String(evs.length)));
     box.appendChild(lab);
     var ul = E("ul", "dev");
@@ -5641,6 +5804,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     if ($.edConfirm) $.edConfirm.hidden = true;
     if ($.edDel) $.edDel.hidden = false;
     showEditorImage();
+    try { renderClips(); } catch (e) {}
     $.memoEditor.hidden = false;
     try { document.body.className = "locked"; } catch (e) {}
     try { if ($.edText) $.edText.focus(); } catch (e) {}
@@ -6013,6 +6177,567 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     });
   } catch (e) {}
 
+
+  /* ══════════════════════════════════════════════════════════════
+     웹 도구 — 앱의 다리(VibeNote·MemoVoice·AndroidStore) 자리에
+     브라우저 기능으로 같은 일을 한다. 앱 안에서는 다리가 먼저 있으므로
+     여기 것은 화면 도구(버튼)일 뿐이고, 다리를 흉내 내지 않는다.
+     ══════════════════════════════════════════════════════════════ */
+
+  /* ── 잠깐 뜨는 안내 ── */
+  function toast(msg, ms) {
+    var t = id("vn-toast");
+    if (!t) {
+      t = E("div", "vn-toast");
+      t.id = "vn-toast";
+      t.setAttribute("role", "status");
+      document.body.appendChild(t);
+    }
+    t.textContent = String(msg || "");
+    t.hidden = false;
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function () { t.hidden = true; }, ms || 2400);
+  }
+
+  /* ── 복사 · 공유 · PDF (앱: NoteBridge.copy/share/exportPdf) ── */
+  function copyText(text) {
+    text = String(text || "");
+    if (!text.replace(/\s/g, "")) { toast("복사할 내용이 없습니다"); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("복사했습니다"); },
+        function () { fallbackCopy(text); });
+      return;
+    }
+    fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      toast(ok ? "복사했습니다" : "복사하지 못했습니다 — 길게 눌러 선택해 주세요");
+    } catch (e) { toast("복사하지 못했습니다"); }
+  }
+  function shareText(title, text) {
+    text = String(text || "");
+    if (navigator.share) {
+      try {
+        navigator.share({ title: title || "버딕트 노트", text: text }).catch(function (e) {
+          if (e && e.name === "AbortError") return;
+          copyText(text);
+        });
+        return;
+      } catch (e) {}
+    }
+    copyText(text);
+  }
+  function printText(title, text) {
+    var box = id("print-area");
+    if (!box) return;
+    clear(box);
+    box.appendChild(E("h1", "", String(title || "버딕트 노트")));
+    box.appendChild(E("p", "pmeta", labelOf(todayKey()) + " · 버딕트 노트"));
+    box.appendChild(E("pre", "", String(text || "")));
+    try { window.print(); } catch (e) { toast("인쇄 창을 열지 못했습니다"); }
+  }
+  function memoText() {
+    var n = findNote(S.edId);
+    var t = $.edText ? String($.edText.value || "") : (n ? n.text : "");
+    return { title: (t.split("\n")[0] || "메모").slice(0, 40), text: t };
+  }
+
+  /* ── 받아쓰기 (앱: MemoVoice 의 SpeechRecognizer 자리) ──
+     Web Speech API. 크롬에서 되고, 안 되는 브라우저에서는 버튼을 숨긴다. */
+  var SRClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var DICT = { rec: null, on: false, base: "", finals: [], manual: false };
+  function dictUi() {
+    if (!$.edDict) return;
+    $.edDict.className = "tool" + (DICT.on ? " on" : "");
+    $.edDict.textContent = DICT.on ? "■ 받아쓰기 멈춤" : "🎤 받아쓰기";
+  }
+  function dictHint(msg) {
+    if (!$.edHint) return;
+    if (msg) { $.edHint.hidden = false; $.edHint.textContent = String(msg); return; }
+    if ($.edHint.getAttribute("data-keep") === "1") return;   // 미지원 안내는 그대로 둔다
+    $.edHint.hidden = true;
+    $.edHint.textContent = "";
+  }
+  function dictStop() {
+    DICT.manual = true;
+    try { if (DICT.rec) DICT.rec.stop(); } catch (e) {}
+    DICT.on = false;
+    dictUi();
+    dictHint("");
+  }
+  function dictStart() {
+    if (!SRClass) return;
+    var r;
+    try { r = new SRClass(); } catch (e) { toast("받아쓰기를 시작하지 못했습니다"); return; }
+    DICT.rec = r;
+    DICT.manual = false;
+    DICT.base = $.edText ? String($.edText.value || "") : "";
+    DICT.finals = [];
+    r.lang = "ko-KR";
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.onresult = function (ev) {
+      var interim = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        var res = ev.results[i];
+        var txt = res && res[0] ? String(res[0].transcript || "") : "";
+        if (res && res.isFinal) {
+          txt = txt.replace(/\s+$/, "");
+          if (txt) DICT.finals.push(txt);
+        } else interim += txt;
+      }
+      if (DICT.finals.length) {
+        var add = DICT.finals.join(" ");
+        var joined = DICT.base + (DICT.base && !/\s$/.test(DICT.base) ? " " : "") + add;
+        if ($.edText) {
+          $.edText.value = joined;
+          try { $.edText.dispatchEvent(new Event("input")); } catch (e) {}
+        }
+      }
+      if (interim) dictHint("듣는 중… " + interim);
+      else if (DICT.on) dictHint("듣는 중… 말하면 글로 적습니다.");
+    };
+    r.onerror = function (ev) {
+      var code = (ev && ev.error) || "";
+      DICT.on = false;
+      dictUi();
+      if (code === "not-allowed" || code === "service-not-allowed") toast("마이크를 허용해야 받아쓰기가 됩니다");
+      else if (code === "no-speech") toast("말소리가 들리지 않았습니다 — 다시 눌러 주세요");
+      else if (code !== "aborted") toast("받아쓰기를 멈췄습니다 (" + (code || "오류") + ")");
+      dictHint("");
+    };
+    r.onend = function () {
+      DICT.on = false;
+      dictUi();
+      dictHint("");
+    };
+    try {
+      r.start();
+      DICT.on = true;
+      dictUi();
+      dictHint("듣는 중… 말하면 글로 적습니다.");
+    } catch (e) {
+      DICT.on = false;
+      dictUi();
+      toast("받아쓰기를 시작하지 못했습니다");
+    }
+  }
+  function dictToggle() { if (DICT.on) dictStop(); else dictStart(); }
+
+  /* ── 녹음 (앱: MediaRecorder 자리) — IndexedDB 에 보관, 재생·삭제 ── */
+  var REC = { on: false, rec: null, chunks: [], stream: null, t0: 0, tick: null };
+  function recSupported() {
+    return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+  function idbOpen() {
+    return new Promise(function (res, rej) {
+      var r;
+      try { r = indexedDB.open("vn-audio-v1", 1); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains("clips")) db.createObjectStore("clips", { keyPath: "id" });
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function clipPut(item) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("clips", "readwrite");
+        tx.objectStore("clips").put(item);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function clipsOf(memoId) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var rq = db.transaction("clips", "readonly").objectStore("clips").getAll();
+        rq.onsuccess = function () { res(rq.result || []); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    }).then(function (all) {
+      return (all || []).filter(function (c) { return c && c.memoId === memoId; })
+        .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+    });
+  }
+  function clipDel(cid) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction("clips", "readwrite");
+        tx.objectStore("clips").delete(cid);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+        tx.onabort = function () { rej(tx.error); };
+      });
+    });
+  }
+  function recUi() {
+    if (!$.edRec) return;
+    $.edRec.className = "tool rec" + (REC.on ? " on" : "");
+    $.edRec.textContent = REC.on ? "■ 녹음 멈춤 " + recClock() : "● 녹음";
+  }
+  function recClock() {
+    var s = Math.max(0, Math.round((Date.now() - REC.t0) / 1000));
+    return Math.floor(s / 60) + ":" + pad(s % 60);
+  }
+  function renderClips() {
+    var box = id("ed-clips");
+    if (!box || !S.edId) return;
+    clear(box);
+    if (!recSupported()) return;
+    clipsOf(S.edId).then(function (clips) {
+      if (!clips.length) return;
+      clips.forEach(function (c) {
+        var row = E("div", "clip");
+        var when = new Date(c.ts || Date.now());
+        row.appendChild(E("span", "cwhen", pad(when.getMonth() + 1) + "-" + pad(when.getDate()) + " " +
+          pad(when.getHours()) + ":" + pad(when.getMinutes())));
+        var au = document.createElement("audio");
+        au.controls = true;
+        au.preload = "metadata";
+        try { au.src = URL.createObjectURL(c.blob); } catch (e) {}
+        row.appendChild(au);
+        var del = E("button", "cdel", "삭제");
+        del.type = "button";
+        on(del, "click", function () {
+          clipDel(c.id).then(function () {
+            try { if (au.src) URL.revokeObjectURL(au.src); } catch (e) {}
+            toast("녹음을 지웠습니다");
+            renderClips();
+          }, function () { toast("지우지 못했습니다"); });
+        });
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }, function () {});
+  }
+  function recStop() {
+    try { if (REC.rec && REC.rec.state !== "inactive") REC.rec.stop(); } catch (e) {}
+    if (REC.tick) { clearInterval(REC.tick); REC.tick = null; }
+    REC.on = false;
+    recUi();
+    try {
+      if (REC.stream) REC.stream.getTracks().forEach(function (t) { t.stop(); });
+    } catch (e) {}
+    REC.stream = null;
+  }
+  function recStart() {
+    if (!recSupported()) { toast("이 브라우저는 녹음을 지원하지 않습니다"); return; }
+    if (!S.edId) { toast("메모를 연 뒤에 녹음할 수 있습니다"); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      REC.stream = stream;
+      REC.chunks = [];
+      var mr;
+      try { mr = new MediaRecorder(stream); } catch (e) { mr = null; }
+      if (!mr) { toast("녹음을 시작하지 못했습니다"); recStop(); return; }
+      REC.rec = mr;
+      mr.ondataavailable = function (ev) { if (ev.data && ev.data.size) REC.chunks.push(ev.data); };
+      mr.onstop = function () {
+        var blob = null;
+        try { blob = new Blob(REC.chunks, { type: (REC.rec && REC.rec.mimeType) || "audio/webm" }); } catch (e) { blob = null; }
+        if (!blob || !blob.size) { toast("녹음이 비었습니다 — 다시 해 주세요"); return; }
+        var item = { id: "a" + Date.now() + "-" + Math.floor(Math.random() * 1e6), memoId: S.edId, ts: Date.now(), mime: blob.type, blob: blob };
+        clipPut(item).then(function () { toast("녹음을 저장했습니다"); renderClips(); },
+          function () { toast("녹음을 저장하지 못했습니다 — 저장 공간을 확인해 주세요", 4000); });
+      };
+      try { mr.start(); } catch (e) { toast("녹음을 시작하지 못했습니다"); recStop(); return; }
+      REC.on = true;
+      REC.t0 = Date.now();
+      recUi();
+      REC.tick = setInterval(recUi, 1000);
+    }, function (err) {
+      var name = (err && err.name) || "";
+      if (name === "NotAllowedError" || name === "SecurityError") toast("마이크를 허용해야 녹음할 수 있습니다");
+      else if (name === "NotFoundError") toast("마이크를 찾지 못했습니다");
+      else toast("녹음을 시작하지 못했습니다");
+      recStop();
+    });
+  }
+  function recToggle() { if (REC.on) recStop(); else recStart(); }
+
+  /* ── 일정(웹) — 브라우저에 저장 + .ics 가져오기/내보내기 ── */
+  function evAll() {
+    var w = window.VibeNoteEvents;
+    return w ? w.read() : [];
+  }
+  function evWrite(a) {
+    var w = window.VibeNoteEvents;
+    var ok = w ? w.write(a) : false;
+    calClear();
+    renderSchedCal();
+    renderDay();
+    renderEvList();
+    return ok;
+  }
+  function evDeleteAt(i) {
+    var a = evAll();
+    a.splice(i, 1);
+    if (!evWrite(a)) toast("지우지 못했습니다");
+  }
+  function renderEvList() {
+    var box = id("ev-list");
+    if (!box) return;
+    clear(box);
+    var all = evAll();
+    var cnt = id("ev-count");
+    if (cnt) {
+      var today = todayKey();
+      var up = all.filter(function (e) { return e && e.date >= today; }).length;
+      cnt.textContent = String(up);
+      cnt.className = "count" + (up ? "" : " zero");
+    }
+    var list2 = all.map(function (e, i) { return { e: e, i: i }; })
+      .sort(function (a, b) { return String(a.e.date + (a.e.start || "")).localeCompare(String(b.e.date + (b.e.start || ""))); })
+      .filter(function (x) { return x.e && x.e.date >= shiftKey(todayKey(), -14); });
+    if (!list2.length) {
+      box.appendChild(E("p", "evnote", "아직 적은 일정이 없습니다."));
+      return;
+    }
+    list2.slice(0, 12).forEach(function (x) {
+      var e = x.e;
+      var row = E("div", "evitem");
+      row.appendChild(E("span", "d", shortOf(e.date) + (e.allDay || !e.start ? "" : " " + e.start)));
+      row.appendChild(E("span", "t", e.title || "(제목 없음)"));
+      var del = E("button", "x", "✕");
+      del.type = "button";
+      del.setAttribute("aria-label", "이 일정 지우기");
+      on(del, "click", function () { evDeleteAt(x.i); toast("일정을 지웠습니다"); });
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  function evAdd() {
+    var d = id("ev-date"), t = id("ev-time"), ti = id("ev-title");
+    var date = d ? String(d.value || "") : "";
+    var title = ti ? String(ti.value || "").replace(/^\s+|\s+$/g, "") : "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("날짜를 골라 주세요"); return; }
+    if (!title) { toast("일정 이름을 적어 주세요"); return; }
+    var start = t ? String(t.value || "") : "";
+    var a = evAll();
+    a.push({ date: date, start: start, end: "", allDay: !start, title: title, calendar: "웹" });
+    if (!evWrite(a)) { toast("저장하지 못했습니다"); return; }
+    if (ti) ti.value = "";
+    toast("일정을 넣었습니다");
+  }
+  function icsDate(s) {
+    var m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/.exec(String(s || ""));
+    if (!m) return null;
+    return { date: m[1] + "-" + m[2] + "-" + m[3], start: m[4] ? (m[4] + ":" + m[5]) : "", allDay: !m[4] };
+  }
+  function icsExport() {
+    var a = evAll();
+    if (!a.length) { toast("내보낼 일정이 없습니다"); return; }
+    function esc(v) { return String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n"); }
+    var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//버딕트 노트//KO", "CALSCALE:GREGORIAN"];
+    a.forEach(function (e, i) {
+      if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ""))) return;
+      var dt = String(e.date).replace(/-/g, "");
+      L.push("BEGIN:VEVENT");
+      L.push("UID:vn-" + dt + "-" + i + "@sibssae101-glitch.github.io");
+      L.push("DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\..*/, "Z"));
+      if (e.start && !e.allDay) L.push("DTSTART:" + dt + "T" + String(e.start).replace(":", "") + "00");
+      else L.push("DTSTART;VALUE=DATE:" + dt);
+      L.push("SUMMARY:" + esc(e.title || "(제목 없음)"));
+      if (e.calendar) L.push("DESCRIPTION:" + esc("버딕트 노트 · " + e.calendar));
+      L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    var blob = new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a2 = document.createElement("a");
+    a2.href = url;
+    a2.download = "버딕트-일정-" + todayKey() + ".ics";
+    document.body.appendChild(a2);
+    a2.click();
+    document.body.removeChild(a2);
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    toast(a.length + "건을 .ics로 내보냈습니다");
+  }
+  function icsImport(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var text = String(fr.result || "").replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
+      var lines = text.split(/\r?\n/);
+      var add = [], cur = null;
+      lines.forEach(function (ln) {
+        if (/^BEGIN:VEVENT/i.test(ln)) { cur = {}; return; }
+        if (/^END:VEVENT/i.test(ln)) {
+          if (cur && cur.date && cur.title) add.push(cur);
+          cur = null; return;
+        }
+        if (!cur) return;
+        var i = ln.indexOf(":");
+        if (i < 0) return;
+        var key = ln.slice(0, i).split(";")[0].toUpperCase();
+        var val = ln.slice(i + 1);
+        if (key === "DTSTART") {
+          var d = icsDate(val);
+          if (d) { cur.date = d.date; cur.start = d.start; cur.allDay = d.allDay; }
+        } else if (key === "SUMMARY") {
+          cur.title = val.replace(/\\,/g, ",").replace(/\\;/g, ";").replace(/\\n/gi, " ").replace(/\\\\/g, "\\");
+        }
+      });
+      if (!add.length) { toast("가져올 일정이 없습니다 (.ics 형식인지 확인해 주세요)", 3500); return; }
+      var a = evAll();
+      add.forEach(function (e) {
+        a.push({ date: e.date, start: e.start || "", end: "", allDay: !!e.allDay, title: e.title, calendar: "가져옴" });
+      });
+      if (!evWrite(a)) { toast("저장하지 못했습니다"); return; }
+      toast(add.length + "건을 가져왔습니다");
+    };
+    fr.onerror = function () { toast("파일을 읽지 못했습니다"); };
+    fr.readAsText(file);
+  }
+
+  /* ── 브리핑 한 날의 글 (복사·PDF·공유) ── */
+  function briefTextOf(k) {
+    var out = [labelOf(k)];
+    briefsOf(k).forEach(function (en) {
+      if (!en) return;
+      out.push("");
+      out.push((en.time ? en.time + " · " : "") + (en.title || KIND_LABEL[en.kind] || "브리핑"));
+      list(en.items).forEach(function (it) { if (it && it.text) out.push("- " + it.text); });
+    });
+    return out.join("\n");
+  }
+
+  /* ── 알림 (앱: OutcomeAlarm 자리) — 화면을 열어 둔 동안만 ── */
+  var NOTI = { time: "08:00", last: "" };
+  function notiLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem("vn-remind-v1") || "{}");
+      if (o && /^\d{2}:\d{2}$/.test(String(o.time || ""))) NOTI.time = String(o.time);
+    } catch (e) {}
+    if (id("noti-time")) id("noti-time").value = NOTI.time;
+  }
+  function notiSave() {
+    try { localStorage.setItem("vn-remind-v1", JSON.stringify({ time: NOTI.time })); } catch (e) {}
+  }
+  function notiState() {
+    var st = id("noti-st");
+    if (!st) return;
+    var perm = ("Notification" in window) ? Notification.permission : "unsupported";
+    if (perm === "granted") { st.textContent = "켜짐 · " + NOTI.time; st.className = "st"; }
+    else if (perm === "denied") { st.textContent = "막힘(브라우저 설정)"; st.className = "st off"; }
+    else if (perm === "unsupported") { st.textContent = "이 브라우저는 알림 없음"; st.className = "st off"; }
+    else { st.textContent = "꺼짐"; st.className = "st off"; }
+  }
+  function notiAsk() {
+    if (!("Notification" in window)) { toast("이 브라우저는 알림을 지원하지 않습니다"); notiState(); return; }
+    var p = Notification.requestPermission();
+    if (p && p.then) p.then(function () { notiState(); }, function () { notiState(); });
+    else notiState();
+  }
+  function notiFire() {
+    var open = 0;
+    Object.keys(DB.entries).forEach(function (k) {
+      list(DB.entries[k] && DB.entries[k].todos).forEach(function (it) { if (it && !it.done) open++; });
+    });
+    if (!open) return;
+    var title = "버딕트 노트 — 안 끝난 일 " + open + "건";
+    var body = "일정 탭의 '안 끝난 일'을 확인해 보세요.";
+    function show(reg) {
+      try {
+        if (reg) reg.showNotification(title, { body: body, tag: "vn-open-" + todayKey() });
+        else new Notification(title, { body: body, tag: "vn-open-" + todayKey() });
+      } catch (e) { try { new Notification(title, { body: body }); } catch (e2) {} }
+    }
+    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+      navigator.serviceWorker.ready.then(function (reg) { show(reg); }, function () { show(null); });
+    } else show(null);
+  }
+  function notiTick() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    var d = new Date();
+    var hhmm = pad(d.getHours()) + ":" + pad(d.getMinutes());
+    if (hhmm !== NOTI.time) return;
+    var today = todayKey();
+    if (NOTI.last === today) return;
+    NOTI.last = today;
+    try { localStorage.setItem("vn-remind-last", today); } catch (e) {}
+    notiFire();
+  }
+
+  /* ── 도구 줄 연결 ── */
+  (function initWebTools() {
+    /* 받아쓰기·공유는 되는 브라우저에서만 보인다(안 되는 곳에서 눌러 놓고 실패하지 않게) */
+    if ($.edDict) {
+      if (SRClass) { $.edDict.hidden = false; on($.edDict, "click", dictToggle); }
+      else $.edDict.hidden = true;
+    }
+    if ($.edRec) {
+      if (recSupported()) { $.edRec.hidden = false; on($.edRec, "click", recToggle); }
+      else $.edRec.hidden = true;
+    }
+    if ($.edShare) {
+      if (navigator.share) $.edShare.hidden = false;
+      else $.edShare.hidden = true;
+    }
+    if ($.edCopy) on($.edCopy, "click", function () { var m = memoText(); copyText(m.text); });
+    if ($.edShare) on($.edShare, "click", function () { var m = memoText(); shareText(m.title, m.text); });
+    if ($.edPdf) on($.edPdf, "click", function () { var m = memoText(); printText(m.title, m.text); });
+    if ($.edHint && !SRClass) {
+      $.edHint.setAttribute("data-keep", "1");
+      dictHint("받아쓰기는 크롬에서 됩니다 — 이 브라우저는 지원하지 않습니다.");
+    }
+
+    /* 일정 */
+    var ed = id("ev-date");
+    if (ed && !ed.value) ed.value = todayKey();
+    on(id("ev-add"), "click", evAdd);
+    on(id("ev-export"), "click", icsExport);
+    var imp = document.createElement("input");
+    imp.type = "file";
+    imp.accept = ".ics,text/calendar";
+    imp.style.display = "none";
+    document.body.appendChild(imp);
+    on(imp, "change", function () {
+      var f = imp.files && imp.files[0];
+      icsImport(f);
+      imp.value = "";
+    });
+    on(id("ev-import"), "click", function () { imp.click(); });
+    on(id("ev-share"), "click", function () {
+      var a = evAll();
+      if (!a.length) { toast("공유할 일정이 없습니다"); return; }
+      var lines = a.map(function (e) { return shortOf(e.date) + (e.start ? " " + e.start : "") + " " + (e.title || ""); });
+      shareText("버딕트 노트 일정", lines.join("\n"));
+    });
+    renderEvList();
+
+    /* 브리핑 복사·PDF·공유 */
+    on(id("brief-copy"), "click", function () { copyText(briefTextOf(S.briefDate)); });
+    on(id("brief-pdf"), "click", function () { printText(labelOf(S.briefDate) + " 브리핑", briefTextOf(S.briefDate)); });
+    on(id("brief-share"), "click", function () { shareText(labelOf(S.briefDate) + " 브리핑", briefTextOf(S.briefDate)); });
+
+    /* 알림 */
+    notiLoad();
+    notiState();
+    on(id("noti-on"), "click", notiAsk);
+    on(id("noti-time"), "change", function () {
+      var v = id("noti-time") ? String(id("noti-time").value || "") : "";
+      if (/^\d{2}:\d{2}$/.test(v)) { NOTI.time = v; notiSave(); notiState(); }
+    });
+    setInterval(notiTick, 30000);
+  })();
+
   /* ══ 오프라인(홈 화면 앱) 준비 ═══════════════ */
   try {
     if ("serviceWorker" in navigator) {
@@ -6027,5 +6752,6 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   } catch (e) {}
 })();
 </script>
+<div id="print-area" aria-hidden="true"></div>
 </body>
 </html>
