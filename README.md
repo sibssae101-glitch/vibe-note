@@ -27,7 +27,15 @@
   폰 달력 직접 읽기·정시 알람·홈 화면 위젯은 앱에만 있습니다.
 - 판단 탭의 **알림** — 브라우저 알림을 허용하면, 이 화면을 열어 둔 동안 정한 시각에 '안 끝난 일'을 알립니다
   (서비스 워커의 `showNotification`). 화면을 닫아도 오는 알람은 앱에만 있습니다.
-- 저장: 각자 폰 브라우저의 `localStorage`·IndexedDB 에만 남습니다. 서버가 없고, 어디로도 보내지 않습니다.
+- **기기 간 동기화(선택)** — 판단 탭의 '동기화'에서 이메일·비밀번호로 로그인하면,
+  `localStorage` 의 기록(`vn-*`·`mkb-*` 키)을 Supabase 표 `vn_state` 에 올리고 다른 기기와 맞춥니다.
+  로그인하지 않거나 오프라인이면 지금처럼 이 기기에만 저장됩니다(먼저 로컬에 쓰고, 그다음 서버로 올립니다).
+  충돌은 **키 단위로 `updated_at` 이 더 새것인 쪽이 이깁니다(마지막 쓰기 승리)**.
+  표는 RLS 로 본인 행만 읽고 쓸 수 있고(`auth.uid() = user_id`), realtime(`postgres_changes`)으로 한 기기의
+  변경이 다른 기기에 바로 반영됩니다. 사이트에 들어가는 것은 공개 키(publishable)뿐입니다.
+  서버 주소·공개 키는 `sync.json` 에 있습니다.
+- 저장: 로그인하지 않으면 각자 폰 브라우저의 `localStorage`·IndexedDB 에만 남습니다. 서버로 보내는 것은
+  위 동기화에 로그인했을 때의 기록뿐입니다.
 - 첫 방문에는 무엇을 적는 화면인지 보이도록 **예시**가 채워져 있고, `예시 지우기` 로 한 번에 비울 수 있습니다.
   (칸반은 앱과 같이 예시 카드로 시작하고, 칸반의 `⋯ → 모든 카드 지우기` 로 비웁니다.)
 - 앱(안드로이드 WebView) 안에서 열면 **기기 달력 일정**이 그날 카드와 달력에 자동으로 얹힙니다
@@ -54,6 +62,8 @@ https://sibssae101-glitch.github.io/vibe-note/
 | `vn-map-v1` | 맵(마인드맵) 노드 `{v, nodes:[{id,parent,text,x,y}]}` |
 | `vn-events-v1` | 웹 일정 `[{date,start,allDay,title,calendar}]` (.ics 가져오기 포함) |
 | `vn-remind-v1` | 알림 시각 `{time:"08:00"}` |
+| `vn-sync-meta-v1` | 동기화 기준 시각 `{키: 서버 updated_at}` — 어느 쪽이 새것인지 가리는 데만 씀 |
+| `sb-<ref>-auth-token` | 로그인 세션(supabase-js 가 저장). 비밀번호는 저장하지 않음 |
 | IndexedDB `vn-audio-v1` | 메모 녹음 `{id, memoId, ts, mime, blob}` |
 | `vn-example-v1`, `vn-example-brief-v1`, `vn-memos-migrated-v1` | 예시·이전자료 처리 표시 |
 
@@ -66,6 +76,8 @@ https://sibssae101-glitch.github.io/vibe-note/
 | `sw.js` | 오프라인 캐시(한 번 열면 인터넷 없이도 열림). `data/briefings/` 는 캐시에 가두지 않습니다 |
 | `data/briefings/*.json` | 브리핑 배포본(`index.json` + 날짜별). 피클이 `notes/briefings/` 에 쌓은 것을 내보낸 것 — 손으로 고치지 않습니다 |
 | `data/kanban/remote.json` | 하루가 넣어 둔 칸반 카드. 앱·웹이 열 때 받아 보드에 병합합니다 |
+| `sync.json` | 동기화 서버 주소와 **공개 키**(비밀 키는 넣지 않음) |
+| `vendor/supabase.js` | supabase-js v2 UMD(외부 CDN 없이 쓰려고 저장소에 둠) |
 | `icon-*.png` | 홈 화면 아이콘 |
 
 ## 고칠 때

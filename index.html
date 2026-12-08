@@ -1509,6 +1509,24 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   #map-svg .mdot{fill:var(--accent)}
   .maphint{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--dim2)}
 </style>
+<style id="vn-sync-style">
+  /* ── 동기화 ─────────────────────────────────── */
+  .synccard{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:13px 14px;box-shadow:var(--shadow-sm);
+  }
+  .syncrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .syncrow + .syncrow{margin-top:8px}
+  .syncrow input{
+    flex:1 1 130px;min-width:0;font-family:inherit;font-size:13px;color:var(--text);
+    background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  }
+  .syncrow .tool{padding:7px 12px;font-size:12px}
+  .syncwho{flex:1 1 100%;font-size:11.5px;font-weight:800;color:var(--dim)}
+  .syncst{margin:10px 0 0;font-size:10.5px;line-height:1.6;color:var(--dim2)}
+  .syncst.err{color:var(--accent)}
+  .syncst.ok{color:var(--ok)}
+</style>
 </head>
 <body>
 
@@ -1684,6 +1702,26 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
         </div>
         <p class="evnote" id="noti-note">이 화면을 열어 둔 동안 그 시각에 '안 끝난 일'을 알려 줍니다.
           화면을 닫아도 오는 정시 알람과 홈 화면 위젯은 안드로이드 앱에서만 됩니다.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>동기화 <span class="count zero" id="sync-badge">이 기기만</span></h2>
+      <div class="synccard" id="sync-card">
+        <div class="syncrow" id="sync-out">
+          <input type="email" id="sync-email" placeholder="이메일" autocomplete="username" aria-label="동기화 이메일">
+          <input type="password" id="sync-pass" placeholder="비밀번호" autocomplete="current-password" aria-label="동기화 비밀번호">
+        </div>
+        <div class="syncrow" id="sync-btns">
+          <button class="tool on" id="sync-in" type="button">로그인</button>
+          <button class="tool" id="sync-up" type="button">가입</button>
+        </div>
+        <div class="syncrow" id="sync-on" hidden>
+          <span class="syncwho" id="sync-who">—</span>
+          <button class="tool" id="sync-now" type="button">지금 맞추기</button>
+          <button class="tool" id="sync-off" type="button">로그아웃</button>
+        </div>
+        <p class="syncst" id="sync-st">로그인하지 않으면 지금처럼 이 기기에만 저장됩니다.</p>
       </div>
     </section>
 
@@ -6787,6 +6825,24 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     setInterval(notiTick, 30000);
   })();
 
+  /* 다른 기기에서 온 변경을 localStorage 에 받은 뒤, 화면을 그 저장소에서 다시 읽는다. */
+  window.vnLocal = {
+    reload: function () {
+      try {
+        DB.entries = readObj(K_ENTRY, {});
+        DB.memos = readObj(K_MEMO, {});
+        DB.briefs = readObj(K_BRIEF, {});
+        DB.notes = list(readObj(K_NOTE, []));
+        checks = readObj(K_BCHK, {});
+        calClear();
+        renderAll();
+        renderEvList();
+        renderClips();
+        notiState();
+      } catch (e) {}
+    }
+  };
+
   /* ══ 오프라인(홈 화면 앱) 준비 ═══════════════ */
   try {
     if ("serviceWorker" in navigator) {
@@ -6799,6 +6855,311 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       else window.addEventListener("load", run);
     }
   } catch (e) {}
+})();
+</script>
+<script src="vendor/supabase.js"></script>
+<script id="vn-sync">
+/* ══════════════════════════════════════════════════════════════
+   기기 간 동기화 — Supabase(무료판) + 이메일/비밀번호 로그인.
+   · 로그인은 사용자가 이 화면에서 직접 한다. 비밀번호는 화면 밖으로 나가지 않는다
+     (Supabase Auth 로 HTTPS 로 가고, 이 코드는 어디에도 저장·기록하지 않는다).
+   · localStorage 는 오프라인 버퍼 그대로. 로그인하면 vn_state 표와 양방향으로 맞춘다.
+   · 표는 RLS 로 본인 행만 읽고 쓸 수 있다(정책: auth.uid() = user_id).
+   · realtime(postgres_changes)으로 다른 기기의 변경이 바로 들어온다.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var META = "vn-sync-meta-v1";
+  var TRACKED = [
+    "vn-entries-v1", "vn-notes-v1", "vn-memos-v1", "vn-briefings-v1",
+    "vn-briefing-checks-v1", "vn-events-v1", "vn-map-v1", "vn-theme",
+    "mkb-boards-v1", "mkb-active-board-v1", "mkb-board-v1"
+  ];
+  var S = { sb: null, user: null, chan: null, pending: {}, timer: null, suppress: 0, busy: false, ready: false };
+
+  function $(i) { return document.getElementById(i); }
+  function st(msg, cls) {
+    var el = $("sync-st");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "syncst" + (cls ? " " + cls : "");
+  }
+  function badge(txt, on) {
+    var b = $("sync-badge");
+    if (!b) return;
+    b.textContent = txt;
+    b.className = "count" + (on ? "" : " zero");
+  }
+  function hhmm() {
+    var d = new Date();
+    function p(n) { return n < 10 ? "0" + n : "" + n; }
+    return p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function meta() { try { return JSON.parse(localStorage.getItem(META) || "{}") || {}; } catch (e) { return {}; } }
+  function setMeta(o) { try { localStorage.setItem(META, JSON.stringify(o)); } catch (e) {} }
+  function tracked(k) { return !!k && (TRACKED.indexOf(k) >= 0 || /^mkb-/.test(k)); }
+
+  /* ── localStorage 쓰기를 지켜본다(화면 코드를 고치지 않아도 모든 저장이 잡힌다) ── */
+  (function hookStorage() {
+    try {
+      var raw = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        raw.call(this, k, v);
+
+        if (S.suppress > 0 || !S.user || !tracked(k)) return;
+        S.pending[k] = 1;
+        schedule();
+      };
+    } catch (e) {}
+  })();
+
+  function schedule() {
+    clearTimeout(S.timer);
+    S.timer = setTimeout(pushPending, 1200);
+  }
+
+  function pushPending() {
+
+    if (!S.user || !S.sb) return;
+    var keys = Object.keys(S.pending);
+    S.pending = {};
+    if (!keys.length) return;
+    var rows = [];
+    keys.forEach(function (k) {
+      var rawText;
+      try { rawText = localStorage.getItem(k); } catch (e) { return; }
+      if (rawText === null) return;
+      var val = null;
+      try { val = JSON.parse(rawText); } catch (e) { val = { raw: rawText }; }
+      rows.push({ user_id: S.user.id, key: k, value: val });
+    });
+    if (!rows.length) return;
+    S.busy = true;
+
+    st("올리는 중…");
+    S.sb.from("vn_state").upsert(rows, { onConflict: "user_id,key" }).select("key,updated_at").then(function (res) {
+      S.busy = false;
+      if (res.error) {
+        keys.forEach(function (k) { S.pending[k] = 1; });
+        st("올리지 못했습니다 — " + (res.error.message || "오류") + " (다음에 다시 시도합니다)", "err");
+        return;
+      }
+      var m = meta();
+      (res.data || []).forEach(function (r) { m[r.key] = r.updated_at; });
+      setMeta(m);
+      st("동기화됨 · " + hhmm(), "ok");
+      badge("동기화", true);
+    });
+  }
+
+  function applyRemote(row) {
+    if (!row || !tracked(row.key)) return;
+    var v = row.value;
+    var text = (typeof v === "string") ? v : JSON.stringify(v);
+    S.suppress++;
+    try {
+      if (text === null || text === undefined || text === "null") localStorage.removeItem(row.key);
+      else localStorage.setItem(row.key, text);
+    } catch (e) {} finally { S.suppress--; }
+    rerender(row.key);
+  }
+
+  function rerender(key) {
+    try {
+      if (/^mkb-/.test(key)) {
+        var el = document.getElementById("mkb-root");
+        if (el && el.__mkb && window.MiniKanban) {
+          delete el.__mkb;
+          el.innerHTML = "";
+          window.MiniKanban.mount(el, { appMode: true, title: "칸반", summary: false });
+        }
+        return;
+      }
+      if (key === "vn-map-v1") { if (window.vnMap) window.vnMap.reload(); return; }
+      if (window.vnLocal) window.vnLocal.reload();
+    } catch (e) {}
+  }
+
+  function pull() {
+    if (!S.user || !S.sb) return Promise.resolve();
+    return S.sb.from("vn_state").select("key,value,updated_at").then(function (res) {
+      if (res.error) { st("불러오지 못했습니다 — " + (res.error.message || "오류"), "err"); return; }
+      var m = meta(), n = 0;
+      (res.data || []).forEach(function (row) {
+        if (!tracked(row.key)) return;
+        var have = m[row.key];
+        if (have && String(have) >= String(row.updated_at)) return;
+        applyRemote(row);
+        m[row.key] = row.updated_at;
+        n++;
+      });
+      if (n) setMeta(m);
+      if (n) st("다른 기기 기록 " + n + "개를 받았습니다 · " + hhmm(), "ok");
+      else st("동기화됨 · " + hhmm(), "ok");
+      badge("동기화", true);
+    });
+  }
+
+  function initialSync() {
+    if (!S.user || !S.sb) return;
+    st("맞추는 중…");
+    S.sb.from("vn_state").select("key,updated_at").then(function (res) {
+      var remote = {};
+      (res.data || []).forEach(function (r) { remote[r.key] = r.updated_at; });
+      var m = meta();
+      var localKeys = TRACKED.slice();
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && /^mkb-/.test(k) && localKeys.indexOf(k) < 0) localKeys.push(k);
+        }
+      } catch (e) {}
+      localKeys.forEach(function (k) {
+        var has = false;
+        try { has = localStorage.getItem(k) !== null; } catch (e) { has = false; }
+        if (!has) return;
+        if (!remote[k]) S.pending[k] = 1;      /* 이 기기에만 있는 것 → 올린다 */
+        else m[k] = remote[k];                  /* 서버에 있는 것 → 기준 시각을 맞춘다 */
+      });
+      setMeta(m);
+      pushPending();
+      pull();
+    });
+  }
+
+  function subscribe() {
+    if (!S.user || !S.sb) return;
+    if (S.chan) { try { S.sb.removeChannel(S.chan); } catch (e) {} S.chan = null; }
+    S.chan = S.sb.channel("vn-docs-" + S.user.id)
+      .on("postgres_changes",
+        { event: "*", schema: "public", table: "vn_state", filter: "user_id=eq." + S.user.id },
+        function (p) {
+          var row = p && (p.new || p.old);
+
+          if (!row || !row.key || p.eventType === "DELETE") return;
+          var m = meta();
+
+          if (m[row.key] && String(m[row.key]) >= String(row.updated_at)) return;  /* 내가 올린 메아리 */
+          m[row.key] = row.updated_at;
+          setMeta(m);
+          applyRemote(row);
+          st("다른 기기에서 온 변경을 받았습니다 · " + hhmm(), "ok");
+        })
+      .subscribe(function (status, err) {
+        window.__vnRealtime = { status: status, err: err ? (err.message || String(err)) : null, at: Date.now() };
+      });
+  }
+
+  function ui() {
+    var on = !!S.user;
+    if ($("sync-out")) $("sync-out").hidden = on;
+    if ($("sync-btns")) $("sync-btns").hidden = on;
+    if ($("sync-on")) $("sync-on").hidden = !on;
+    if ($("sync-who")) $("sync-who").textContent = on ? ("로그인됨 · " + (S.user.email || "")) : "—";
+    badge(on ? "동기화" : "이 기기만", on);
+    if (!on) st("로그인하지 않으면 지금처럼 이 기기에만 저장됩니다.");
+  }
+
+  function signIn() {
+    if (!S.sb) { st("서버 설정을 불러오지 못했습니다", "err"); return; }
+    var email = ($("sync-email") ? String($("sync-email").value || "").trim() : "");
+    var pass = ($("sync-pass") ? String($("sync-pass").value || "") : "");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { st("이메일을 확인해 주세요", "err"); return; }
+    if (pass.length < 6) { st("비밀번호를 적어 주세요", "err"); return; }
+    st("로그인 중…");
+    S.sb.auth.signInWithPassword({ email: email, password: pass }).then(function (r) {
+      if ($("sync-pass")) $("sync-pass").value = "";     /* 비밀번호는 화면에 남기지 않는다 */
+      if (r.error) { st("로그인하지 못했습니다 — " + (r.error.message || "오류"), "err"); return; }
+      S.user = r.data.user;
+      ui();
+      st("로그인했습니다 · 맞추는 중…", "ok");
+      initialSync();
+      subscribe();
+    });
+  }
+
+  function signUp() {
+    if (!S.sb) { st("서버 설정을 불러오지 못했습니다", "err"); return; }
+    var email = ($("sync-email") ? String($("sync-email").value || "").trim() : "");
+    var pass = ($("sync-pass") ? String($("sync-pass").value || "") : "");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { st("이메일을 확인해 주세요", "err"); return; }
+    if (pass.length < 6) { st("비밀번호는 6자 이상으로 해 주세요", "err"); return; }
+    st("가입 중…");
+    S.sb.auth.signUp({ email: email, password: pass }).then(function (r) {
+      if ($("sync-pass")) $("sync-pass").value = "";
+      if (r.error) { st("가입하지 못했습니다 — " + (r.error.message || "오류"), "err"); return; }
+      if (r.data.session && r.data.user) {
+        S.user = r.data.user;
+        ui();
+        st("가입하고 로그했습니다 · 맞추는 중…", "ok");
+        initialSync();
+        subscribe();
+      } else {
+        st("가입했습니다 — 메일함의 확인 링크를 누른 뒤 로그인해 주세요.", "ok");
+      }
+    });
+  }
+
+  function signOut() {
+    if (!S.sb) return;
+    try { if (S.chan) S.sb.removeChannel(S.chan); } catch (e) {}
+    S.chan = null;
+    S.sb.auth.signOut().then(function () {
+      S.user = null;
+      ui();
+      st("로그아웃했습니다 — 이 기기 기록은 그대로 있습니다.");
+    });
+  }
+
+  function boot() {
+    if (S.ready) return;
+    if (!window.supabase || !window.supabase.createClient) { st("동기화 도구를 불러오지 못했습니다 (오프라인일 수 있습니다)", "err"); return; }
+    S.ready = true;
+    fetch("sync.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+      if (!cfg || !cfg.url || !cfg.anonKey) { st("서버 설정이 없습니다 — 이 기기에만 저장됩니다."); return; }
+      S.sb = window.supabase.createClient(cfg.url, cfg.anonKey);
+      window.vnSyncReady = true;
+      S.sb.auth.getSession().then(function (r) {
+        var s = r && r.data ? r.data.session : null;
+        if (s && s.user) {
+          S.user = s.user;
+          ui();
+          initialSync();
+          subscribe();
+        } else {
+          ui();
+        }
+      });
+      S.sb.auth.onAuthStateChange(function (ev, session) {
+        if (session && session.user && (!S.user || S.user.id !== session.user.id)) {
+          S.user = session.user; ui(); initialSync(); subscribe();
+        } else if (!session && S.user) {
+          S.user = null; ui();
+        }
+      });
+    }).catch(function () { st("서버 설정을 불러오지 못했습니다 — 이 기기에만 저장됩니다."); });
+
+    if ($("sync-in")) $("sync-in").addEventListener("click", signIn);
+    if ($("sync-up")) $("sync-up").addEventListener("click", signUp);
+    if ($("sync-off")) $("sync-off").addEventListener("click", signOut);
+    if ($("sync-now")) $("sync-now").addEventListener("click", function () { pull(); pushPending(); });
+    ["sync-email", "sync-pass"].forEach(function (idName) {
+      var el = $(idName);
+      if (el) el.addEventListener("keydown", function (ev) { if (ev && ev.key === "Enter") { ev.preventDefault(); signIn(); } });
+    });
+    window.addEventListener("online", function () {
+      if (S.user) { S.pending = S.pending || {}; pull(); pushPending(); }
+    });
+  }
+
+  window.vnSync = {
+    signIn: signIn, signUp: signUp, signOut: signOut, pull: pull,
+    push: pushPending, user: function () { return S.user; },
+    debug: function () { return { ready: S.ready, user: S.user && S.user.id, chan: !!S.chan, rt: window.__vnRealtime || null }; }
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 <script id="vn-map">
@@ -7071,6 +7432,14 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
 
   window.vnMap = {
     init: init,
+    reload: function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem(K) || "null");
+        if (saved && saved.nodes && saved.nodes.length) M.nodes = saved.nodes;
+        M.fitted = false;
+        if (!M.ready) init(); else { draw(); }
+      } catch (e) {}
+    },
     draw: function () { if (!M.ready) init(); else draw(); },
     count: function () { return M.nodes.length; },
     nodes: function () { return M.nodes; },
