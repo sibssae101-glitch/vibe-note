@@ -1508,6 +1508,88 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   #map-svg .mnode{cursor:pointer}
   #map-svg .mdot{fill:var(--accent)}
   .maphint{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--dim2)}
+  .maphint b{font-weight:800;color:var(--dim)}
+
+  /* ── 지도 여러 장 고르기 · 파일 주고받기 ─────── */
+  .mapbar{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+  .mapchips{
+    display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0;
+    overflow-x:auto;overflow-y:hidden;padding:1px 0 3px;scrollbar-width:none;
+  }
+  .mapchips::-webkit-scrollbar{display:none}
+  .mapchip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;max-width:150px;
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.2px;
+    color:var(--dim);background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:7px 11px;cursor:pointer;
+  }
+  .mapchip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mapchip .n{
+    flex:0 0 auto;font-size:10px;font-weight:800;color:var(--dim2);
+    background:var(--fill);border-radius:999px;padding:1px 5px;line-height:1.5;
+  }
+  .mapchip.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .mapchip.on .n{color:#fff;background:rgba(255,255,255,.22)}
+  .mapacts{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:0 0 3px}
+  .mapacts .tool{padding:6px 8px;font-size:11px}
+  .mapacts .iolabel{font-size:10.5px;font-weight:800;color:var(--dim2);margin:0 1px 0 2px}
+  .mapacts .sep{width:1px;height:16px;background:var(--line);margin:0 3px}
+  .mapdel{
+    display:flex;align-items:center;gap:8px;margin:8px 0 0;padding:9px 11px;
+    background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:12px;
+    font-size:12px;font-weight:800;color:var(--accent);
+  }
+  .mapdel span{flex:1 1 auto;min-width:0;line-height:1.45}
+  .mapdel .tool{padding:5px 10px;font-size:11px}
+  #print-area img.pmap{display:block;width:100%;height:auto;border:1px solid #ccd2df}
+
+  /* ── 손글씨 도구(색·굵기·배율) ───────────────── */
+  .edspacer{flex:1 1 auto;min-width:0}
+  .edbtn:disabled{opacity:.42;cursor:default}
+  .draw .edbar{flex-wrap:wrap;row-gap:6px;overflow:visible}
+  .pentools{
+    display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;
+    padding:8px 12px;border-bottom:1px solid var(--line);background:var(--card);
+    scrollbar-width:none;
+  }
+  .pentools::-webkit-scrollbar{display:none}
+  .pensw{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .sw{
+    position:relative;width:28px;height:28px;padding:0;border-radius:50%;
+    border:1px solid var(--line2);background:#ffffff;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .sw i{display:block;width:14px;height:14px;border-radius:50%}
+  .sw.hl i{width:16px;height:9px;border-radius:3px;opacity:.6}
+  .sw[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),0 0 0 3px var(--accent-line)}
+  .pensep{flex:0 0 auto;width:1px;height:20px;background:var(--line)}
+  .pwidths{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .pw{
+    width:32px;height:30px;padding:0;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .pw i{display:block;background:var(--dim);border-radius:50%}
+  .pw[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .pw[aria-pressed="true"] i{background:var(--accent)}
+  .pzoom{display:flex;align-items:center;gap:2px;flex:0 0 auto;margin-left:auto}
+  .pzoom .tool{padding:5px 8px;font-size:13px;line-height:1}
+  .pzoom .zlbl{min-width:38px;text-align:center;font-size:11px;font-weight:800;color:var(--dim2)}
+  @media (max-width:430px){
+    .draw .edbar{gap:6px}
+    .draw .edbtn{font-size:12px;padding:6px 6px}
+    .pentools{flex-wrap:wrap;row-gap:7px;gap:6px;padding:8px 10px}
+    .pensw{gap:5px}
+    .sw{width:24px;height:24px}
+    .sw i{width:12px;height:12px}
+    .sw.hl i{width:14px;height:8px}
+    .pwidths{gap:3px}
+    .pw{width:26px;height:26px}
+    .pzoom .zlbl{min-width:32px;font-size:10.5px}
+    .pzoom .tool{padding:5px 6px;font-size:12px}
+  }
+  .draw{overscroll-behavior:contain}
+  .draw .canvaswrap{overscroll-behavior:contain}
+  #draw-canvas{-webkit-user-select:none;user-select:none;overscroll-behavior:contain}
 </style>
 <style id="vn-sync-style">
   /* ── 동기화 ─────────────────────────────────── */
@@ -1644,11 +1726,31 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     <p class="foot" id="brief-foot">브리핑은 피클(AI 비서)이 채워 넣고, 이 화면이 자동으로 받아 옵니다.<br>처음 열 때 보이는 예시는 <b>예시</b> 표시가 붙어 있습니다.</p>
   </section>
 
-  <!-- ③ 맵 — 웹용 마인드맵(SVG) -->
+  <!-- ③ 맵 — 웹용 마인드맵(SVG) · 지도 여러 장 · 내보내기/가져오기 -->
   <section class="pane" id="pane-map" hidden>
     <section>
       <h2>맵 <span class="count zero" id="map-count">0</span></h2>
       <div class="mapbox">
+        <div class="mapbar">
+          <div class="mapchips" id="map-chips" role="tablist" aria-label="지도 고르기"></div>
+          <button class="tool" id="map-new" type="button">＋ 새 맵</button>
+        </div>
+        <div class="mapacts">
+          <button class="tool" id="map-mren" type="button">맵 이름</button>
+          <button class="tool" id="map-mdel" type="button">맵 삭제</button>
+          <span class="sep"></span>
+          <span class="iolabel">지도 파일</span>
+          <button class="tool" id="map-json" type="button">.json 내보내기</button>
+          <button class="tool" id="map-png" type="button">PNG 저장</button>
+          <button class="tool" id="map-pdf" type="button">PDF 인쇄</button>
+          <button class="tool" id="map-import" type="button">.json 가져오기</button>
+          <input type="file" id="map-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="mapdel" id="map-del-confirm" hidden>
+          <span>이 지도를 지울까요? 되돌릴 수 없습니다.</span>
+          <button class="tool on" id="map-del-yes" type="button">지우기</button>
+          <button class="tool" id="map-del-no" type="button">취소</button>
+        </div>
         <div class="maptools">
           <button class="tool" id="map-child" type="button">＋ 자식</button>
           <button class="tool" id="map-sib" type="button">＋ 형제</button>
@@ -1668,7 +1770,8 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
           <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" aria-label="마인드맵"></svg>
         </div>
         <p class="maphint" id="map-hint">노드를 눌러 고르고, 끌면 옮겨집니다. 빈 곳을 끌면 화면이 움직이고 ＋·－로 확대·축소합니다.
-          만든 지도는 이 기기 브라우저에만 저장됩니다 — 앱의 지도와는 따로이고, 앱에서 쓰던 지도 파일(.json)은 웹에서 열지 않습니다.</p>
+          지도는 여러 장을 만들어 칩으로 오갑니다. 만든 지도는 이 기기 브라우저에 저장되고,
+          <b>.json</b> 으로 내보내거나 가져와 다른 기기로 옮길 수 있으며 <b>PNG</b>·<b>PDF</b> 로도 남길 수 있습니다.</p>
       </div>
     </section>
   </section>
@@ -1778,17 +1881,29 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   </div>
 </div>
 
-<!-- 손글씨 — S펜으로 쓴 획이 그대로 남는다 -->
+<!-- 손글씨 — S펜·애플펜슬로 쓴 획이 그대로 남는다 -->
 <div class="draw" id="draw-panel" hidden>
   <div class="edbar">
     <button class="edbtn tool" id="draw-pen" type="button" aria-pressed="true">펜</button>
     <button class="edbtn tool" id="draw-erase" type="button" aria-pressed="false">지우개</button>
     <button class="edbtn" id="draw-undo" type="button">되돌리기</button>
+    <button class="edbtn" id="draw-redo" type="button">다시 실행</button>
     <button class="edbtn" id="draw-clear" type="button">전체 지우기</button>
+    <span class="edspacer"></span>
     <button class="edbtn solid" id="draw-close" type="button">닫기</button>
   </div>
+  <div class="pentools" id="pen-tools">
+    <div class="pensw" id="pen-colors" role="group" aria-label="펜 색"></div>
+    <span class="pensep"></span>
+    <div class="pwidths" id="pen-widths" role="group" aria-label="펜 굵기"></div>
+    <div class="pzoom">
+      <button class="tool" id="draw-zout" type="button" aria-label="축소">－</button>
+      <span class="zlbl" id="draw-zoom-lbl">100%</span>
+      <button class="tool" id="draw-zin" type="button" aria-label="확대">＋</button>
+    </div>
+  </div>
   <div class="canvaswrap" id="canvas-wrap"><canvas id="draw-canvas"></canvas></div>
-  <p class="drawhint" id="draw-hint">S펜으로 쓰세요. 손가락은 그리지 않습니다.
+  <p class="drawhint" id="draw-hint">S펜·애플펜슬로 쓰세요. 손가락은 그리지 않습니다(손바닥 방지).
     <button class="linkbtn" id="draw-any" type="button" aria-pressed="false">손가락·마우스도 허용</button>
   </p>
 </div>
@@ -5133,8 +5248,10 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     edPen: id("ed-pen"), edImg: id("ed-img"),
     drawPanel: id("draw-panel"), drawCanvas: id("draw-canvas"), canvasWrap: id("canvas-wrap"),
     drawPen: id("draw-pen"), drawErase: id("draw-erase"), drawUndo: id("draw-undo"),
-    drawClear: id("draw-clear"), drawClose: id("draw-close"), drawHint: id("draw-hint"),
-    drawAny: id("draw-any"),
+    drawRedo: id("draw-redo"), drawClear: id("draw-clear"), drawClose: id("draw-close"),
+    drawHint: id("draw-hint"), drawAny: id("draw-any"),
+    drawZin: id("draw-zin"), drawZout: id("draw-zout"), drawZoomLbl: id("draw-zoom-lbl"),
+    penColors: id("pen-colors"), penWidths: id("pen-widths"),
     edDict: id("ed-dict"), edRec: id("ed-rec"), edCopy: id("ed-copy"),
     edShare: id("ed-share"), edPdf: id("ed-pdf"), edHint: id("ed-hint")
   };
@@ -5956,15 +6073,32 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     if (narrowScreen()) openMemo(null);
   });
 
-  /* ══ 손글씨 — S펜으로 쓴 획을 그대로 남긴다 ═══
-     필압(pointer.pressure)이 오면 굵기에 반영한다. 손가락은 기본으로 그리지 않는다(손바닥 방지).
-     저장은 canvas.toDataURL('image/png') → vn-notes-v1 의 note.img. 배경까지 담아 다크에서도 보인다. */
+  /* ══ 손글씨 — S펜·애플펜슬로 쓴 획을 그대로 남긴다 ═══
+     · PointerEvent 전용 — pen 을 먼저 보고, getCoalescedEvents() 로 120Hz 이상 입력을 모아 잇는다
+     · 필압(pressure)·기울기(tiltX, tiltY)로 굵기를 바꾸고, 중간점 2차 베지어로 획을 매끄럽게 잇는다
+     · 펜 모드에서는 touch 를 아예 무시한다(손바닥 방지). '손가락·마우스 허용' 토글은 그대로
+     · S펜 옆 버튼·지우개 펜 끝(buttons 32 / button 5)은 자동으로 지우개
+     · devicePixelRatio 최대 3배로 그려 고해상도 태블릿에서도 선명
+     · 저장은 canvas.toDataURL('image/png') → vn-notes-v1 의 note.img (예전 그림과 그대로 호환) */
   var PEN_INK = "#14161b";      /* 밝은 배경 위 어두운 획 — 토큰 --text(라이트) */
   var PEN_BG = "#ffffff";       /* 토큰 --card(라이트) */
-  var PEN_W = 2.4;
+  var PEN_COLORS = [
+    { id: "black", css: "#14161b", name: "검정", hl: false },
+    { id: "blue", css: "#1f57c9", name: "파랑", hl: false },
+    { id: "red", css: "#d93b30", name: "빨강", hl: false },
+    { id: "green", css: "#147a4d", name: "초록", hl: false },
+    { id: "hl", css: "#ffd43b", name: "형광펜", hl: true }
+  ];
+  var PEN_WIDTHS = [
+    { id: "thin", w: 1.6, name: "가늘게", dot: 7 },
+    { id: "mid", w: 2.8, name: "보통", dot: 11 },
+    { id: "thick", w: 4.8, name: "굵게", dot: 15 }
+  ];
   var D = {
     canvas: null, ctx: null, strokes: [], base: null, drawing: null,
-    erasing: false, allowFinger: false, w: 0, h: 0
+    erasing: false, allowFinger: false, w: 0, h: 0, dpr: 1, zoom: 1,
+    color: PEN_INK, colorId: "black", hl: false, baseW: 2.8, widthId: "mid",
+    hist: [{ s: [], b: null }], hi: 0, penDown: 0, raf: 0
   };
 
   function showEditorImage() {
@@ -5981,7 +6115,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
 
   function drawHint(msg) {
     if (!$.drawHint) return;
-    $.drawHint.textContent = msg || "S펜으로 쓰세요. 손가락은 그리지 않습니다. ";
+    $.drawHint.textContent = msg || "S펜·애플펜슬로 쓰세요. 손가락은 그리지 않습니다(손바닥 방지). ";
     if ($.drawAny) $.drawHint.appendChild($.drawAny);
   }
 
@@ -5991,52 +6125,86 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     var wrap = $.canvasWrap;
     var availW = (wrap && wrap.clientWidth ? wrap.clientWidth : 340) - 28;
     var availH = (wrap && wrap.clientHeight ? wrap.clientHeight : 380) - 28;
-    var cw = Math.max(220, Math.min(availW, 560));
-    var ch = Math.max(160, Math.min(availH, Math.round(cw * 0.82)));
-    var dpr = Math.min((window.devicePixelRatio || 1), 2);
-    D.w = cw; D.h = ch;
-    D.canvas.width = Math.round(cw * dpr);
-    D.canvas.height = Math.round(ch * dpr);
+    var cw = Math.max(220, Math.min(availW, 680));
+    var ch = Math.max(160, Math.min(availH, Math.round(cw * 1.15)));
+    var dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3);
+    D.w = cw; D.h = ch; D.dpr = dpr;
+    D.canvas.width = Math.round(cw * D.zoom * dpr);
+    D.canvas.height = Math.round(ch * D.zoom * dpr);
     try {
-      D.canvas.style.width = cw + "px";
-      D.canvas.style.height = ch + "px";
+      D.canvas.style.width = Math.round(cw * D.zoom) + "px";
+      D.canvas.style.height = Math.round(ch * D.zoom) + "px";
     } catch (e) {}
     try { D.ctx = D.canvas.getContext("2d"); } catch (e) { D.ctx = null; }
     return !!D.ctx;
   }
 
-  function widthFor(base, p) {
+  /* 필압 → 굵기. 기울어진 펜은 종이에 눕힌 연필처럼 조금 더 굵게 */
+  function widthFor(base, p, tilt) {
     var k = (typeof p === "number" && p > 0) ? p : 0.5;
-    return Math.max(0.9, base * (0.45 + 1.05 * k));
+    var w = base * (0.45 + 1.05 * k);
+    if (tilt > 0) w *= (1 + Math.min(0.45, (tilt / 90) * 0.45));
+    return Math.max(0.9, w);
+  }
+  function strokeWidth(st, pt) {
+    return widthFor(st.baseW, pt.p, pt.t) * (st.hl ? 3.4 : 1);
+  }
+
+  /* 획 하나 — 점마다 굵기가 달라지도록 구간별로 중간점 2차 베지어를 긋는다 */
+  function paintStroke(c, st) {
+    var pts = st.pts || [];
+    if (!pts.length) return;
+    c.lineCap = "round";
+    c.lineJoin = "round";
+    c.globalAlpha = st.erase ? 1 : (st.hl ? 0.32 : 1);
+    var ink = st.erase ? PEN_BG : (st.color || PEN_INK);
+    c.strokeStyle = ink;
+    c.fillStyle = ink;
+    if (pts.length === 1) {
+      c.beginPath();
+      c.arc(pts[0].x, pts[0].y, Math.max(0.6, strokeWidth(st, pts[0]) / 2), 0, Math.PI * 2);
+      c.fill();
+      c.globalAlpha = 1;
+      return;
+    }
+    if (pts.length === 2) {
+      c.beginPath();
+      c.lineWidth = strokeWidth(st, pts[1]);
+      c.moveTo(pts[0].x, pts[0].y);
+      c.lineTo(pts[1].x, pts[1].y);
+      c.stroke();
+      c.globalAlpha = 1;
+      return;
+    }
+    for (var i = 1; i < pts.length - 1; i++) {
+      var m0 = (i === 1) ? { x: pts[0].x, y: pts[0].y }
+                         : { x: (pts[i - 1].x + pts[i].x) / 2, y: (pts[i - 1].y + pts[i].y) / 2 };
+      var m1 = { x: (pts[i].x + pts[i + 1].x) / 2, y: (pts[i].y + pts[i + 1].y) / 2 };
+      c.beginPath();
+      c.lineWidth = strokeWidth(st, pts[i]);
+      c.moveTo(m0.x, m0.y);
+      c.quadraticCurveTo(pts[i].x, pts[i].y, m1.x, m1.y);
+      c.stroke();
+    }
+    var last = pts[pts.length - 1], prev = pts[pts.length - 2];
+    c.beginPath();
+    c.lineWidth = strokeWidth(st, last);
+    c.moveTo((prev.x + last.x) / 2, (prev.y + last.y) / 2);
+    c.lineTo(last.x, last.y);
+    c.stroke();
+    c.globalAlpha = 1;
   }
 
   function redraw() {
     if (!D.ctx || !D.canvas) return;
     var c = D.ctx, W = D.canvas.width, H = D.canvas.height;
     c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = "source-over";
     c.fillStyle = PEN_BG;
     c.fillRect(0, 0, W, H);
     if (D.base) { try { c.drawImage(D.base, 0, 0, W, H); } catch (e) {} }
-    D.strokes.forEach(function (st) {
-      var pts = st.pts;
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      c.strokeStyle = st.erase ? PEN_BG : PEN_INK;
-      c.fillStyle = st.erase ? PEN_BG : PEN_INK;
-      if (pts.length === 1) {
-        c.beginPath();
-        c.arc(pts[0].x, pts[0].y, Math.max(0.6, widthFor(st.baseW, pts[0].p) / 2), 0, Math.PI * 2);
-        c.fill();
-        return;
-      }
-      for (var i = 1; i < pts.length; i++) {
-        c.beginPath();
-        c.lineWidth = widthFor(st.baseW, pts[i].p);
-        c.moveTo(pts[i - 1].x, pts[i - 1].y);
-        c.lineTo(pts[i].x, pts[i].y);
-        c.stroke();
-      }
-    });
+    for (var i = 0; i < D.strokes.length; i++) paintStroke(c, D.strokes[i]);
   }
 
   function pointOf(ev) {
@@ -6045,18 +6213,85 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     var left = r ? r.left : 0, top = r ? r.top : 0;
     var rw = (r && r.width) ? r.width : D.w, rh = (r && r.height) ? r.height : D.h;
     var sx = D.canvas.width / (rw || 1), sy = D.canvas.height / (rh || 1);
+    var pr = (typeof ev.pressure === "number" && ev.pressure > 0) ? ev.pressure : 0.5;
+    var tx = Math.abs(Number(ev.tiltX) || 0), ty = Math.abs(Number(ev.tiltY) || 0);
     return {
       x: (Number(ev.clientX) - left) * sx,
       y: (Number(ev.clientY) - top) * sy,
-      p: (typeof ev.pressure === "number" && ev.pressure > 0) ? ev.pressure : 0.5
+      p: Math.max(0.02, Math.min(1, pr)),
+      t: Math.sqrt(tx * tx + ty * ty)
     };
+  }
+
+  /* 120Hz 펜은 한 번의 pointermove 에 여러 점이 들어 있다 — 모아서 그린다 */
+  function addSamples(st, ev) {
+    var list = null;
+    try { if (typeof ev.getCoalescedEvents === "function") list = ev.getCoalescedEvents(); } catch (e) { list = null; }
+    if (!list || !list.length) list = [ev];
+    var pts = st.pts, added = 0;
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i] || ev;
+      var p = pointOf(e);
+      var prev = pts[pts.length - 1];
+      if (prev && Math.abs(p.x - prev.x) < 0.4 && Math.abs(p.y - prev.y) < 0.4) {
+        prev.p = prev.p * 0.4 + p.p * 0.6;   /* 같은 자리면 필압만 다듬는다 */
+        continue;
+      }
+      if (prev) p.p = prev.p * 0.3 + p.p * 0.7;   /* 필압 흔들림 완화 */
+      pts.push(p);
+      added++;
+    }
+    return added;
+  }
+
+  function queueRedraw() {
+    if (D.raf) return;
+    var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+    D.raf = raf(function () { D.raf = 0; redraw(); });
+  }
+
+  /* 되돌리기·다시 실행 — 획 목록과 배경 그림을 함께 담아 둔다 */
+  function commit() {
+    D.hist = D.hist.slice(0, D.hi + 1);
+    D.hist.push({ s: D.strokes.slice(), b: D.base });
+    if (D.hist.length > 60) D.hist.shift();
+    D.hi = D.hist.length - 1;
+    syncHistoryButtons();
+  }
+  function syncHistoryButtons() {
+    if ($.drawUndo) $.drawUndo.disabled = D.hi <= 0;
+    if ($.drawRedo) $.drawRedo.disabled = D.hi >= D.hist.length - 1;
+  }
+  function undo() {
+    if (D.hi <= 0) { toast("되돌릴 것이 없습니다"); return; }
+    D.hi--;
+    D.strokes = D.hist[D.hi].s.slice();
+    D.base = D.hist[D.hi].b;
+    redraw(); saveDrawing(); syncHistoryButtons();
+  }
+  function redo() {
+    if (D.hi >= D.hist.length - 1) { toast("다시 실행할 것이 없습니다"); return; }
+    D.hi++;
+    D.strokes = D.hist[D.hi].s.slice();
+    D.base = D.hist[D.hi].b;
+    redraw(); saveDrawing(); syncHistoryButtons();
   }
 
   function allowedPointer(ev) {
     var t = ev && ev.pointerType;
     if (t === "pen") return true;
-    if (!D.allowFinger) return false;
+    if (!D.allowFinger) return false;       /* 펜 모드(기본) — 손가락·손바닥은 그리지 않는다 */
+    if (D.penDown > 0) return false;        /* 펜을 대고 있는 동안엔 손바닥을 무시 */
     return t === "touch" || t === "mouse" || !t;
+  }
+
+  /* S펜 옆 버튼·지우개 펜 끝 */
+  function penErase(ev) {
+    if (!ev || ev.pointerType !== "pen") return false;
+    var b = typeof ev.buttons === "number" ? ev.buttons : 0;
+    if ((b & 32) === 32) return true;       /* eraser bit */
+    if (ev.button === 5) return true;       /* eraser tip */
+    return false;
   }
 
   function saveDrawing() {
@@ -6085,14 +6320,125 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     if ($.drawPen) $.drawPen.setAttribute("aria-pressed", D.erasing ? "false" : "true");
     if ($.drawErase) $.drawErase.setAttribute("aria-pressed", D.erasing ? "true" : "false");
   }
+  function setColor(id) {
+    var c = null;
+    for (var i = 0; i < PEN_COLORS.length; i++) if (PEN_COLORS[i].id === id) c = PEN_COLORS[i];
+    if (!c) return;
+    D.colorId = c.id;
+    D.color = c.css;
+    D.hl = !!c.hl;
+    if (c.hl) setTool(false);
+    syncToolButtons();
+  }
+  function setWidth(id) {
+    var w = null;
+    for (var i = 0; i < PEN_WIDTHS.length; i++) if (PEN_WIDTHS[i].id === id) w = PEN_WIDTHS[i];
+    if (!w) return;
+    D.widthId = w.id;
+    D.baseW = w.w;
+    syncToolButtons();
+  }
+  function syncToolButtons() {
+    var box = $.penColors;
+    if (box) {
+      var bs = box.querySelectorAll(".sw");
+      for (var i = 0; i < bs.length; i++) {
+        bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-color") === D.colorId ? "true" : "false");
+      }
+    }
+    var wb = $.penWidths;
+    if (wb) {
+      var ws = wb.querySelectorAll(".pw");
+      for (var j = 0; j < ws.length; j++) {
+        ws[j].setAttribute("aria-pressed", ws[j].getAttribute("data-w") === D.widthId ? "true" : "false");
+      }
+    }
+    if ($.drawPen) $.drawPen.setAttribute("aria-pressed", D.erasing ? "false" : "true");
+    if ($.drawErase) $.drawErase.setAttribute("aria-pressed", D.erasing ? "true" : "false");
+    if ($.drawZoomLbl) $.drawZoomLbl.textContent = Math.round(D.zoom * 100) + "%";
+  }
+
+  function buildTools() {
+    var box = $.penColors;
+    if (box && !box.childNodes.length) {
+      PEN_COLORS.forEach(function (c) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sw" + (c.hl ? " hl" : "");
+        b.setAttribute("data-color", c.id);
+        b.setAttribute("aria-label", c.name + " 펜");
+        b.title = c.name;
+        var i = document.createElement("i");
+        i.style.background = c.css;
+        b.appendChild(i);
+        b.addEventListener("click", function () { setColor(c.id); });
+        box.appendChild(b);
+      });
+    }
+    var wb = $.penWidths;
+    if (wb && !wb.childNodes.length) {
+      PEN_WIDTHS.forEach(function (w) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "pw";
+        b.setAttribute("data-w", w.id);
+        b.setAttribute("aria-label", "펜 굵기 " + w.name);
+        b.title = w.name;
+        var i = document.createElement("i");
+        i.style.width = w.dot + "px";
+        i.style.height = w.dot + "px";
+        b.appendChild(i);
+        b.addEventListener("click", function () { setWidth(w.id); });
+        wb.appendChild(b);
+      });
+    }
+  }
+
+  /* 확대 — 캔버스 자체를 키워 선명하게 (점 좌표도 같은 비율로 키운다) */
+  function scaleStrokes(k) {
+    if (Math.abs(k - 1) < 0.0001) return;
+    var seen = [];
+    function one(arr) {
+      arr.forEach(function (st) {
+        if (seen.indexOf(st) >= 0) return;
+        seen.push(st);
+        st.pts.forEach(function (p) { p.x *= k; p.y *= k; });
+      });
+    }
+    one(D.strokes);
+    D.hist.forEach(function (h) { one(h.s || []); });
+  }
+  function setZoom(z) {
+    z = Math.max(0.75, Math.min(3, Math.round(z * 100) / 100));
+    if (Math.abs(z - D.zoom) < 0.001) return;
+    var oldW = D.canvas ? D.canvas.width : 0;
+    D.zoom = z;
+    if (!sizeCanvas()) return;
+    if (oldW) scaleStrokes(D.canvas.width / oldW);
+    redraw();
+    syncHistoryButtons();
+    syncToolButtons();
+    try {
+      var wrap = $.canvasWrap;
+      if (wrap && z > 1) {
+        wrap.scrollLeft = Math.max(0, (wrap.scrollWidth - wrap.clientWidth) / 2);
+        wrap.scrollTop = Math.max(0, (wrap.scrollHeight - wrap.clientHeight) / 2);
+      }
+    } catch (e) {}
+  }
 
   function openDraw() {
     if (!$.drawPanel) return;
+    buildTools();
     D.strokes = [];
     D.base = null;
     D.drawing = null;
-    D.erasing = false;
+    D.zoom = 1;
+    D.penDown = 0;
+    D.hist = [{ s: [], b: null }];
+    D.hi = 0;
     setTool(false);
+    syncToolButtons();
     $.drawPanel.hidden = false;
     try { document.body.className = "locked"; } catch (e) {}
     if (!sizeCanvas()) {
@@ -6101,12 +6447,18 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       return;
     }
     redraw();
+    syncHistoryButtons();
+    syncToolButtons();
     var n = findNote(S.edId);
     drawHint("");
     if (n && n.img && typeof Image !== "undefined") {
       try {
         var im = new Image();
-        im.onload = function () { D.base = im; redraw(); };
+        im.onload = function () {
+          D.base = im;
+          if (D.hist[0]) D.hist[0].b = im;
+          if (!D.strokes.length) redraw();
+        };
         im.src = n.img;
       } catch (e) {}
     }
@@ -6127,62 +6479,84 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   on($.drawClose, "click", function () { closeDraw(); });
   on($.drawPen, "click", function () { setTool(false); });
   on($.drawErase, "click", function () { setTool(true); });
-  on($.drawUndo, "click", function () {
-    if (!D.strokes.length) return;
-    D.strokes.pop();
-    redraw();
-    saveDrawing();
-  });
+  on($.drawUndo, "click", undo);
+  on($.drawRedo, "click", redo);
   on($.drawClear, "click", function () {
+    if (!D.strokes.length && !D.base) { toast("지울 것이 없습니다"); return; }
     D.strokes = [];
     D.base = null;
+    commit();
     redraw();
     saveDrawing();
+    toast("지웠습니다 — '되돌리기'로 살릴 수 있습니다", 2600);
   });
   on($.drawAny, "click", function () {
     D.allowFinger = !D.allowFinger;
     $.drawAny.setAttribute("aria-pressed", D.allowFinger ? "true" : "false");
   });
+  on($.drawZin, "click", function () { setZoom(D.zoom + 0.25); });
+  on($.drawZout, "click", function () { setZoom(D.zoom - 0.25); });
 
   on($.drawCanvas, "pointerdown", function (ev) {
     if (!D.ctx || !allowedPointer(ev)) return;
     try { ev.preventDefault(); } catch (e) {}
+    if (ev.pointerType === "pen") D.penDown++;
     try { D.canvas.setPointerCapture(ev.pointerId); } catch (e) {}
-    var p = pointOf(ev);
-    D.drawing = { erase: D.erasing, baseW: D.erasing ? 16 : PEN_W, pts: [p] };
-    D.strokes.push(D.drawing);
+    var st = {
+      color: D.color, hl: D.hl, baseW: D.baseW,
+      erase: D.erasing || penErase(ev),
+      pid: ev.pointerId, pts: []
+    };
+    addSamples(st, ev);
+    D.strokes.push(st);
+    D.drawing = st;
     redraw();
   });
   on($.drawCanvas, "pointermove", function (ev) {
     if (!D.drawing || !D.ctx) return;
+    if (D.drawing.pid != null && ev.pointerId !== D.drawing.pid) return;
     try { ev.preventDefault(); } catch (e) {}
-    var p = pointOf(ev);
-    var pts = D.drawing.pts;
-    var last = pts[pts.length - 1];
-    if (Math.abs(p.x - last.x) < 0.6 && Math.abs(p.y - last.y) < 0.6) return;
-    pts.push(p);
-    var c = D.ctx;
-    c.lineCap = "round";
-    c.lineJoin = "round";
-    c.strokeStyle = D.drawing.erase ? PEN_BG : PEN_INK;
-    c.beginPath();
-    c.lineWidth = widthFor(D.drawing.baseW, p.p);
-    c.moveTo(last.x, last.y);
-    c.lineTo(p.x, p.y);
-    c.stroke();
+    if (addSamples(D.drawing, ev)) queueRedraw();
   });
-  function endStroke() {
+  function endStroke(ev) {
+    if (ev && ev.pointerType === "pen") D.penDown = Math.max(0, D.penDown - 1);
     if (!D.drawing) return;
+    if (ev && D.drawing.pid != null && ev.pointerId !== D.drawing.pid) return;
     D.drawing = null;
+    commit();
     redraw();
     saveDrawing();
   }
   on($.drawCanvas, "pointerup", endStroke);
   on($.drawCanvas, "pointercancel", endStroke);
+  on(window, "blur", function () { if (D.drawing) endStroke(null); });
+
   try {
     window.__vnDraw = {
       count: function () { return D.strokes.length; },
-      allowFinger: function () { return D.allowFinger; }
+      allowFinger: function () { return D.allowFinger; },
+      state: function () {
+        return {
+          tool: D.erasing ? "erase" : "pen",
+          color: D.color, colorId: D.colorId, hl: D.hl,
+          baseW: D.baseW, widthId: D.widthId, zoom: D.zoom,
+          strokes: D.strokes.length, canUndo: D.hi > 0,
+          canRedo: D.hi < D.hist.length - 1, allowFinger: D.allowFinger,
+          w: D.canvas ? D.canvas.width : 0, h: D.canvas ? D.canvas.height : 0,
+          dpr: D.dpr
+        };
+      },
+      strokes: function () {
+        return D.strokes.map(function (st) {
+          return {
+            erase: !!st.erase, color: st.color, hl: !!st.hl, baseW: st.baseW,
+            n: st.pts.length,
+            ps: st.pts.slice(0, 12).map(function (p) { return Math.round(p.p * 100) / 100; }),
+            ts: st.pts.slice(0, 4).map(function (p) { return Math.round(p.t); }),
+            ws: st.pts.slice(0, 12).map(function (p) { return Math.round(strokeWidth(st, p) * 100) / 100; })
+          };
+        });
+      }
     };
   } catch (e) {}
 
@@ -6998,7 +7372,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   var META = "vn-sync-meta-v1";
   var TRACKED = [
     "vn-entries-v1", "vn-notes-v1", "vn-memos-v1", "vn-briefings-v1",
-    "vn-briefing-checks-v1", "vn-events-v1", "vn-map-v1", "vn-theme",
+    "vn-briefing-checks-v1", "vn-events-v1", "vn-map-v1", "vn-maps-v1", "vn-theme",
     "mkb-boards-v1", "mkb-active-board-v1", "mkb-board-v1"
   ];
   var S = { sb: null, user: null, chan: null, pending: {}, timer: null, suppress: 0, busy: false, ready: false };
@@ -7101,7 +7475,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
         }
         return;
       }
-      if (key === "vn-map-v1") { if (window.vnMap) window.vnMap.reload(); return; }
+      if (key === "vn-map-v1" || key === "vn-maps-v1") { if (window.vnMap) window.vnMap.reload(); return; }
       if (window.vnLocal) window.vnLocal.reload();
     } catch (e) {}
   }
@@ -7294,15 +7668,22 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
 <script id="vn-map">
 /* ══════════════════════════════════════════════════════════════
    맵 — 웹용 마인드맵. 앱의 네이티브 마인드맵을 SVG 로 새로 그렸다.
-   되는 것: 노드 추가(자식·형제)·이름·끌어 옮기기·지우기(가지째)·확대·축소·
-            화면 맞춤·localStorage 저장(새로고침 뒤 그대로).
-   앱의 지도 JSON(.json)·PNG·PDF 내보내기는 이 판에 없다.
+   되는 것: 지도 여러 개(추가·전환·이름·삭제)·노드 추가(자식·형제)·이름·
+            끌어 옮기기·지우기(가지째)·확대·축소·화면 맞춤·
+            .json 내보내기/가져오기·PNG 저장·PDF 인쇄·localStorage 저장.
+   저장 키: vn-maps-v1(지도 여러 장) + vn-map-v1(지금 고른 지도 사본 — 앱·동기화와 그대로 호환)
    ══════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var K = "vn-map-v1";
-  var M = { nodes: [], sel: null, scale: 1, tx: 0, ty: 0, drag: null, pan: null, ready: false, fitted: false };
+  var K_LIST = "vn-maps-v1";   /* 여러 장 — [{id,name,nodes,created,updated}] */
+  var K = "vn-map-v1";         /* 예전 그대로 — 지금 고른 지도 하나의 노드 */
+  var FONT = "-apple-system,'Apple SD Gothic Neo','Malgun Gothic',system-ui,'Segoe UI',Roboto,'Noto Sans KR',sans-serif";
+  var M = {
+    maps: [], active: null, nodes: [], sel: null,
+    scale: 1, tx: 0, ty: 0, drag: null, pan: null,
+    ready: false, fitted: false, editKind: "node"
+  };
 
   function $(i) { return document.getElementById(i); }
   function toast(msg, ms) {
@@ -7311,28 +7692,240 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     t.textContent = String(msg || ""); t.hidden = false;
     clearTimeout(t._tm); t._tm = setTimeout(function () { t.hidden = true; }, ms || 2200);
   }
-  function uid() { return "m" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function uid(p) { return (p || "m") + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
   function byId(id) { for (var i = 0; i < M.nodes.length; i++) if (M.nodes[i].id === id) return M.nodes[i]; return null; }
+  function byMapId(id) { for (var i = 0; i < M.maps.length; i++) if (M.maps[i].id === id) return M.maps[i]; return null; }
+  function activeMap() { return byMapId(M.active) || M.maps[0] || null; }
   function kids(id) { return M.nodes.filter(function (n) { return n.parent === id; }); }
   function descendants(id, out) {
     out = out || [];
     kids(id).forEach(function (k) { out.push(k.id); descendants(k.id, out); });
     return out;
   }
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+  function stampText() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
+      " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + " · 버딕트 노트";
+  }
+  function safeName(s) {
+    return String(s || "지도").replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ")
+      .replace(/^\s+|\s+$/g, "").slice(0, 40) || "지도";
+  }
+  function fileName(name, ext) {
+    var d = new Date();
+    return "버딕트노트-" + safeName(name) + "-" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "." + ext;
+  }
 
-  function save() {
-    try { localStorage.setItem(K, JSON.stringify({ v: 1, nodes: M.nodes })); }
+  /* ── 저장 ─────────────────────────────────────── */
+  function saveList() {
+    try { localStorage.setItem(K_LIST, JSON.stringify({ v: 1, active: M.active, maps: M.maps })); }
     catch (e) { toast("지도를 저장하지 못했습니다 — 저장 공간을 확인해 주세요", 3500); }
   }
-  function seed() {
-    M.nodes = [
-      { id: "root", parent: null, text: "내 판단", x: 0, y: 0 },
+  function saveMirror() {
+    try { localStorage.setItem(K, JSON.stringify({ v: 1, nodes: M.nodes })); } catch (e) {}
+  }
+  function save() {
+    var m = activeMap();
+    if (m) { m.nodes = M.nodes; m.updated = Date.now(); }
+    saveList();
+    saveMirror();
+  }
+
+  function normNodes(arr) {
+    var out = [], ids = {};
+    (arr || []).forEach(function (n) {
+      if (!n || typeof n !== "object") return;
+      var id = String(n.id == null ? "" : n.id).slice(0, 40);
+      if (!id || ids[id]) return;
+      ids[id] = 1;
+      var x = Number(n.x), y = Number(n.y);
+      out.push({
+        id: id,
+        parent: (n.parent == null || n.parent === "") ? null : String(n.parent).slice(0, 40),
+        text: String(n.text == null ? "" : n.text).slice(0, 60),
+        x: isFinite(x) ? Math.round(x) : 0,
+        y: isFinite(y) ? Math.round(y) : 0
+      });
+    });
+    var have = {};
+    out.forEach(function (n) { have[n.id] = 1; });
+    out.forEach(function (n) { if (n.parent && !have[n.parent]) n.parent = null; });
+    return out;
+  }
+  function normMap(m) {
+    if (!m || typeof m !== "object") return null;
+    var nodes = normNodes(m.nodes);
+    if (!nodes.length) return null;
+    return {
+      id: String(m.id || "").slice(0, 40) || uid("map"),
+      name: String(m.name || "지도").slice(0, 40),
+      nodes: nodes,
+      created: Number(m.created) || Date.now(),
+      updated: Number(m.updated) || Date.now()
+    };
+  }
+  function seedNodes(title) {
+    return [
+      { id: "root", parent: null, text: title || "내 판단", x: 0, y: 0 },
       { id: "a", parent: "root", text: "기준", x: 150, y: -62 },
       { id: "b", parent: "root", text: "결정", x: 150, y: 62 }
     ];
-    M.sel = "root";
   }
 
+  function load() {
+    var L = null, changed = false;
+    try { L = JSON.parse(localStorage.getItem(K_LIST) || "null"); } catch (e) { L = null; }
+    var maps = [], active = null;
+    if (L && L.maps && L.maps.length) {
+      L.maps.forEach(function (m) { var x = normMap(m); if (x) maps.push(x); });
+      if (maps.length) {
+        active = L.active;
+        if (!byMapId2(maps, active)) { active = maps[0].id; changed = true; }
+      } else changed = true;
+    }
+    if (!maps.length) {
+      /* 처음 — 앱·예전 판이 쓰던 한 장짜리 지도(vn-map-v1)를 그대로 이어받는다 */
+      var old = null;
+      try { old = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { old = null; }
+      var had = !!(old && old.nodes && old.nodes.length);
+      var nodes = had ? normNodes(old.nodes) : seedNodes("내 판단");
+      if (!nodes.length) nodes = seedNodes("내 판단");
+      var one = { id: uid("map"), name: "내 지도", nodes: nodes, created: Date.now(), updated: Date.now() };
+      maps = [one]; active = one.id; changed = true;
+    }
+    M.maps = maps;
+    M.active = active;
+    M.nodes = (activeMap() || { nodes: seedNodes("내 판단") }).nodes;
+    if (!M.nodes.length) { M.nodes = seedNodes("내 판단"); if (activeMap()) activeMap().nodes = M.nodes; changed = true; }
+    if (changed) { saveList(); saveMirror(); }
+  }
+  function byMapId2(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+
+  /* ── 지도 고르기(칩) ─────────────────────────── */
+  function renderChips() {
+    var box = $("map-chips");
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    M.maps.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "mapchip" + (m.id === M.active ? " on" : "");
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", m.id === M.active ? "true" : "false");
+      b.setAttribute("data-map", m.id);
+      b.title = m.name;
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = m.name;
+      var n = document.createElement("span"); n.className = "n"; n.textContent = String((m.nodes || []).length);
+      b.appendChild(nm); b.appendChild(n);
+      b.addEventListener("click", function () { if (m.id !== M.active) switchMap(m.id); });
+      box.appendChild(b);
+    });
+  }
+  function switchMap(id) {
+    var m = byMapId(id);
+    if (!m || id === M.active) return;
+    M.active = id;
+    M.nodes = m.nodes.length ? m.nodes : seedNodes(m.name);
+    m.nodes = M.nodes;
+    M.sel = (M.nodes[0] || {}).id || null;
+    M.fitted = false; M.scale = 1; M.tx = 0; M.ty = 0;
+    saveList(); saveMirror();
+    renderChips();
+    var ed = $("map-edit"); if (ed) ed.hidden = true;
+    var dc = $("map-del-confirm"); if (dc) dc.hidden = true;
+    draw();
+    toast("'" + m.name + "' 지도로 옮겼습니다", 1600);
+  }
+  function newMap() {
+    var n = 1;
+    while (M.maps.some(function (m) { return m.name === "새 지도 " + n; })) n++;
+    var name = "새 지도 " + n;
+    var m = { id: uid("map"), name: name, nodes: [{ id: "root", parent: null, text: name, x: 0, y: 0 }],
+              created: Date.now(), updated: Date.now() };
+    M.maps.push(m);
+    M.active = m.id;
+    M.nodes = m.nodes;
+    M.sel = "root";
+    M.fitted = false; M.scale = 1; M.tx = 0; M.ty = 0;
+    saveList(); saveMirror();
+    renderChips();
+    var dc = $("map-del-confirm"); if (dc) dc.hidden = true;
+    draw();
+    toast("'" + name + "' 지도를 만들었습니다");
+  }
+  function openEdit(kind) {
+    var ed = $("map-edit"), inp = $("map-name");
+    if (!ed || !inp) return;
+    if (kind === "map") {
+      var m = activeMap();
+      if (!m) return;
+      M.editKind = "map";
+      inp.value = m.name;
+      inp.placeholder = "지도 이름";
+      inp.maxLength = 40;
+    } else {
+      var n = byId(M.sel);
+      if (!n) { toast("먼저 노드를 눌러 고르세요"); return; }
+      M.editKind = "node";
+      inp.value = n.text || "";
+      inp.placeholder = "노드 이름";
+      inp.maxLength = 40;
+    }
+    ed.hidden = false;
+    try { inp.focus(); inp.select(); } catch (e) {}
+  }
+  function editSave() {
+    var inp = $("map-name");
+    if (!inp) return;
+    var v = String(inp.value || "").replace(/^\s+|\s+$/g, "").slice(0, 40);
+    if (!v) { toast("이름을 적어 주세요"); return; }
+    if (M.editKind === "map") {
+      var m = activeMap();
+      if (!m) return;
+      m.name = v; m.updated = Date.now();
+      saveList(); renderChips();
+      toast("지도 이름을 바꿨습니다");
+    } else {
+      var n = byId(M.sel);
+      if (!n) return;
+      n.text = v;
+      draw(); save();
+    }
+    $("map-edit").hidden = true;
+  }
+  function delAsk() {
+    var box = $("map-del-confirm");
+    if (!box) return;
+    var m = activeMap();
+    if (!m) return;
+    var sp = box.querySelector("span");
+    if (sp) sp.textContent = "'" + m.name + "' 지도를 지울까요? 되돌릴 수 없습니다.";
+    box.hidden = false;
+  }
+  function delYes() {
+    var box = $("map-del-confirm");
+    if (box) box.hidden = true;
+    var m = activeMap();
+    if (!m) return;
+    M.maps = M.maps.filter(function (x) { return x.id !== m.id; });
+    var made = false;
+    if (!M.maps.length) {
+      M.maps = [{ id: uid("map"), name: "새 지도 1", nodes: seedNodes("새 지도 1"), created: Date.now(), updated: Date.now() }];
+      made = true;
+    }
+    var next = byMapId2(M.maps, m.id) || M.maps[0];
+    M.active = next.id;
+    M.nodes = next.nodes;
+    M.sel = (M.nodes[0] || {}).id || null;
+    M.fitted = false; M.scale = 1; M.tx = 0; M.ty = 0;
+    saveList(); saveMirror();
+    renderChips();
+    draw();
+    toast(made ? "마지막 지도라 새 지도를 하나 만들었습니다" : "지도를 지웠습니다");
+  }
+
+  /* ── 그리기(SVG) ──────────────────────────────── */
   function nodeWidth(t) {
     var n = String(t || "").length;
     return Math.max(62, Math.min(170, 18 + n * 12));
@@ -7389,14 +7982,15 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   }
 
   function select(id) { M.sel = id; draw(); }
-  /* 새로 만든 노드가 화면 밖이면 화면을 맞춰 준다(만들어 놓고 안 보이면 안 되니까) */
   function ensureVisible(n) {
     if (!n) return;
     var svg = $("map-svg");
     if (!svg) return;
     var w = svg.clientWidth || 340, h = svg.clientHeight || 430;
+    var hw = (nodeWidth(n.text) / 2) * M.scale, hh = 17 * M.scale;
     var pnt = toScreen(n.x, n.y);
-    if (pnt.x < 24 || pnt.x > w - 24 || pnt.y < 24 || pnt.y > h - 24) fit();
+    /* 노드 전체(폭·높이)가 화면 안에 들어오는지 본다 — 걸치면 화면을 맞춘다 */
+    if (pnt.x - hw < 18 || pnt.x + hw > w - 18 || pnt.y - hh < 18 || pnt.y + hh > h - 18) fit();
   }
 
   function addChild(parentId) {
@@ -7429,67 +8023,222 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     if (!n) return;
     var gone = [id].concat(descendants(id));
     M.nodes = M.nodes.filter(function (x) { return gone.indexOf(x.id) < 0; });
-    if (!M.nodes.length) seed();
-    M.sel = M.nodes[0].id;
+    if (!M.nodes.length) {
+      var m = activeMap();
+      M.nodes = seedNodes(m ? m.name : "내 판단");
+      if (m) m.nodes = M.nodes;
+    }
+    if (!byId(M.sel || "")) M.sel = M.nodes[0].id;
     draw(); save();
     toast(gone.length > 1 ? gone.length + "개 노드를 지웠습니다" : "노드를 지웠습니다");
-  }
-  function renameOpen() {
-    var n = byId(M.sel);
-    if (!n) { toast("먼저 노드를 눌러 고르세요"); return; }
-    var ed = $("map-edit"), inp = $("map-name");
-    if (!ed || !inp) return;
-    inp.value = n.text || "";
-    ed.hidden = false;
-    try { inp.focus(); inp.select(); } catch (e) {}
-  }
-  function renameSave() {
-    var n = byId(M.sel), inp = $("map-name");
-    if (!n || !inp) return;
-    var v = String(inp.value || "").replace(/^\s+|\s+$/g, "");
-    if (!v) { toast("이름을 적어 주세요"); return; }
-    n.text = v;
-    $("map-edit").hidden = true;
-    draw(); save();
   }
   function zoom(f) {
     M.scale = Math.max(0.4, Math.min(2.4, M.scale * f));
     draw();
   }
-  function fit() {
-    var svg = $("map-svg");
-    if (!svg || !M.nodes.length) return;
-    var w = svg.clientWidth || 340, h = svg.clientHeight || 430;
+  function bounds() {
     var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     M.nodes.forEach(function (n) {
       var hw = nodeWidth(n.text) / 2, hh = 17;
       minX = Math.min(minX, n.x - hw); maxX = Math.max(maxX, n.x + hw);
       minY = Math.min(minY, n.y - hh); maxY = Math.max(maxY, n.y + hh);
     });
-    var sw = Math.max(1, maxX - minX), sh = Math.max(1, maxY - minY);
+    if (minX > maxX) { minX = -60; maxX = 60; minY = -20; maxY = 20; }
+    return { minX: minX, maxX: maxX, minY: minY, maxY: maxY };
+  }
+  function fit() {
+    var svg = $("map-svg");
+    if (!svg || !M.nodes.length) return;
+    var w = svg.clientWidth || 340, h = svg.clientHeight || 430;
+    var b = bounds();
+    var sw = Math.max(1, b.maxX - b.minX), sh = Math.max(1, b.maxY - b.minY);
     var pad = 26;
     M.scale = Math.max(0.4, Math.min(1.6, Math.min((w - pad * 2) / sw, (h - pad * 2) / sh)));
-    M.tx = w / 2 - ((minX + maxX) / 2) * M.scale;
-    M.ty = h / 2 - ((minY + maxY) / 2) * M.scale;
+    M.tx = w / 2 - ((b.minX + b.maxX) / 2) * M.scale;
+    M.ty = h / 2 - ((b.minY + b.maxY) / 2) * M.scale;
     draw();
   }
 
   /* 그리드 좌표 → 화면 좌표 */
   function toScreen(x, y) { return { x: M.tx + x * M.scale, y: M.ty + y * M.scale }; }
 
-  function init() {
+  /* ── 내보내기 · 가져오기 ──────────────────────── */
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name; a.style.display = "none";
+    document.body.appendChild(a);
+    try { a.click(); } catch (e) { toast("내려받기를 시작하지 못했습니다"); }
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+    }, 5000);
+  }
+  function exportJson() {
+    var m = activeMap();
+    if (!m) return;
+    var payload = {
+      app: "vibe-note", kind: "map", v: 1,
+      name: m.name, exported: new Date().toISOString(),
+      nodes: M.nodes
+    };
+    try {
+      download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), fileName(m.name, "json"));
+      toast("지도 파일(.json)을 저장했습니다");
+    } catch (e) { toast("지도 파일을 만들지 못했습니다"); }
+  }
+  function extractNodes(o) {
+    if (!o) return null;
+    if (Array.isArray(o)) return normNodes(o);
+    if (Array.isArray(o.nodes)) return normNodes(o.nodes);
+    if (o.data && Array.isArray(o.data.nodes)) return normNodes(o.data.nodes);
+    if (Array.isArray(o.maps) && o.maps.length && Array.isArray(o.maps[0].nodes)) return normNodes(o.maps[0].nodes);
+    return null;
+  }
+  function onFile(ev) {
+    var inp = ev && ev.target;
+    var f = inp && inp.files && inp.files[0];
+    if (inp) { try { inp.value = ""; } catch (e) {} }
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      var obj = null;
+      try { obj = JSON.parse(String(rd.result || "")); } catch (e) { obj = null; }
+      if (!obj) { toast("지도 파일을 읽지 못했습니다 — .json 파일인지 확인해 주세요", 3200); return; }
+      var nodes = extractNodes(obj);
+      if (!nodes || !nodes.length) { toast("이 파일에서 지도 노드를 찾지 못했습니다", 3200); return; }
+      var base = "";
+      if (obj && typeof obj.name === "string" && obj.name) base = obj.name;
+      else if (obj && typeof obj.title === "string" && obj.title) base = obj.title;
+      else base = String(f.name || "").replace(/\.json$/i, "");
+      base = String(base || "가져온 지도").slice(0, 40);
+      var name = base, k = 2;
+      while (M.maps.some(function (m) { return m.name === name; })) { name = base + " (" + k + ")"; k++; }
+      var m = { id: uid("map"), name: name, nodes: nodes, created: Date.now(), updated: Date.now() };
+      M.maps.push(m);
+      M.active = m.id;
+      M.nodes = m.nodes;
+      M.sel = (M.nodes[0] || {}).id || null;
+      M.fitted = false; M.scale = 1; M.tx = 0; M.ty = 0;
+      saveList(); saveMirror();
+      renderChips();
+      var dc = $("map-del-confirm"); if (dc) dc.hidden = true;
+      draw();
+      toast("'" + name + "' 지도로 가져왔습니다 (노드 " + nodes.length + "개)");
+    };
+    rd.onerror = function () { toast("파일을 읽지 못했습니다"); };
+    try { rd.readAsText(f); } catch (e) { toast("파일을 읽지 못했습니다"); }
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+  /* 화면과 같은 모양을 캔버스에 다시 그린다 — PNG·PDF 는 이 그림을 쓴다 */
+  function renderMapCanvas(dpr, fitPage) {
+    var b = bounds();
+    var pad = 40, top = 84, bottom = 44;
+    var vw = Math.max((b.maxX - b.minX) + pad * 2, 760);
+    var vh = (b.maxY - b.minY) + top + bottom;
+    if (fitPage) {
+      var need = Math.round(vh / 0.66);    /* A4 세로(가로:세로 ≈ 1:1.5) 안에 한 장으로 */
+      if (need > vw) vw = need;
+    }
+    var cv = document.createElement("canvas");
+    cv.width = Math.round(vw * dpr);
+    cv.height = Math.round(vh * dpr);
+    var c = cv.getContext("2d");
+    if (!c) return cv;
+    c.scale(dpr, dpr);
+    c.fillStyle = "#ffffff";
+    c.fillRect(0, 0, vw, vh);
+    var m = activeMap() || { name: "내 지도" };
+    c.fillStyle = "#14161b";
+    c.font = "700 22px " + FONT;
+    c.fillText(String(m.name).slice(0, 40), pad, 44);
+    c.fillStyle = "#8b93a3";
+    c.font = "600 12px " + FONT;
+    c.fillText(stampText(), pad, 64);
+
+    var ox = vw / 2 - (b.minX + b.maxX) / 2;
+    var oy = top + (vh - top - bottom) / 2 - (b.minY + b.maxY) / 2;
+
+    c.strokeStyle = "#ccd2df";
+    c.lineWidth = 1.6;
+    M.nodes.forEach(function (n) {
+      if (!n.parent) return;
+      var p = byId(n.parent);
+      if (!p) return;
+      var ax = p.x + ox, ay = p.y + oy, bx = n.x + ox, by = n.y + oy;
+      var mx = (ax + bx) / 2;
+      c.beginPath();
+      c.moveTo(ax, ay);
+      c.bezierCurveTo(mx, ay, mx, by, bx, by);
+      c.stroke();
+    });
+    M.nodes.forEach(function (n) {
+      var nw = nodeWidth(n.text), nh = 34;
+      var x = n.x + ox - nw / 2, y = n.y + oy - nh / 2;
+      var root = !n.parent;
+      c.fillStyle = root ? "#f3f5f9" : "#ffffff";
+      c.strokeStyle = root ? "#d93b30" : "#ccd2df";
+      c.lineWidth = root ? 2 : 1.4;
+      roundRect(c, x, y, nw, nh, 10);
+      c.fill();
+      c.stroke();
+      c.fillStyle = "#14161b";
+      c.font = "700 12px " + FONT;
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.fillText(String(n.text || "").slice(0, 16), x + nw / 2, y + nh / 2 + 1, nw - 12);
+    });
+    c.textAlign = "start";
+    c.textBaseline = "alphabetic";
+    return cv;
+  }
+  function exportPng() {
+    var m = activeMap();
+    if (!m) return;
+    var cv = null;
+    try { cv = renderMapCanvas(3, false); } catch (e) { cv = null; }
+    if (!cv || typeof cv.toBlob !== "function") { toast("PNG를 만들지 못했습니다"); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { toast("PNG를 만들지 못했습니다"); return; }
+      download(blob, fileName(m.name, "png"));
+      toast("PNG로 저장했습니다");
+    }, "image/png");
+  }
+  function exportPdf() {
+    var m = activeMap();
+    if (!m) return;
+    var url = "";
+    try { url = renderMapCanvas(2, true).toDataURL("image/png"); } catch (e) { url = ""; }
+    if (!url) { toast("PDF를 만들지 못했습니다"); return; }
+    var box = $("print-area");
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var h1 = document.createElement("h1"); h1.textContent = m.name;
+    var p = document.createElement("p"); p.className = "pmeta"; p.textContent = stampText();
+    var img = document.createElement("img");
+    img.className = "pmap"; img.alt = m.name + " 지도"; img.src = url;
+    box.appendChild(h1); box.appendChild(p); box.appendChild(img);
+    toast("인쇄 창에서 'PDF로 저장'을 고르세요", 3200);
+    setTimeout(function () {
+      try { window.print(); } catch (e) { toast("인쇄 창을 열지 못했습니다"); }
+    }, 80);
+  }
+
+  /* ── 화면 붙이기 ──────────────────────────────── */
+  function bind() {
     var svg = $("map-svg");
-    if (!svg || M.ready) return;
-    M.ready = true;
-    var saved = null;
-    try { saved = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { saved = null; }
-    if (saved && saved.nodes && saved.nodes.length) M.nodes = saved.nodes;
-    else seed();
-    if (!byId(M.sel || "")) M.sel = (M.nodes[0] || {}).id || null;
+    if (!svg) return;
 
-    fit();
-
-    /* 고른 표시만 바꾼다(끄는 도중에 화면을 다시 그리면 잡은 것이 풀린다) */
     function markSel(id) {
       M.sel = id;
       var gs = svg.querySelectorAll(".mnode");
@@ -7539,44 +8288,118 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       if (M.drag) { if (M.drag.moved) save(); M.drag = null; }
       if (M.pan) { M.pan = null; svg.classList.remove("panning"); }
     }
-    /* 잡은 것이 화면 밖으로 나가도 놓치지 않게 창에 붙인다 */
     window.addEventListener("pointermove", onMove, true);
     window.addEventListener("pointerup", endDrag, true);
     window.addEventListener("pointercancel", endDrag, true);
 
+    var el;
+    if ((el = $("map-new"))) el.addEventListener("click", newMap);
+    if ((el = $("map-mren"))) el.addEventListener("click", function () { openEdit("map"); });
+    if ((el = $("map-mdel"))) el.addEventListener("click", delAsk);
+    if ((el = $("map-del-yes"))) el.addEventListener("click", delYes);
+    if ((el = $("map-del-no"))) el.addEventListener("click", function () { $("map-del-confirm").hidden = true; });
+    if ((el = $("map-json"))) el.addEventListener("click", exportJson);
+    if ((el = $("map-png"))) el.addEventListener("click", exportPng);
+    if ((el = $("map-pdf"))) el.addEventListener("click", exportPdf);
+    if ((el = $("map-import"))) el.addEventListener("click", function () { var f = $("map-file"); if (f) f.click(); });
+    if ((el = $("map-file"))) el.addEventListener("change", onFile);
+
     $("map-child").addEventListener("click", function () { if (!M.sel) { toast("먼저 노드를 눌러 고르세요"); return; } addChild(M.sel); });
     $("map-sib").addEventListener("click", function () { if (!M.sel) { toast("먼저 노드를 눌러 고르세요"); return; } addSibling(M.sel); });
     $("map-del").addEventListener("click", function () { if (!M.sel) { toast("먼저 노드를 눌러 고르세요"); return; } delNode(M.sel); });
-    $("map-rename").addEventListener("click", renameOpen);
-    $("map-name-save").addEventListener("click", renameSave);
+    $("map-rename").addEventListener("click", function () { openEdit("node"); });
+    $("map-name-save").addEventListener("click", editSave);
     $("map-name-cancel").addEventListener("click", function () { $("map-edit").hidden = true; });
-    $("map-name").addEventListener("keydown", function (ev) { if (ev && ev.key === "Enter") { ev.preventDefault(); renameSave(); } });
+    $("map-name").addEventListener("keydown", function (ev) { if (ev && ev.key === "Enter") { ev.preventDefault(); editSave(); } });
     $("map-in").addEventListener("click", function () { zoom(1.2); });
     $("map-out").addEventListener("click", function () { zoom(1 / 1.2); });
     $("map-fit").addEventListener("click", fit);
     window.addEventListener("resize", function () { if (!$("pane-map").hidden) draw(); });
+  }
 
+  function init() {
+    var svg = $("map-svg");
+    if (!svg || M.ready) return;
+    M.ready = true;
+    load();
+    if (!byId(M.sel || "")) M.sel = (M.nodes[0] || {}).id || null;
+    renderChips();
+    bind();
+    fit();
     draw();
+  }
+
+  function reload() {
+    var L = null;
+    try { L = JSON.parse(localStorage.getItem(K_LIST) || "null"); } catch (e) { L = null; }
+    if (L && L.maps && L.maps.length) {
+      var maps = [];
+      L.maps.forEach(function (m) { var x = normMap(m); if (x) maps.push(x); });
+      if (maps.length) {
+        M.maps = maps;
+        M.active = byMapId2(maps, L.active) ? L.active : maps[0].id;
+        M.nodes = activeMap().nodes;
+        M.sel = byId(M.sel || "") ? M.sel : ((M.nodes[0] || {}).id || null);
+        M.fitted = false;
+        /* 한 장짜리 사본(vn-map-v1)이 지금 지도와 다르면 앱·다른 기기가 고친 것 — 지금 지도에 받아들인다 */
+        try {
+          var one = JSON.parse(localStorage.getItem(K) || "null");
+          var cur = activeMap();
+          if (one && one.nodes && one.nodes.length && cur &&
+              JSON.stringify(cur.nodes) !== JSON.stringify(one.nodes)) {
+            cur.nodes = normNodes(one.nodes);
+            cur.updated = Date.now();
+            if (M.active === cur.id) {
+              M.nodes = cur.nodes;
+              if (!byId(M.sel || "")) M.sel = (M.nodes[0] || {}).id || null;
+            }
+            saveList();
+          }
+        } catch (e2) {}
+        renderChips();
+        if (!M.ready) init(); else draw();
+        return;
+      }
+    }
+    /* 목록이 아직 없는 예전 판 — 한 장짜리 vn-map-v1 의 변화만 지금 지도에 반영 */
+    try {
+      var s = JSON.parse(localStorage.getItem(K) || "null");
+      var cur = activeMap();
+      if (s && s.nodes && s.nodes.length && cur) {
+        cur.nodes = normNodes(s.nodes);
+        cur.updated = Date.now();
+        if (M.active === cur.id) {
+          M.nodes = cur.nodes;
+          if (!byId(M.sel || "")) M.sel = (M.nodes[0] || {}).id || null;
+          M.fitted = false;
+          saveList(); renderChips(); draw();
+        }
+      }
+    } catch (e) {}
   }
 
   window.vnMap = {
     init: init,
-    reload: function () {
-      try {
-        var saved = JSON.parse(localStorage.getItem(K) || "null");
-        if (saved && saved.nodes && saved.nodes.length) M.nodes = saved.nodes;
-        M.fitted = false;
-        if (!M.ready) init(); else { draw(); }
-      } catch (e) {}
-    },
+    reload: reload,
     draw: function () { if (!M.ready) init(); else draw(); },
     count: function () { return M.nodes.length; },
     nodes: function () { return M.nodes; },
-    selected: function () { return M.sel; }
+    selected: function () { return M.sel; },
+    maps: function () {
+      return M.maps.map(function (m) { return { id: m.id, name: m.name, nodes: m.nodes.length }; });
+    },
+    activeMap: function () {
+      var m = activeMap();
+      return m ? { id: m.id, name: m.name, nodes: m.nodes.length } : null;
+    },
+    switch: switchMap,
+    addMap: newMap,
+    renderPng: function (dpr) { return renderMapCanvas(dpr || 2, false); }
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();
+</script>
 </script>
 <div id="print-area" aria-hidden="true"></div>
 </body>
