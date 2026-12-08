@@ -7,13 +7,14 @@
 <meta name="theme-color" id="vn-tc" content="#f3f5f9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="바이브 노트">
-<title>바이브 노트</title>
-<meta name="description" content="한 일·내가 세운 기준·결정한 것을 날마다 한 줄씩 적는 노트. 설치 없이 주소만 열면 되고, 기록은 각자 폰에만 저장됩니다.">
+<meta name="apple-mobile-web-app-title" content="버딕트 노트">
+<title>버딕트 노트</title>
+<meta name="description" content="버딕트 노트 — 한 일·내가 세운 기준·결정한 것을 날마다 한 줄씩 적는 기록장. 칸반·일정·브리핑·판단을 한 화면에 모았고, 설치 없이 주소만 열면 되며 기록은 각자 폰에만 저장됩니다.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="바이브 노트">
-<meta property="og:description" content="한 일·내가 세운 기준·결정한 것을 날마다 한 줄씩 적는 노트">
+<meta property="og:title" content="버딕트 노트">
+<meta property="og:description" content="버딕트 노트 — 판단과 기준을 날마다 남기는 기록장 (칸반·일정·브리핑·판단)">
 <meta property="og:image" content="https://sibssae101-glitch.github.io/vibe-note/icon-512.png">
+<meta name="application-name" content="버딕트 노트">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -546,13 +547,857 @@
   }
   .tab.on{background:var(--accent-soft);color:var(--accent);font-weight:800}
 </style>
+<style id="mkb-style">/* ══════════════════════════════════════════════════════════════
+   버딕트 색·반경 관례 (apps/vibe-note/app/src/main/assets/index.html
+   :root / [data-theme="dark"] 와 같은 값). 모든 클래스는 mkb- 접두어.
+   ══════════════════════════════════════════════════════════════ */
+.mkb-app{
+  --mkb-bg:#f3f5f9;
+  --mkb-bg-soft:#fbfcfe;
+  --mkb-card:#ffffff;
+  --mkb-line:#e6e9f1;
+  --mkb-line2:#ccd2df;
+  --mkb-text:#14161b;
+  --mkb-dim:#5b6373;
+  --mkb-dim2:#8b93a3;
+  --mkb-fill:#eef1f6;
+  --mkb-accent:#d93b30;
+  --mkb-accent2:#ff7a5c;
+  --mkb-accent-soft:rgba(217,59,48,.08);
+  --mkb-accent-line:rgba(217,59,48,.26);
+  --mkb-ok:#0d9560;
+  --mkb-ok-soft:rgba(13,149,96,.12);
+  --mkb-shadow:0 1px 2px rgba(18,23,35,.05), 0 10px 26px rgba(18,23,35,.06);
+  --mkb-shadow-sm:0 1px 2px rgba(18,23,35,.06);
+  --mkb-r:18px;
+  --mkb-r-sm:13px;
+  --mkb-hdr:rgba(243,245,249,.86);
+  --mkb-blue:#2f5fbd;   --mkb-blue-soft:rgba(59,111,217,.12);
+  --mkb-purple:#6b4bc4; --mkb-purple-soft:rgba(122,91,216,.12);
+  --mkb-green:#0b7a4f;  --mkb-green-soft:rgba(13,149,96,.12);
+  --mkb-red:#c22f25;    --mkb-red-soft:rgba(217,59,48,.10);
+  --mkb-orange:#a85c06; --mkb-orange-soft:rgba(217,119,6,.13);
+  --mkb-gray:#5b6373;   --mkb-gray-soft:rgba(107,114,128,.12);
+
+  box-sizing:border-box;
+  background:var(--mkb-bg);
+  color:var(--mkb-text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:15px;line-height:1.62;letter-spacing:-.2px;
+  padding:0 0 calc(22px + env(safe-area-inset-bottom));
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  transition:background .25s ease, color .25s ease;
+  min-height:100%;
+}
+.mkb-app[data-theme="dark"]{
+  --mkb-bg:#0d0f13;
+  --mkb-bg-soft:#1b212b;
+  --mkb-card:#171b23;
+  --mkb-line:#252a35;
+  --mkb-line2:#3a4250;
+  --mkb-text:#e9ecf2;
+  --mkb-dim:#98a1b1;
+  --mkb-dim2:#6a7280;
+  --mkb-fill:#121620;
+  --mkb-accent:#ff5b52;
+  --mkb-accent2:#ff9678;
+  --mkb-accent-soft:rgba(255,91,82,.10);
+  --mkb-accent-line:rgba(255,91,82,.30);
+  --mkb-ok:#5cdea0;
+  --mkb-ok-soft:rgba(92,222,160,.14);
+  --mkb-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 12px 28px rgba(0,0,0,.38);
+  --mkb-shadow-sm:0 1px 0 rgba(255,255,255,.03) inset;
+  --mkb-hdr:rgba(13,15,19,.82);
+  --mkb-blue:#8fb4ff;   --mkb-blue-soft:rgba(107,155,255,.14);
+  --mkb-purple:#b39bff; --mkb-purple-soft:rgba(160,123,255,.15);
+  --mkb-green:#5cdea0;  --mkb-green-soft:rgba(92,222,160,.14);
+  --mkb-red:#ff8a80;    --mkb-red-soft:rgba(255,91,82,.14);
+  --mkb-orange:#ffb74d; --mkb-orange-soft:rgba(255,183,77,.14);
+  --mkb-gray:#98a1b1;   --mkb-gray-soft:rgba(152,161,177,.14);
+}
+.mkb-app *{box-sizing:border-box}
+/* ══════════════════════════════════════════════════════════════
+   v1.17.4 — 카드를 누를 때 테두리가 하얗게 반짝이던 것 ①
+   안드로이드 웹뷰는 누른 자리에 기본 '터치 하이라이트'(반투명 막)를 깐다.
+   카드처럼 테두리 있는 덩어리에서는 그 막이 테두리를 따라 하얗게 번쩍이는 것처럼 보인다.
+   상속되는 속성이지만, 페이지 어디에 얹혀도 확실히 먹도록 규칙 하나로 못박아 둔다.
+   ══════════════════════════════════════════════════════════════ */
+.mkb-app, .mkb-app *{-webkit-tap-highlight-color:transparent}
+/* v1.18.2 — 누를 때 테두리가 하얗게 반짝이던 것: v1.17.4 의 조치가 모자랐다.
+   ① 위 규칙은 `.mkb-app` 안쪽만 덮는다 — html·body·#mkb-root 처럼 루트 밖에서 그려지는 곳에는
+      닿지 않아, 그 위에서 시작한 누름에는 웹뷰 기본 하이라이트가 그대로 그려졌다.
+      페이지의 모든 요소(의사 요소 포함)에 한 번 더, 이번엔 !important 로 못박는다. */
+html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::after{
+  -webkit-tap-highlight-color:rgba(0,0,0,0) !important;
+}
+/* 입력칸·글칸은 손가락으로 글자를 고르고 고칠 수 있어야 한다(카드만 선택을 막는다) */
+.mkb-app input, .mkb-app textarea, .mkb-app [contenteditable]{
+  -webkit-user-select:text;user-select:text;
+}
+/* 앱 페이지 안에 얹혀도 페이지의 태그 규칙에 먹히지 않게 (h2::before·section 여백 등) */
+.mkb-app section{margin:0}
+.mkb-app h1,.mkb-app h2,.mkb-app h3{
+  display:block;margin:0;padding:0;color:inherit;font-weight:800;letter-spacing:-.4px;
+}
+.mkb-app h2::before,.mkb-app h2::after{content:none;display:none}
+.mkb-app ul,.mkb-app ol,.mkb-app li{margin:0;padding:0;list-style:none}
+.mkb-app [hidden]{display:none !important}
+.mkb-app button{font-family:inherit}
+.mkb-app h1,.mkb-app h2,.mkb-app h3,.mkb-app p{margin:0}
+.mkb-app input,.mkb-app textarea,.mkb-app button{letter-spacing:-.2px}
+
+.mkb-solo .mkb-app{min-height:100vh}
+.mkb-solo, .mkb-solo body{margin:0;background:#f3f5f9}
+.mkb-solo[data-theme="dark"], .mkb-solo[data-theme="dark"] body{background:#0d0f13}
+
+/* ── 머리 ────────────────────────────────────── */
+.mkb-app .mkb-top{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 8px;
+  background:var(--mkb-hdr);
+  -webkit-backdrop-filter:saturate(180%) blur(14px);
+  backdrop-filter:saturate(180%) blur(14px);
+  border-bottom:1px solid var(--mkb-line);
+}
+.mkb-app .mkb-brand{flex:1;min-width:0}
+.mkb-app .mkb-eyebrow{
+  display:flex;align-items:center;gap:5px;
+  font-size:9.5px;font-weight:700;letter-spacing:.9px;
+  color:var(--mkb-accent);text-transform:uppercase;
+}
+.mkb-app .mkb-eyebrow i{
+  width:5px;height:5px;border-radius:50%;
+  background:linear-gradient(160deg,var(--mkb-accent),var(--mkb-accent2));
+  display:inline-block;
+}
+.mkb-app .mkb-title{
+  margin:1px 0 0;font-size:16px;font-weight:800;letter-spacing:-.6px;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:inline-flex;align-items:center;gap:4px;cursor:pointer;
+}
+.mkb-app .mkb-titledn{font-style:normal;font-size:9px;color:var(--mkb-dim2);margin-top:3px}
+.mkb-app .mkb-headright{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.mkb-app .mkb-progress{display:flex;flex-direction:row;align-items:center;gap:5px;min-width:52px}
+.mkb-app .mkb-progress-txt{font-size:9.5px;font-weight:800;color:var(--mkb-dim);letter-spacing:-.2px}
+.mkb-app .mkb-progress-bar{width:44px;height:4px;border-radius:99px;background:var(--mkb-fill);overflow:hidden}
+.mkb-app .mkb-progress-bar i{
+  display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--mkb-accent),var(--mkb-accent2));
+  transition:width .25s ease;
+}
+.mkb-app .mkb-icon{
+  width:32px;height:32px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--mkb-card);color:var(--mkb-text);
+  border:1px solid var(--mkb-line);box-shadow:var(--mkb-shadow-sm);
+  font-size:14px;line-height:1;padding:0;cursor:pointer;
+  transition:transform .12s ease, background .2s ease;
+}
+.mkb-app .mkb-icon:active{transform:scale(.94)}
+
+/* v1.17.1 — 앱 탭 머리줄. 앱(자바)이 그리는 판단·브리핑·일정·맵 머리줄과 같은 높이(54px)·
+   같은 자리·같은 크기의 [달력|목록] 두 칸. */
+.mkb-app .mkb-seg{display:flex;align-items:center;flex:0 0 auto}
+.mkb-app .mkb-segchip{
+  height:30px;padding:0 10px;margin-left:6px;border-radius:10px;
+  border:1px solid var(--mkb-line);background:var(--mkb-card);color:var(--mkb-dim);
+  font:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;cursor:pointer;
+  display:flex;align-items:center;
+}
+.mkb-app .mkb-segchip.is-on{background:var(--mkb-accent-soft);border-color:var(--mkb-accent-line);color:var(--mkb-accent)}
+.mkb-app.is-app .mkb-top{padding:10px 8px 10px 12px;gap:6px}
+.mkb-app.is-app .mkb-eyebrow{display:none}
+.mkb-app.is-app .mkb-title{font-size:17px;letter-spacing:-.5px}
+.mkb-app.is-app .mkb-icon{width:34px;height:34px;border-radius:11px}
+.mkb-app.is-app .mkb-progress{min-width:0}
+.mkb-app.is-app .mkb-progress-bar{display:none}
+
+/* ── 도구줄 ──────────────────────────────────── */
+.mkb-app .mkb-tools{padding:8px 10px 0;display:flex;flex-direction:column;gap:7px}
+.mkb-app .mkb-toolrow{display:flex;align-items:center;gap:6px}
+.mkb-app .mkb-search{
+  flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+  height:32px;padding:0 9px;
+  background:var(--mkb-card);border:1px solid var(--mkb-line);border-radius:11px;
+  box-shadow:var(--mkb-shadow-sm);
+}
+.mkb-app .mkb-search svg{width:13px;height:13px;flex:0 0 auto;color:var(--mkb-dim2)}
+.mkb-app .mkb-search input{
+  flex:1;min-width:0;border:0;background:transparent;outline:none;padding:0;
+  font-size:12.5px;color:var(--mkb-text);
+}
+.mkb-app .mkb-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.mkb-app .mkb-search input::placeholder{color:var(--mkb-dim2)}
+.mkb-app .mkb-viewtabs{display:flex;flex:0 0 auto;background:var(--mkb-fill);border-radius:11px;padding:2px}
+.mkb-app .mkb-vtab{
+  border:0;background:transparent;padding:5px 9px;border-radius:9px;
+  font-size:11.5px;font-weight:700;color:var(--mkb-dim);cursor:pointer;
+}
+.mkb-app .mkb-vtab.is-on{background:var(--mkb-card);color:var(--mkb-text);box-shadow:var(--mkb-shadow-sm)}
+.mkb-app .mkb-chips{
+  display:flex;gap:5px;overflow-x:auto;padding:0 0 3px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.mkb-app .mkb-chips::-webkit-scrollbar{display:none}
+.mkb-app .mkb-chip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  border:1px solid var(--mkb-line);background:var(--mkb-card);color:var(--mkb-dim);
+  border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;
+  letter-spacing:-.2px;cursor:pointer;white-space:nowrap;
+}
+.mkb-app .mkb-chip.is-on{background:var(--mkb-accent-soft);border-color:var(--mkb-accent-line);color:var(--mkb-accent)}
+.mkb-app .mkb-chip .mkb-dot{width:6px;height:6px;border-radius:50%;background:var(--mkb-dim2)}
+.mkb-app .mkb-dot--blue{background:var(--mkb-blue) !important}
+.mkb-app .mkb-dot--purple{background:var(--mkb-purple) !important}
+.mkb-app .mkb-dot--green{background:var(--mkb-green) !important}
+.mkb-app .mkb-dot--red{background:var(--mkb-red) !important}
+.mkb-app .mkb-dot--orange{background:var(--mkb-orange) !important}
+.mkb-app .mkb-dot--gray{background:var(--mkb-gray) !important}
+.mkb-app .mkb-chipdiv{flex:0 0 auto;width:1px;background:var(--mkb-line2);margin:3px 2px;border-radius:1px}
+
+/* ── 판 ──────────────────────────────────────── */
+.mkb-app .mkb-wrap{padding:9px 8px 0}
+.mkb-app .mkb-board{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;align-items:start;
+}
+.mkb-app .mkb-col{
+  min-width:0;padding:6px;border-radius:14px;background:var(--mkb-fill);
+  display:flex;flex-direction:column;gap:6px;
+  transition:background .15s ease, outline-color .15s ease;
+}
+.mkb-app .mkb-col.is-over{background:var(--mkb-accent-soft);outline:1.5px solid var(--mkb-accent-line);outline-offset:-1.5px}
+.mkb-app .mkb-colhead{display:flex;align-items:center;gap:4px;padding:0 1px}
+.mkb-app .mkb-colhead h2{
+  margin:0;font-size:11px;font-weight:800;letter-spacing:-.4px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mkb-app .mkb-dot{width:6px;height:6px;border-radius:50%;background:var(--mkb-dim2);flex:0 0 auto}
+.mkb-app .mkb-col[data-col="doing"] .mkb-colhead .mkb-dot{background:var(--mkb-accent)}
+.mkb-app .mkb-col[data-col="done"] .mkb-colhead .mkb-dot{background:var(--mkb-ok)}
+.mkb-app .mkb-badge{
+  margin-left:auto;flex:0 0 auto;
+  font-size:9.5px;font-weight:800;color:var(--mkb-dim);
+  background:var(--mkb-card);border:1px solid var(--mkb-line);
+  border-radius:99px;padding:0 5px;line-height:15px;min-width:17px;text-align:center;
+}
+.mkb-app .mkb-coladd{
+  flex:0 0 auto;width:19px;height:19px;padding:0;border-radius:7px;
+  border:1px solid var(--mkb-line);background:var(--mkb-card);color:var(--mkb-dim);
+  font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.mkb-app .mkb-coladd:active{background:var(--mkb-accent-soft);color:var(--mkb-accent)}
+.mkb-app .mkb-cards{display:flex;flex-direction:column;gap:6px;min-height:6px}
+.mkb-app .mkb-col.is-empty .mkb-cards:empty::after{
+  content:"카드 없음";display:block;text-align:center;padding:7px 0;
+  font-size:9px;color:var(--mkb-dim2);
+}
+.mkb-app .mkb-col.is-collapsed .mkb-cards,
+.mkb-app .mkb-col.is-collapsed .mkb-quick,
+.mkb-app .mkb-col.is-collapsed .mkb-colhide{display:none}
+
+/* ── 카드 ────────────────────────────────────── */
+.mkb-app .mkb-card{
+  position:relative;
+  background:var(--mkb-card);border:1px solid var(--mkb-line);
+  border-radius:11px;padding:7px 7px 6px;
+  box-shadow:var(--mkb-shadow-sm);
+  cursor:pointer;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;user-select:none;
+  /* v1.17.4 — 카드를 누를 때 테두리가 하얗게 반짝이던 것 ②
+     카드는 tabindex="0" 이라 누르면 브라우저가 포커스 테두리(outline)를 그린다.
+     그 테두리를 없앤다(아래 :focus·:focus-visible·:active 규칙과 한 짝). */
+  outline:none;
+  /* v1.18.2 — outline 만으로는 크로미움이 포커스 링을 그리는 길(=-webkit-focus-ring-color)이 남는다. */
+  -webkit-focus-ring-color:transparent;
+  /* v1.17.1 — 터치 드래그가 웹뷰에서 안 되던 원인 ①.
+     manipulation(= pan-x pan-y 허용)이면 손가락이 몇 px만 움직여도 웹뷰가 그 터치를
+     스크롤 제스처로 가져가 pointercancel 을 보내고, 카드 끌기가 시작조차 못 한다.
+     pan-y 로 두면 **세로 스크롤은 그대로** 되고, 가로 끌기는 브라우저가 가져가지 않아
+     카드를 옆 칸으로 끄는 동작이 살아난다. */
+  touch-action:pan-y;
+  transition:box-shadow .15s ease, transform .12s ease;
+}
+/* v1.17.4 — 누르는 동안 그림자가 바뀌며 깜빡이던 것도 없앤다(카드에는 :active 변화 없음).
+   끌고 있는 동안의 표시(.mkb-card.is-dragging — 점선·반투명)는 그대로 둔다. */
+.mkb-app .mkb-card:focus,
+.mkb-app .mkb-card:focus-visible,
+.mkb-app .mkb-card:active{outline:none}
+/* v1.18.2 — 위 세 경우로도 모자랐다. 안쪽 요소에 포커스가 가도(:focus-within), 손가락이 닿아
+   hover 가 잡혀도(:hover), 카드와 그 자손 어디에도 테두리·포커스 링이 남지 않게 !important 로 덮는다.
+   (그림자·테두리색·배경·transform 은 건드리지 않는다 — 평소 모습은 그대로다.) */
+.mkb-app .mkb-card:focus, .mkb-app .mkb-card:focus-visible, .mkb-app .mkb-card:focus-within,
+.mkb-app .mkb-card:active, .mkb-app .mkb-card:hover,
+.mkb-app .mkb-card *, .mkb-app .mkb-card *:focus, .mkb-app .mkb-card *:active{
+  outline:0 none !important;
+  -webkit-focus-ring-color:transparent;
+}
+.mkb-app .mkb-cardtop{display:flex;gap:4px;align-items:flex-start}
+.mkb-app .mkb-ctitle{
+  flex:1;min-width:0;
+  font-size:12px;font-weight:700;line-height:1.35;letter-spacing:-.3px;
+  word-break:keep-all;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.mkb-app .mkb-card.is-done .mkb-ctitle{color:var(--mkb-dim2);text-decoration:line-through;text-decoration-thickness:1px}
+.mkb-app .mkb-check{
+  flex:0 0 auto;width:16px;height:16px;padding:0;margin-top:1px;
+  border-radius:50%;border:1.5px solid var(--mkb-line2);background:transparent;
+  color:transparent;font-size:9px;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.mkb-app .mkb-card.is-done .mkb-check{background:var(--mkb-ok);border-color:var(--mkb-ok);color:#fff}
+.mkb-app .mkb-cdesc{
+  margin-top:3px;font-size:10px;line-height:1.45;color:var(--mkb-dim);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.mkb-app .mkb-cmeta{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.mkb-app .mkb-tag{
+  font-size:9px;font-weight:800;line-height:1.55;letter-spacing:-.2px;
+  padding:0 5px;border-radius:6px;white-space:nowrap;
+}
+.mkb-app .mkb-tag--blue{background:var(--mkb-blue-soft);color:var(--mkb-blue)}
+.mkb-app .mkb-tag--purple{background:var(--mkb-purple-soft);color:var(--mkb-purple)}
+.mkb-app .mkb-tag--green{background:var(--mkb-green-soft);color:var(--mkb-green)}
+.mkb-app .mkb-tag--red{background:var(--mkb-red-soft);color:var(--mkb-red)}
+.mkb-app .mkb-tag--orange{background:var(--mkb-orange-soft);color:var(--mkb-orange)}
+.mkb-app .mkb-tag--gray{background:var(--mkb-gray-soft);color:var(--mkb-gray)}
+.mkb-app .mkb-due{
+  font-size:9px;font-weight:800;line-height:1.55;letter-spacing:-.2px;
+  padding:0 5px;border-radius:6px;white-space:nowrap;
+  background:var(--mkb-fill);color:var(--mkb-dim);
+}
+.mkb-app .mkb-due.is-over{background:var(--mkb-accent-soft);color:var(--mkb-accent)}
+.mkb-app .mkb-due.is-today{background:var(--mkb-orange-soft);color:var(--mkb-orange)}
+.mkb-app .mkb-due.is-done{opacity:.55}
+.mkb-app .mkb-ccl{
+  font-size:9px;font-weight:800;line-height:1.55;padding:0 5px;border-radius:6px;
+  background:var(--mkb-ok-soft);color:var(--mkb-ok);white-space:nowrap;
+}
+.mkb-app .mkb-cbar{height:3px;border-radius:99px;background:var(--mkb-fill);overflow:hidden;margin-top:5px}
+.mkb-app .mkb-cbar i{display:block;height:100%;background:var(--mkb-ok);opacity:.75;border-radius:99px}
+.mkb-app .mkb-cfoot{display:flex;align-items:center;gap:4px;margin-top:5px}
+.mkb-app .mkb-grip{display:none;font-size:10px;color:var(--mkb-dim2);margin-right:auto;line-height:1;cursor:grab}
+.mkb-app .mkb-move{display:flex;gap:3px;margin-left:auto}
+.mkb-app .mkb-move button{
+  width:22px;height:19px;padding:0;border-radius:6px;
+  border:1px solid var(--mkb-line);background:var(--mkb-bg-soft);color:var(--mkb-dim);
+  font-size:8px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+.mkb-app .mkb-move button:active:not(:disabled){background:var(--mkb-accent-soft);color:var(--mkb-accent)}
+.mkb-app .mkb-move button:disabled{opacity:.22;cursor:default}
+.mkb-app .mkb-quick{margin:0}
+.mkb-app .mkb-quick input{
+  width:100%;padding:4px 6px;border-radius:8px;outline:none;
+  border:1px dashed var(--mkb-line2);background:transparent;
+  font-size:10px;color:var(--mkb-text);
+}
+.mkb-app .mkb-quick input::placeholder{color:var(--mkb-dim2)}
+.mkb-app .mkb-quick input:focus{border-color:var(--mkb-accent-line);background:var(--mkb-card)}
+
+/* 끌기 */
+.mkb-app .mkb-ph{border:1.5px dashed var(--mkb-accent-line);background:var(--mkb-accent-soft);border-radius:11px}
+.mkb-app .mkb-card.is-dragging{opacity:.25;border-style:dashed}
+/* v1.17.1 — 끌기 중에는 화면 스크롤·확대 제스처를 잠근다(손가락 하나가 고스트를 쥐고 있게). */
+.mkb-app.mkb-dragging{overscroll-behavior:contain}
+.mkb-app.mkb-dragging, .mkb-app.mkb-dragging *{touch-action:none}
+.mkb-app.mkb-dragging, .mkb-app.mkb-dragging *{cursor:grabbing !important}
+.mkb-app .mkb-ghost{
+  position:fixed;z-index:9500;pointer-events:none;
+  opacity:.97;transform:rotate(-1.2deg) scale(1.02);
+  box-shadow:0 18px 40px rgba(10,14,22,.24);
+  border-color:var(--mkb-accent-line);
+  transition:none;
+}
+
+/* ── 달력 (보드 아래, 기본 접힘) ─────────────── */
+.mkb-app .mkb-cal{
+  margin:10px 0 0;padding:0;overflow:hidden;
+  background:var(--mkb-card);border:1px solid var(--mkb-line);border-radius:14px;
+  box-shadow:var(--mkb-shadow-sm);
+}
+.mkb-app .mkb-calhead{display:flex;align-items:center;gap:6px;padding:10px 11px;cursor:pointer}
+.mkb-app .mkb-calhead:active{background:var(--mkb-fill)}
+.mkb-app .mkb-calhead h2{font-size:12px;font-weight:800;letter-spacing:-.4px}
+.mkb-app .mkb-calsum{
+  margin-left:auto;font-size:9.5px;color:var(--mkb-dim2);letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%;
+}
+.mkb-app .mkb-calcv{flex:0 0 auto;font-size:10px;color:var(--mkb-dim2);line-height:1}
+.mkb-app .mkb-calbody{padding:0 8px 6px;border-top:1px solid var(--mkb-line)}
+.mkb-app .mkb-calnav{display:flex;align-items:center;gap:3px;padding:7px 1px 3px}
+.mkb-app .mkb-calnav button[data-act="cal-today"]{margin-left:auto}
+.mkb-app .mkb-calnav button{
+  height:22px;padding:0 6px;border-radius:7px;border:1px solid var(--mkb-line);
+  background:var(--mkb-bg-soft);color:var(--mkb-dim);font-size:10px;font-weight:700;cursor:pointer;
+}
+.mkb-app .mkb-calnav button.mkb-calarrow{width:22px;padding:0;font-size:12px}
+.mkb-app .mkb-ym{font-size:10.5px;font-weight:800;color:var(--mkb-text);min-width:68px;text-align:center}
+.mkb-app .mkb-dow{display:grid;grid-template-columns:repeat(7,1fr);margin-top:6px}
+.mkb-app .mkb-dow div{text-align:center;font-size:8.5px;font-weight:800;color:var(--mkb-dim2);padding:1px 0}
+.mkb-app .mkb-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.mkb-app .mkb-day{
+  position:relative;height:25px;padding:0;border:0;border-radius:8px;background:transparent;
+  font-size:10.5px;font-weight:600;color:var(--mkb-text);cursor:pointer;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:3px;
+}
+.mkb-app .mkb-day.mkb-sun{color:var(--mkb-accent)}
+.mkb-app .mkb-day.is-today{box-shadow:inset 0 0 0 1.3px var(--mkb-accent-line);font-weight:800}
+.mkb-app .mkb-day.is-sel{background:var(--mkb-accent-soft);color:var(--mkb-accent);font-weight:800}
+.mkb-app .mkb-day .mkb-caldot{
+  position:absolute;left:50%;bottom:3px;transform:translateX(-50%);
+  width:4px;height:4px;border-radius:50%;background:var(--mkb-dim2);
+}
+.mkb-app .mkb-day.is-over .mkb-caldot{background:var(--mkb-accent)}
+.mkb-app .mkb-day.is-today .mkb-caldot{background:var(--mkb-orange)}
+.mkb-app .mkb-day.is-alldone .mkb-caldot{background:var(--mkb-ok)}
+.mkb-app .mkb-calsel{
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px;
+  padding:5px 2px 1px;font-size:10px;color:var(--mkb-dim);min-height:16px;
+}
+.mkb-app .mkb-calsel button{
+  border:1px solid var(--mkb-line);background:var(--mkb-bg-soft);color:var(--mkb-text);
+  border-radius:7px;padding:1px 6px;font-size:9.5px;font-weight:700;cursor:pointer;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* ── 일정(목록) 보기 ─────────────────────────── */
+.mkb-app .mkb-listview{padding:0 1px}
+.mkb-app .mkb-listhead{display:flex;align-items:baseline;gap:6px;padding:2px 2px 6px}
+.mkb-app .mkb-listhead h2{font-size:12.5px;font-weight:800;letter-spacing:-.4px}
+.mkb-app .mkb-listhead span{font-size:10px;color:var(--mkb-dim)}
+.mkb-app .mkb-listgroup{margin-bottom:9px}
+.mkb-app .mkb-listdate{
+  display:flex;align-items:center;gap:5px;padding:2px 2px 4px;
+  font-size:10.5px;font-weight:800;color:var(--mkb-dim);letter-spacing:-.3px;
+}
+.mkb-app .mkb-listdate .mkb-tag{font-size:9px}
+.mkb-app .mkb-row{
+  display:flex;align-items:center;gap:6px;width:100%;text-align:left;
+  padding:7px 9px;margin-bottom:4px;
+  background:var(--mkb-card);border:1px solid var(--mkb-line);border-left:2px solid var(--mkb-line);
+  border-radius:10px;cursor:pointer;color:var(--mkb-text);
+  font-size:11.5px;box-shadow:var(--mkb-shadow-sm);
+}
+.mkb-app .mkb-row.is-over{border-left-color:var(--mkb-accent)}
+.mkb-app .mkb-row.is-done{opacity:.6}
+.mkb-app .mkb-row .mkb-rowtitle{
+  flex:1;min-width:0;font-weight:700;letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.mkb-app .mkb-row .mkb-rowcol{font-size:9px;color:var(--mkb-dim2);flex:0 0 auto}
+.mkb-app .mkb-empty{
+  padding:18px 10px;text-align:center;font-size:11.5px;color:var(--mkb-dim2);
+  background:var(--mkb-card);border:1px dashed var(--mkb-line2);border-radius:12px;
+}
+.mkb-app .mkb-note{font-size:9.5px;color:var(--mkb-dim2);padding:4px 2px 0}
+
+/* ── 안 끝난 일 요약 (맨 아래, 칸반 데이터를 읽기만) ── */
+.mkb-app .mkb-sum{
+  margin:12px 1px 0;padding:9px 9px 7px;
+  background:var(--mkb-card);border:1px solid var(--mkb-line);border-radius:14px;
+  box-shadow:var(--mkb-shadow-sm);
+}
+.mkb-app .mkb-sumhead{display:flex;align-items:center;gap:5px;padding:0 1px 2px}
+.mkb-app .mkb-sumhead h2{font-size:12px;font-weight:800;letter-spacing:-.4px}
+.mkb-app .mkb-sumhead .mkb-badge{margin-left:0}
+.mkb-app .mkb-sumcap{margin-left:auto;font-size:8.5px;color:var(--mkb-dim2)}
+.mkb-app .mkb-sumrow{
+  display:flex;align-items:center;gap:6px;width:100%;text-align:left;
+  padding:6px 4px;border:0;border-top:1px solid var(--mkb-line);
+  background:transparent;color:var(--mkb-text);cursor:pointer;font-size:11px;
+}
+.mkb-app .mkb-sumrow:first-of-type{border-top:0}
+.mkb-app .mkb-sumtitle{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkb-app .mkb-sumcol{font-size:9px;color:var(--mkb-dim2);flex:0 0 auto}
+.mkb-app .mkb-sum .mkb-empty{border:0;padding:8px 0;font-size:10.5px;background:transparent}
+
+/* ── 시트·대화상자 ───────────────────────────── */
+.mkb-app .mkb-layer{position:fixed;inset:0;z-index:9000}
+.mkb-app .mkb-scrim{position:absolute;inset:0;background:rgba(10,12,16,.38)}
+.mkb-app .mkb-host{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end}
+.mkb-app .mkb-sheet{
+  position:relative;width:100%;max-height:92vh;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--mkb-card);border-radius:18px 18px 0 0;
+  box-shadow:0 -10px 40px rgba(0,0,0,.22);
+  padding-bottom:env(safe-area-inset-bottom);
+  animation:mkb-up .18s ease-out;
+}
+@keyframes mkb-up{from{transform:translateY(14px);opacity:.6}to{transform:translateY(0);opacity:1}}
+.mkb-app .mkb-sheethead{
+  display:flex;align-items:center;gap:8px;padding:11px 13px 8px;
+  border-bottom:1px solid var(--mkb-line);
+}
+.mkb-app .mkb-sheethead h3{flex:1;font-size:14.5px;font-weight:800;letter-spacing:-.5px}
+.mkb-app .mkb-sheetbody{
+  padding:11px 13px 13px;overflow:auto;display:flex;flex-direction:column;gap:11px;
+  -webkit-overflow-scrolling:touch;
+}
+.mkb-app .mkb-sheetfoot{
+  display:flex;align-items:center;gap:6px;padding:9px 13px calc(11px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--mkb-line);background:var(--mkb-card);
+}
+.mkb-app .mkb-spacer{flex:1}
+.mkb-app .mkb-field{display:flex;flex-direction:column;gap:4px}
+.mkb-app .mkb-flabel{font-size:10.5px;font-weight:800;color:var(--mkb-dim);letter-spacing:-.2px}
+.mkb-app .mkb-flabelrow{display:flex;align-items:center;gap:6px}
+.mkb-app .mkb-input,.mkb-app .mkb-textarea{
+  width:100%;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--mkb-line);background:var(--mkb-bg-soft);color:var(--mkb-text);
+  font-size:13.5px;outline:none;
+}
+.mkb-app .mkb-input:focus,.mkb-app .mkb-textarea:focus{border-color:var(--mkb-accent-line);background:var(--mkb-card)}
+.mkb-app .mkb-textarea{resize:vertical;min-height:44px;line-height:1.5}
+.mkb-app .mkb-input.is-error{border-color:var(--mkb-accent);background:var(--mkb-accent-soft)}
+.mkb-app .mkb-chiprow{display:flex;flex-wrap:wrap;gap:5px}
+.mkb-app .mkb-pick{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--mkb-line);background:var(--mkb-card);color:var(--mkb-dim);
+  border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.mkb-app .mkb-pick.is-on{background:var(--mkb-accent-soft);border-color:var(--mkb-accent-line);color:var(--mkb-accent)}
+.mkb-app .mkb-pick .mkb-dot{width:7px;height:7px}
+.mkb-app .mkb-daterow{display:flex;gap:6px;align-items:center}
+.mkb-app .mkb-daterow .mkb-input{flex:1;min-width:0}
+.mkb-app .mkb-mini{
+  flex:0 0 auto;height:34px;padding:0 10px;border-radius:9px;
+  border:1px solid var(--mkb-line);background:var(--mkb-bg-soft);color:var(--mkb-dim);
+  font-size:11px;font-weight:700;cursor:pointer;
+}
+.mkb-app .mkb-cllist{display:flex;flex-direction:column;gap:5px}
+.mkb-app .mkb-clitem{display:flex;align-items:center;gap:6px}
+.mkb-app .mkb-clitem .mkb-check{width:18px;height:18px;font-size:10px;margin-top:0}
+.mkb-app .mkb-clitem .mkb-check.is-on{background:var(--mkb-ok);border-color:var(--mkb-ok);color:#fff}
+.mkb-app .mkb-cltext{
+  flex:1;min-width:0;padding:5px 8px;border-radius:8px;
+  border:1px solid transparent;background:var(--mkb-bg-soft);color:var(--mkb-text);
+  font-size:12.5px;outline:none;
+}
+.mkb-app .mkb-cltext:focus{border-color:var(--mkb-accent-line);background:var(--mkb-card)}
+.mkb-app .mkb-clitem.is-done .mkb-cltext{color:var(--mkb-dim2);text-decoration:line-through}
+.mkb-app .mkb-cldel{
+  flex:0 0 auto;width:22px;height:22px;padding:0;border-radius:7px;border:0;
+  background:transparent;color:var(--mkb-dim2);font-size:11px;cursor:pointer;
+}
+.mkb-app .mkb-cldel:active{background:var(--mkb-accent-soft);color:var(--mkb-accent)}
+.mkb-app .mkb-clcount{margin-left:auto;font-size:10px;font-weight:800;color:var(--mkb-ok)}
+.mkb-app .mkb-fnote{font-size:9.5px;color:var(--mkb-dim2);line-height:1.5}
+.mkb-app .mkb-btn{
+  border:1px solid var(--mkb-line);background:var(--mkb-card);color:var(--mkb-text);
+  border-radius:10px;padding:8px 13px;font-size:12.5px;font-weight:800;cursor:pointer;
+  white-space:nowrap;
+}
+.mkb-app .mkb-btn:active{transform:scale(.98)}
+.mkb-app .mkb-btn--primary{
+  border-color:transparent;color:#fff;
+  background:linear-gradient(160deg,var(--mkb-accent),var(--mkb-accent2));
+}
+.mkb-app .mkb-btn--danger{color:var(--mkb-accent);border-color:var(--mkb-accent-line);background:var(--mkb-accent-soft)}
+.mkb-app .mkb-btn--ghost{border-color:transparent;background:transparent;color:var(--mkb-dim)}
+.mkb-app .mkb-menurow{
+  display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  border:0;border-top:1px solid var(--mkb-line);background:transparent;color:var(--mkb-text);
+  padding:12px 4px;font-size:13px;font-weight:600;cursor:pointer;
+}
+.mkb-app .mkb-menurow:first-of-type{border-top:0}
+.mkb-app .mkb-menurow.is-danger{color:var(--mkb-accent)}
+.mkb-app .mkb-menurow small{margin-left:auto;font-size:10px;color:var(--mkb-dim2);font-weight:600}
+.mkb-app .mkb-confirm{
+  margin:auto 14px;padding:16px;border-radius:16px;background:var(--mkb-card);
+  box-shadow:0 18px 50px rgba(0,0,0,.28);
+}
+.mkb-app .mkb-confirm h3{font-size:14.5px;font-weight:800;letter-spacing:-.4px;margin-bottom:5px}
+.mkb-app .mkb-confirm p{font-size:12px;color:var(--mkb-dim);line-height:1.55}
+.mkb-app .mkb-confirmbtns{display:flex;gap:6px;justify-content:flex-end;margin-top:14px}
+.mkb-app .mkb-export{
+  width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px;line-height:1.45;white-space:pre;overflow:auto;
+}
+.mkb-app .mkb-use{display:flex;flex-direction:column;gap:7px}
+.mkb-app .mkb-use div{display:flex;gap:8px;font-size:12px;line-height:1.5}
+.mkb-app .mkb-use b{
+  flex:0 0 92px;font-size:10.5px;font-weight:800;color:var(--mkb-accent);
+  padding-top:2px;
+}
+.mkb-app .mkb-kbd{
+  display:inline-block;padding:0 5px;border-radius:5px;border:1px solid var(--mkb-line2);
+  background:var(--mkb-fill);font-size:10px;font-weight:700;color:var(--mkb-dim);
+}
+
+.mkb-app[data-theme="dark"] .mkb-cal,
+.mkb-app[data-theme="dark"] .mkb-sum{background:var(--mkb-fill)}
+.mkb-app .mkb-cardone{margin-top:4px;font-size:8.5px;color:var(--mkb-dim2);letter-spacing:-.2px}
+.mkb-app .mkb-datenote{font-size:9.5px;color:var(--mkb-dim2);line-height:1.5;padding:0 1px}
+
+/* ── 보드 목록 (제목을 누르면 아래로) ─────────── */
+.mkb-app .mkb-boardlist{
+  position:fixed;z-index:9300;max-height:58vh;overflow:auto;
+  background:var(--mkb-card);border:1px solid var(--mkb-line);border-radius:13px;
+  box-shadow:0 14px 34px rgba(10,14,22,.20);padding:5px;
+  animation:mkb-up .14s ease-out;
+}
+.mkb-app .mkb-blrow{display:flex;align-items:center;gap:2px;border-radius:9px}
+.mkb-app .mkb-blrow.is-on{background:var(--mkb-accent-soft)}
+.mkb-app .mkb-blmain{
+  flex:1;min-width:0;display:flex;align-items:center;gap:6px;
+  border:0;background:transparent;color:var(--mkb-text);
+  padding:9px 6px;font:inherit;font-size:12px;text-align:left;cursor:pointer;
+}
+.mkb-app .mkb-bltitle{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mkb-app .mkb-blc{font-size:9px;font-weight:700;color:var(--mkb-dim2);white-space:nowrap}
+.mkb-app .mkb-blact{
+  flex:0 0 auto;height:26px;padding:0 5px;border:0;border-radius:7px;
+  background:transparent;color:var(--mkb-dim2);font-size:9.5px;font-weight:700;cursor:pointer;
+}
+.mkb-app .mkb-blact:active{background:var(--mkb-fill);color:var(--mkb-accent)}
+.mkb-app .mkb-blnew{
+  width:100%;border:0;border-top:1px solid var(--mkb-line);background:transparent;
+  color:var(--mkb-accent);font:inherit;font-size:11.5px;font-weight:800;
+  padding:10px 6px;text-align:left;cursor:pointer;
+}
+
+/* ── 알림 ────────────────────────────────────── */
+.mkb-app .mkb-toast{
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:9600;
+  display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);
+  padding:9px 12px;border-radius:12px;background:#1b1f27;color:#fff;
+  box-shadow:0 12px 32px rgba(0,0,0,.3);font-size:12px;
+  animation:mkb-up .16s ease-out;
+}
+.mkb-app .mkb-toast button{
+  border:0;background:transparent;color:#ffb4a8;font-size:12px;font-weight:800;
+  cursor:pointer;padding:0;white-space:nowrap;
+}
+.mkb-app .mkb-toast.mkb-toast--dark{background:#eceff5;color:#14161b}
+.mkb-app .mkb-toast.mkb-toast--dark button{color:#c22f25}
+
+/* ── 넓은 화면 ───────────────────────────────── */
+@media (min-width:760px){
+  .mkb-app{padding-bottom:34px}
+  .mkb-app .mkb-top{padding:14px 20px 11px;gap:12px}
+  .mkb-app .mkb-eyebrow{font-size:10.5px}
+  .mkb-app .mkb-title{font-size:21px}
+  .mkb-app .mkb-progress{min-width:96px}
+  .mkb-app .mkb-progress-txt{font-size:10.5px}
+  .mkb-app .mkb-progress-bar{width:96px;height:5px}
+  .mkb-app .mkb-icon{width:38px;height:38px;border-radius:13px;font-size:16px}
+  .mkb-app .mkb-tools{padding:13px 18px 0;max-width:1180px;margin:0 auto;width:100%;gap:9px}
+  .mkb-app .mkb-search{height:38px;border-radius:12px;padding:0 11px}
+  .mkb-app .mkb-search input{font-size:13.5px}
+  .mkb-app .mkb-vtab{font-size:12.5px;padding:6px 13px}
+  .mkb-app .mkb-chip{font-size:11.5px;padding:5px 11px}
+  .mkb-app .mkb-wrap{padding:13px 18px 0;max-width:1180px;margin:0 auto;width:100%}
+  .mkb-app .mkb-board{gap:12px}
+  .mkb-app .mkb-col{padding:10px;border-radius:16px;gap:8px}
+  .mkb-app .mkb-colhead{gap:6px}
+  .mkb-app .mkb-colhead h2{font-size:13px}
+  .mkb-app .mkb-badge{font-size:10.5px;line-height:17px;padding:0 6px}
+  .mkb-app .mkb-coladd{width:22px;height:22px;font-size:13px;border-radius:8px}
+  .mkb-app .mkb-cards{gap:8px}
+  .mkb-app .mkb-card{padding:10px 11px 9px;border-radius:12px}
+  /* v1.18.2 — 손가락( hover 가 없는 기기)에서는 이 규칙을 쓰지 않는다. 터치는 누른 뒤에도
+     :hover 가 남아, 누를 때마다 카드 테두리색·그림자가 밝아졌다가 되돌아오며 반짝였다. */
+  @media (hover:hover){
+    .mkb-app .mkb-card:hover{border-color:var(--mkb-line2);box-shadow:var(--mkb-shadow)}
+  }
+  .mkb-app .mkb-ctitle{font-size:13.5px}
+  .mkb-app .mkb-cdesc{font-size:11.5px;-webkit-line-clamp:2;margin-top:5px}
+  .mkb-app .mkb-tag,.mkb-app .mkb-due,.mkb-app .mkb-ccl{font-size:10px;line-height:1.65;padding:0 6px}
+  .mkb-app .mkb-cmeta{gap:4px;margin-top:7px}
+  .mkb-app .mkb-cfoot{margin-top:7px}
+  .mkb-app .mkb-grip{display:inline}
+  .mkb-app .mkb-move button{width:26px;height:22px;font-size:9px}
+  .mkb-app .mkb-quick input{font-size:11.5px;padding:6px 8px}
+  .mkb-app .mkb-cal{padding:11px 12px 8px;border-radius:16px}
+  .mkb-app .mkb-calhead h2{font-size:13px}
+  .mkb-app .mkb-ym{font-size:12px;min-width:84px}
+  .mkb-app .mkb-day{height:32px;font-size:12px}
+  .mkb-app .mkb-dow div{font-size:9.5px}
+  .mkb-app .mkb-calsel{font-size:11px}
+  .mkb-app .mkb-calsel button{font-size:10.5px}
+  .mkb-app .mkb-row{font-size:12.5px;padding:9px 11px}
+  .mkb-app .mkb-sum{padding:12px 12px 8px;border-radius:16px}
+  .mkb-app .mkb-sumrow{font-size:12px}
+  .mkb-app .mkb-host{align-items:center;justify-content:center}
+  .mkb-app .mkb-sheet{
+    width:560px;max-height:86vh;border-radius:18px;
+    padding-bottom:0;animation:none;
+  }
+  .mkb-app .mkb-sheetfoot{padding-bottom:11px}
+  .mkb-app .mkb-confirm{width:400px;margin:0}
+}
+@media (min-width:1100px){
+  .mkb-app .mkb-ctitle{font-size:14px}
+  .mkb-app .mkb-card{padding:12px 13px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mkb-app *{transition:none !important;animation:none !important}
+}
+
+/* ══════════════════════════════════════════════════════════════
+   v1.17.2
+   ① 앱 탭: 달력이 없으니 보드가 탭 높이를 끝까지 쓴다('아래가 답답하다')
+   ② 칸 맨 아래 '+ 카드' — 입력칸 + 눈에 보이는 '추가' 버튼
+   ③ 카드 편집 시트: 세부 항목 '추가' 버튼 · 머리줄 '저장' · 라벨 '편집'
+   ④ 라벨 관리 시트
+   ══════════════════════════════════════════════════════════════ */
+/* ① */
+.mkb-app.is-appmode{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.mkb-app.is-appmode .mkb-wrap{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding-bottom:2px}
+.mkb-app.is-appmode .mkb-boardview{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+.mkb-app.is-appmode .mkb-board{flex:1 1 auto;align-items:stretch}
+.mkb-app.is-appmode .mkb-cards{flex:1 1 auto}
+
+/* ② */
+.mkb-app .mkb-quick{display:flex;align-items:center;gap:4px;margin:0}
+.mkb-app .mkb-quick input{
+  flex:1 1 auto;min-width:0;width:auto;height:30px;padding:0 7px;border-radius:8px;outline:none;
+  border:1px dashed var(--mkb-line2);background:transparent;
+  font-size:10px;color:var(--mkb-text);
+}
+.mkb-app .mkb-quick input.is-error{border-color:var(--mkb-accent);background:var(--mkb-accent-soft)}
+.mkb-app .mkb-quickadd{
+  flex:0 0 auto;height:30px;min-width:34px;padding:0 6px;border-radius:8px;
+  border:1px solid var(--mkb-line2);background:var(--mkb-card);color:var(--mkb-dim);
+  font:inherit;font-size:10px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.mkb-app .mkb-quickadd:active{background:var(--mkb-accent-soft);border-color:var(--mkb-accent-line);color:var(--mkb-accent)}
+
+/* ③ */
+.mkb-app .mkb-btn--sm{height:34px;padding:0 11px;font-size:11.5px;border-radius:9px}
+.mkb-app .mkb-sheethead .mkb-btn--sm{height:30px;padding:0 10px;font-size:11px}
+.mkb-app .mkb-mini--tiny{height:26px;padding:0 8px;font-size:10.5px;margin-left:auto}
+.mkb-app .mkb-clnew{display:flex;align-items:center;gap:6px;margin-top:2px}
+.mkb-app .mkb-clnew .mkb-input{flex:1 1 auto;min-width:0}
+.mkb-app .mkb-clnew .mkb-btn--sm{flex:0 0 auto;height:36px;min-width:44px}
+
+/* ④ */
+.mkb-app .mkb-lablist{display:flex;flex-direction:column;gap:6px}
+.mkb-app .mkb-labrow{display:flex;align-items:center;gap:6px}
+.mkb-app .mkb-labd{
+  flex:0 0 auto;width:26px;height:26px;border-radius:50%;padding:0;cursor:pointer;
+  border:2px solid var(--mkb-card);box-shadow:0 0 0 1px var(--mkb-line2);
+}
+.mkb-app .mkb-labname{flex:1 1 auto;min-width:0;padding:7px 9px;font-size:12.5px}
+.mkb-app .mkb-labn{flex:0 0 auto;font-size:9.5px;font-weight:800;color:var(--mkb-dim2);min-width:14px;text-align:right}
+.mkb-app .mkb-palette{display:none;flex-wrap:wrap;gap:8px;padding:2px 2px 8px 32px}
+.mkb-app .mkb-palette.is-open{display:flex}
+.mkb-app .mkb-swatch{
+  width:30px;height:30px;border-radius:50%;padding:0;cursor:pointer;
+  border:2px solid var(--mkb-card);box-shadow:0 0 0 1px var(--mkb-line2);
+}
+.mkb-app .mkb-swatch.is-on{box-shadow:0 0 0 2px var(--mkb-text)}
+.mkb-app .mkb-labnew{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--mkb-line);padding-top:10px}
+.mkb-app .mkb-labnewrow{display:flex;align-items:center;gap:6px}
+.mkb-app .mkb-labnewrow .mkb-input{flex:1 1 auto;min-width:0}
+.mkb-app .mkb-labnewrow .mkb-btn--sm{flex:0 0 auto;height:36px;min-width:44px}
+.mkb-app .mkb-labnew .mkb-palette{padding-left:0}
+
+/* ══════════════════════════════════════════════════════════════
+   v1.18.1
+   카드 상세 팝업 — 카드를 누르면 곧바로 수정 화면이 아니라 이 시트가 먼저 열린다.
+   보여 주기만 하고, 체크리스트만 여기서 바로 체크해 저장한다. 고칠 때만 아래 '수정'.
+   (시안 builds/시안-칸반-카드상세-팝업.png 그대로 · 색은 --mkb-* 변수라 다크도 같이 따라간다)
+   ══════════════════════════════════════════════════════════════ */
+.mkb-app .mkb-dt-title{
+  font-size:19px;font-weight:800;line-height:1.32;letter-spacing:-.6px;
+}
+.mkb-app .mkb-dt-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:-3px}
+.mkb-app .mkb-dt-chip{
+  font-size:11px;font-weight:700;line-height:1.9;letter-spacing:-.2px;
+  border-radius:999px;padding:0 9px;white-space:nowrap;
+  background:var(--mkb-fill);color:var(--mkb-dim);
+}
+.mkb-app .mkb-dt-chip--blue{background:var(--mkb-blue-soft);color:var(--mkb-blue)}
+.mkb-app .mkb-dt-chip--purple{background:var(--mkb-purple-soft);color:var(--mkb-purple)}
+.mkb-app .mkb-dt-chip--green{background:var(--mkb-green-soft);color:var(--mkb-green)}
+.mkb-app .mkb-dt-chip--red{background:var(--mkb-red-soft);color:var(--mkb-red)}
+.mkb-app .mkb-dt-chip--orange{background:var(--mkb-orange-soft);color:var(--mkb-orange)}
+.mkb-app .mkb-dt-chip--gray{background:var(--mkb-gray-soft);color:var(--mkb-gray)}
+.mkb-app .mkb-dt-chip--due{background:var(--mkb-orange-soft);color:var(--mkb-orange)}
+.mkb-app .mkb-dt-chip--over{background:var(--mkb-accent-soft);color:var(--mkb-accent)}
+.mkb-app .mkb-dt-chip--ended{opacity:.6}
+.mkb-app .mkb-dt-desc{
+  font-size:13px;line-height:1.6;color:var(--mkb-dim);white-space:pre-wrap;
+  background:var(--mkb-bg-soft);border:1px solid var(--mkb-line);border-radius:12px;padding:10px 12px;
+}
+.mkb-app .mkb-dt-clblock{display:flex;flex-direction:column;gap:7px}
+.mkb-app .mkb-dt-clhead{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11.5px;font-weight:800;color:var(--mkb-dim);letter-spacing:-.2px;
+}
+.mkb-app .mkb-dt-clhead b{font-size:11px;font-weight:800;color:var(--mkb-dim2)}
+.mkb-app .mkb-dt-bar{height:5px;border-radius:99px;background:var(--mkb-fill);overflow:hidden}
+.mkb-app .mkb-dt-bar i{display:block;height:100%;border-radius:99px;background:var(--mkb-ok);transition:width .16s ease}
+.mkb-app .mkb-dt-cl{display:flex;flex-direction:column;gap:2px}
+.mkb-app .mkb-dt-row{
+  display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;
+  border:0;background:transparent;color:var(--mkb-text);font:inherit;
+  font-size:13px;line-height:1.45;padding:5px 0;cursor:pointer;
+}
+.mkb-app .mkb-dt-box{
+  flex:0 0 auto;width:17px;height:17px;margin-top:2px;border-radius:5px;
+  border:1.5px solid var(--mkb-line2);color:transparent;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;
+}
+.mkb-app .mkb-dt-row.is-done .mkb-dt-box{background:var(--mkb-ok);border-color:var(--mkb-ok);color:#fff}
+.mkb-app .mkb-dt-txt{flex:1;min-width:0}
+.mkb-app .mkb-dt-row.is-done .mkb-dt-txt{color:var(--mkb-dim2);text-decoration:line-through}
+.mkb-app .mkb-dt-row:active .mkb-dt-box{border-color:var(--mkb-ok)}
+</style>
+<style id="vn-web-style">
+  /* ── 칸반 판 (앱 assets/kanban.html 그대로) ──────── */
+  #pane-kanban{margin:0 -14px}
+  /* 페이지 머리줄이 이미 sticky 라, 칸반 머리줄은 따라붙지 않게 둔다 */
+  #pane-kanban .mkb-top{position:static;top:auto}
+  /* 앱에서는 칸반이 탭 화면 전체라 100vh 지만, 여기서는 페이지 안 한 칸이라 내용만큼만 차지한다 */
+  #pane-kanban .mkb-app.is-appmode{min-height:0}
+
+  /* ── 판단 일지 ──────────────────────────────── */
+  #judge-log{display:flex;flex-direction:column;gap:8px}
+  .jrow{
+    display:block;width:100%;text-align:left;cursor:pointer;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);
+    box-shadow:var(--shadow-sm);padding:12px 13px;font-family:inherit;color:var(--text);
+  }
+  .jrow .jd{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:-.2px}
+  .jrow .jt{
+    margin-top:5px;font-size:13.5px;line-height:1.55;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .jrow .jn{margin-top:6px;font-size:10.5px;font-weight:700;color:var(--dim2)}
+  .jempty{margin:0;padding:14px;font-size:12.5px;line-height:1.65;color:var(--dim2);
+    background:var(--card);border:1px dashed var(--line2);border-radius:var(--r-sm)}
+  .jnote{margin:0 0 10px;font-size:11.5px;line-height:1.6;color:var(--dim2)}
+
+  /* ── 앱에서만 되는 것 ───────────────────────── */
+  .apponly{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px 15px;box-shadow:var(--shadow-sm);
+  }
+  .apponly p{margin:0 0 8px;font-size:12.5px;line-height:1.7;color:var(--dim)}
+  .apponly p:last-child{margin-bottom:0}
+  .apponly ul{margin:0 0 10px;padding:0 0 0 15px;font-size:12.5px;line-height:1.75;color:var(--dim)}
+  .apponly b{color:var(--text)}
+  .apponly .tag{
+    display:inline-flex;align-items:center;border-radius:999px;font-size:10.5px;font-weight:800;
+    padding:2px 8px;margin-right:6px;color:var(--accent);
+    background:var(--accent-soft);border:1px solid var(--accent-line);
+  }
+</style>
 </head>
 <body>
 
 <div class="topbar">
   <div class="brand">
-    <div class="eyebrow"><i></i>VIBE NOTE</div>
-    <h1>바이브 노트</h1>
+    <div class="eyebrow"><i></i>VERDICT NOTE</div>
+    <h1>버딕트 노트</h1>
   </div>
   <button class="theme" id="theme" type="button" aria-label="다크·라이트 전환">
     <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
@@ -571,6 +1416,11 @@
 </div>
 
 <main>
+  <!-- ⓪ 칸반 (앱 assets/kanban.html 그대로 얹었다) -->
+  <section class="pane" id="pane-kanban" hidden>
+    <div id="mkb-root" data-mkb-manual="1"></div>
+  </section>
+
   <!-- ① 일정 -->
   <section class="pane" id="pane-schedule">
     <div id="open-card" hidden>
@@ -632,17 +1482,54 @@
     <p class="foot" id="brief-foot">브리핑은 피클(AI 비서)이 채워 넣고, 이 화면이 자동으로 받아 옵니다.<br>처음 열 때 보이는 예시는 <b>예시</b> 표시가 붙어 있습니다.</p>
   </section>
 
-  <!-- ③ 메모 -->
-  <section class="pane" id="pane-memo" hidden>
-    <div class="memhead">
-      <div class="memrow">
-        <h2>메모 <span class="count" id="memo-count">–</span></h2>
-        <button class="act" id="memo-new" type="button">＋ 새 메모</button>
+  <!-- ③ 맵 (앱에서만) -->
+  <section class="pane" id="pane-map" hidden>
+    <section>
+      <h2>맵</h2>
+      <div class="apponly">
+        <p><span class="tag">앱에서만</span><b>맵은 앱에서 열립니다.</b></p>
+        <p>마인드맵을 손가락으로 그리는 화면입니다 — 무한 캔버스, 노드 서식(글자 크기·색), PNG·PDF로 내보내기, 불러오기. 화면을 통째로 그리는 일이라 웹으로 옮기지 않았습니다.</p>
+        <p>안드로이드 앱 버딕트의 네 번째 탭입니다. 웹에서는 판단 탭의 <b>판단 일지</b>에 기준과 결정을 글로 모아 볼 수 있습니다.</p>
       </div>
-    </div>
-    <div id="memo-list"></div>
-    <p class="foot" id="memo-foot">메모는 이 기기의 브라우저에만 저장됩니다.<br>쓰는 대로 바로 저장됩니다.</p>
+    </section>
   </section>
+
+  <!-- ④ 판단 -->
+  <section class="pane" id="pane-judge" hidden>
+    <section>
+      <h2>판단 일지 <span class="count zero" id="judge-count">0</span></h2>
+      <p class="jnote">'내가 세운 기준'과 '결정한 것'을 남긴 날만 모았습니다. 누르면 그날 기록으로 갑니다.</p>
+      <div id="judge-log"></div>
+    </section>
+
+    <section>
+      <div class="memhead">
+        <div class="memrow">
+          <h2>메모 <span class="count" id="memo-count">–</span></h2>
+          <button class="act" id="memo-new" type="button">＋ 새 메모</button>
+        </div>
+      </div>
+      <div id="memo-list"></div>
+      <p class="foot" id="memo-foot">메모는 이 기기의 브라우저에만 저장됩니다.<br>쓰는 대로 바로 저장됩니다.</p>
+    </section>
+
+    <section>
+      <h2>앱에서만 되는 것</h2>
+      <div class="apponly">
+        <ul>
+          <li><b>성적</b> — 남긴 판단이 맞았는지 채점해 보는 표</li>
+          <li><b>파일</b> — 사진·PDF를 앱에 모아 두고 열기</li>
+          <li><b>맵</b> — 손가락으로 그리는 마인드맵</li>
+          <li><b>알림·기기 달력</b> — 정해 둔 시각 알림, 폰 달력 일정 받아오기</li>
+          <li><b>받아쓰기·녹음</b> — 말로 적기</li>
+        </ul>
+        <p>이 다섯 가지는 안드로이드 앱(버딕트 APK)에만 있습니다. 기록·메모·칸반·브리핑은 여기 웹에서도 그대로 됩니다.</p>
+      </div>
+    </section>
+  </section>
+
+  <!-- 앱의 옛 탭 자리(ADAPT_JS 가 숨긴다) -->
+  <section class="pane" id="pane-memo" hidden></section>
 </main>
 
 <!-- 메모 편집기 — 좁은 화면에서는 이 화면이 메모 탭의 첫 화면이다 -->
@@ -680,11 +1567,3030 @@
 </div>
 
 <nav class="tabs">
+  <button class="tab" id="tab-kanban" type="button">칸반</button>
   <button class="tab on" id="tab-schedule" type="button">일정</button>
   <button class="tab" id="tab-brief" type="button">브리핑</button>
-  <button class="tab" id="tab-memo" type="button">메모</button>
+  <button class="tab" id="tab-map" type="button">맵</button>
+  <button class="tab" id="tab-judge" type="button">판단</button>
 </nav>
 
+<script id="mkb-script">(function (global, doc) {
+  'use strict';
+
+  /* ══════════════════════════════════════════════════════════════
+     0. 상수 — 데이터 모델은 메모(downloads/미니-칸반보드-적용-메모.md)에
+     ══════════════════════════════════════════════════════════════ */
+  var VERSION = 1;
+  var DATA_KEY = 'mkb-board-v1';     // 보드 데이터 (칸반이 원본)
+  var THEME_KEY = 'mkb-theme';       // 밝게/어둡게
+
+  var COLUMNS = [
+    { id: 'todo',  title: '할 일' },
+    { id: 'doing', title: '진행 중' },
+    { id: 'done',  title: '완료' }
+  ];
+  var COL_IDS = ['todo', 'doing', 'done'];
+
+  /* 라벨 — v1.17.2 부터는 **보드 데이터(data.labels)에 들어 있고 사용자가 만든다**(⋯ → 라벨 관리).
+     아래 여섯 개는 라벨이 없는 옛 보드를 열 때 **한 번만** 심는 기본값이다(그 뒤로는 저장된 목록을 쓴다). */
+  var DEFAULT_LABELS = [
+    { id: 'work',     text: '업무',     color: 'blue'   },
+    { id: 'dev',      text: '개발',     color: 'purple' },
+    { id: 'personal', text: '개인',     color: 'green'  },
+    { id: 'urgent',   text: '급함',     color: 'red'    },
+    { id: 'idea',     text: '아이디어', color: 'orange' },
+    { id: 'etc',      text: '기타',     color: 'gray'   }
+  ];
+  var LABEL_COLORS = ['blue', 'purple', 'green', 'red', 'orange', 'gray'];
+  var LABEL_MAX = 12;
+  var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function colTitle(id) {
+    for (var i = 0; i < COLUMNS.length; i++) if (COLUMNS[i].id === id) return COLUMNS[i].title;
+    return id;
+  }
+  function labelIn(labels, id) {
+    if (!id || !labels) return null;
+    for (var i = 0; i < labels.length; i++) if (labels[i].id === id) return labels[i];
+    return null;
+  }
+  function labelColor(c) { return LABEL_COLORS.indexOf(c) >= 0 ? c : 'gray'; }
+  /** 저장된 라벨 목록을 읽을 수 있는 모양으로 다듬는다(이름 12자·중복 이름·중복 id 제거). */
+  function normalizeLabels(list) {
+    var out = [], names = {}, ids = {};
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (l) {
+      if (!l || typeof l !== 'object') return;
+      var text = String(l.text == null ? '' : l.text).replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+      if (!text) return;
+      var nk = text.toLowerCase();
+      if (names[nk]) return;
+      var id = (typeof l.id === 'string' && l.id) ? l.id : uid('l');
+      if (ids[id]) id = uid('l');
+      names[nk] = true; ids[id] = true;
+      out.push({ id: id, text: text, color: labelColor(l.color) });
+    });
+    return out;
+  }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function isoDate(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayISO() { return isoDate(new Date()); }
+  function parseISO(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    var p = s.split('-');
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    if (isNaN(d.getTime())) return null;
+    if (d.getFullYear() !== +p[0] || d.getMonth() !== +p[1] - 1 || d.getDate() !== +p[2]) return null;
+    return d;
+  }
+  function dayDiff(from, to) {
+    var a = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    var b = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+    return Math.round((b - a) / 86400000);
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function uid(p) {
+    return (p || 'c') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function nowISO() { return new Date().toISOString(); }
+  /** v1.17.3 — 안드로이드 한글 키보드(삼성·Gboard)는 Enter 를 {key:'Unidentified', keyCode:13} 로 보내거나
+      key 를 비워 보내는 일이 있다. key 하나만 보지 않고 keyCode/which 까지 함께 본다. */
+  function isEnterKey(e) {
+    if (!e) return false;
+    if (e.key === 'Enter' || e.key === 'NumpadEnter') return true;
+    return e.keyCode === 13 || e.which === 13;
+  }
+  /** Enter 가 들어와야 하는 입력칸인가 — 'cl'(세부 항목) / 'quick'(+ 카드) / null */
+  function inlineKindOf(t) {
+    if (!t || !t.classList) return null;
+    if (t.id === 'mkb-f-new') return 'cl';
+    if (t.classList.contains('mkb-quickin')) return 'quick';
+    return null;
+  }
+  function fmtMD(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
+  function fmtYMD(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
+  }
+
+  /* 저장소 — 기본은 localStorage. 앱에서는 options.storage 로 갈아끼운다. */
+  function lsStorage() {
+    return {
+      get: function (k) {
+        try { return global.localStorage ? global.localStorage.getItem(k) : null; } catch (e) { return null; }
+      },
+      set: function (k, v) {
+        try { if (global.localStorage) global.localStorage.setItem(k, v); } catch (e) {}
+      },
+      remove: function (k) {
+        try { if (global.localStorage) global.localStorage.removeItem(k); } catch (e) {}
+      }
+    };
+  }
+  function adaptStorage(s) {
+    if (!s) return lsStorage();
+    if (typeof s.get === 'function' && typeof s.set === 'function') {
+      if (typeof s.remove !== 'function') {
+        s.remove = function (k) { try { s.set(k, ''); } catch (e) {} };
+      }
+      return s;
+    }
+    if (typeof s.getItem === 'function' && typeof s.setItem === 'function') {
+      return {
+        get: function (k) { return s.getItem(k); },
+        set: function (k, v) { s.setItem(k, v); },
+        remove: function (k) { try { s.removeItem(k); } catch (e) { s.setItem(k, ''); } }
+      };
+    }
+    return lsStorage();
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     1. 데이터 — { version, board:{title}, columns:[…], cards:[…], ui:{…} }
+     ══════════════════════════════════════════════════════════════ */
+  function emptyData() {
+    return {
+      version: VERSION,
+      board: { title: '미니 칸반 보드' },
+      columns: COLUMNS.map(function (c) { return { id: c.id, title: c.title }; }),
+      labels: clone(DEFAULT_LABELS),
+      cards: [],
+      ui: { label: 'all', overdue: false, collapsedDone: false, view: 'board', calCollapsed: true }
+    };
+  }
+
+  function normChecklist(arr) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    arr.forEach(function (it) {
+      var text = '', done = false, id = null;
+      if (typeof it === 'string') text = it;
+      else if (it && typeof it === 'object') {
+        text = typeof it.text === 'string' ? it.text : '';
+        done = it.done === true;
+        id = it.id || null;
+      }
+      text = String(text).replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (!text) return;
+      out.push({ id: id || uid('i'), text: text, done: done });
+    });
+    return out;
+  }
+
+  function normCard(c, labels) {
+    if (!c || typeof c !== 'object') return null;
+    labels = labels || DEFAULT_LABELS;
+    var col = COL_IDS.indexOf(c.column) >= 0 ? c.column : 'todo';
+    var done = c.done === true || col === 'done';
+    if (done) col = 'done';
+    var label = null;
+    var lid = (typeof c.label === 'string') ? c.label
+      : (c.label && typeof c.label === 'object' ? c.label.id : null);
+    if (lid && labelIn(labels, lid)) label = lid;
+    return {
+      id: typeof c.id === 'string' && c.id ? c.id : uid('c'),
+      column: col,
+      title: typeof c.title === 'string' ? c.title.slice(0, 160) : '',
+      desc: typeof c.desc === 'string' ? c.desc.slice(0, 1200) : '',
+      label: label,
+      due: parseISO(c.due) ? c.due : null,
+      done: done,
+      order: typeof c.order === 'number' && isFinite(c.order) ? c.order : 0,
+      checklist: normChecklist(c.checklist),
+      owner: c.owner == null ? null : String(c.owner),   // 나중에 계정별 보드로 갈 때 쓸 자리
+      createdAt: typeof c.createdAt === 'string' && c.createdAt ? c.createdAt : nowISO(),
+      completedAt: (done && typeof c.completedAt === 'string' && c.completedAt) ? c.completedAt : null,
+      updatedAt: typeof c.updatedAt === 'string' ? c.updatedAt : nowISO()
+    };
+  }
+
+  function normalize(raw) {
+    var d = emptyData();
+    if (raw && typeof raw === 'object') {
+      if (raw.board && typeof raw.board.title === 'string' && raw.board.title.trim()) {
+        d.board.title = raw.board.title.trim().slice(0, 60);
+      }
+      if (Array.isArray(raw.columns) && raw.columns.length === 3) {
+        var ok = true;
+        raw.columns.forEach(function (c) { if (!c || COL_IDS.indexOf(c.id) < 0) ok = false; });
+        if (ok) {
+          d.columns = raw.columns.map(function (c) {
+            return { id: c.id, title: (typeof c.title === 'string' && c.title.trim() ? c.title.trim() : colTitle(c.id)).slice(0, 20) };
+          });
+        }
+      }
+      /* 라벨은 카드보다 먼저 — 카드의 label 값이 이 목록에 있는지로 판단한다.
+         옛 보드(라벨 없음)에는 기본 여섯 개를 여기서 한 번 심고, 그 뒤로는 저장된 목록 그대로 쓴다. */
+      if (Array.isArray(raw.labels)) d.labels = normalizeLabels(raw.labels);
+      if (Array.isArray(raw.cards)) {
+        var seen = {};
+        raw.cards.forEach(function (c) {
+          var n = normCard(c, d.labels);
+          if (!n) return;
+          if (seen[n.id]) n.id = uid('c');
+          seen[n.id] = true;
+          d.cards.push(n);
+        });
+      }
+      if (raw.ui && typeof raw.ui === 'object') {
+        if (typeof raw.ui.label === 'string' && (raw.ui.label === 'all' || labelIn(d.labels, raw.ui.label))) d.ui.label = raw.ui.label;
+        if (raw.ui.overdue === true) d.ui.overdue = true;
+        if (raw.ui.collapsedDone === true) d.ui.collapsedDone = true;
+        if (raw.ui.view === 'list') d.ui.view = 'list';
+        if (raw.ui.calCollapsed === false) d.ui.calCollapsed = false;
+      }
+    }
+    reindex(d);
+    return d;
+  }
+
+  function sortCards(list) {
+    return list.slice().sort(function (a, b) {
+      if (a.order !== b.order) return a.order - b.order;
+      return String(a.createdAt) < String(b.createdAt) ? -1 : 1;
+    });
+  }
+  function reindex(d) {
+    COL_IDS.forEach(function (col) {
+      var list = sortCards(d.cards.filter(function (c) { return c.column === col; }));
+      list.forEach(function (c, i) { c.order = i; });
+    });
+  }
+
+  /* 첫 실행 예시 — 오늘을 기준으로 날짜를 잡아 '기한 초과'가 실제로 보이게. */
+  function sampleData() {
+    var t = new Date();
+    function off(n) { return isoDate(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n)); }
+    function c(col, title, desc, label, due, cl, ord) {
+      return {
+        id: uid('c'), column: col, title: title, desc: desc || '', label: label || null,
+        due: due || null, done: col === 'done', order: ord || 0,
+        checklist: (cl || []).map(function (x, i) {
+          return { id: uid('i'), text: x[0], done: !!x[1] };
+        }),
+        owner: null,
+        createdAt: new Date(t.getFullYear(), t.getMonth(), t.getDate() - (6 - (ord || 0))).toISOString(),
+        completedAt: col === 'done' ? new Date(t.getFullYear(), t.getMonth(), t.getDate() - 1, 10, 0).toISOString() : null,
+        updatedAt: nowISO()
+      };
+    }
+    var d = emptyData();
+    d.cards = [
+      c('todo', 'MCP 수정', '강의 슬라이드 흐름에 맞춰 MCP 예제 정리', 'dev', off(0),
+        [['예제 코드 한 번 돌려 보기', true], ['슬라이드 캡션 고치기', false], ['화면 캡처 다시 뜨기', false]], 0),
+      c('todo', '주간 회의 자료 정리', '', 'work', off(-2), [], 1),
+      c('todo', '투룸 빌라 후보 3곳 비교', '월세·관리비·역 거리 순으로', 'personal', off(3), [], 2),
+      c('doing', '미니 칸반보드 다듬기', '일정 탭에 얹을 수 있게 mkb- 접두어와 API 정리', 'dev', off(1),
+        [['카드 이동 확인', true], ['390px 화면 확인', true], ['적용 메모 쓰기', false]], 0),
+      c('doing', '투자 일지 세 줄 쓰기', '', 'personal', null, [], 1),
+      c('done', '보고서 작성', '', 'work', off(-1), [], 0),
+      c('done', '농협 방문', '', 'personal', off(0), [], 1)
+    ];
+    return d;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     2. 인스턴스
+     ══════════════════════════════════════════════════════════════ */
+  function Instance(el, options) {
+    var self = this;
+    this.el = el;
+    this.options = options || {};
+    this.storageKey = this.options.storageKey || DATA_KEY;
+    this.storage = adaptStorage(this.options.storage);
+    this.listeners = [];
+    this.data = null;
+    this.ready = false;
+    /* 보드 여러 개 — 보드마다 저장 키가 따로다. 'main' 은 옛 키(mkb-board-v1) 그대로. */
+    this.boardsKey = 'mkb-boards-v1';
+    this.activeKey = 'mkb-active-board-v1';
+    this.boardId = 'main';
+    this.boardList = [{ id: 'main', title: '미니 칸반 보드' }];
+    this.boardListOpen = false;
+    this.themeOverride = (this.options.theme === 'light' || this.options.theme === 'dark') ? this.options.theme : null;
+    this.sheetMode = null;
+    this.draft = null;
+    this.detailId = null;          // v1.18.1 — 지금 열린 카드 상세 팝업의 카드 id
+    this.drag = null;
+    this.undoStack = [];
+    this.toastTimer = null;
+    this.qTimer = null;
+    this.uiTimer = null;
+    this.suppressClick = false;
+    this.calY = new Date().getFullYear();
+    this.calM = new Date().getMonth();
+    this.selDate = null;
+
+    el.classList.add('mkb-app');
+    if (this.options.appMode) el.classList.add('is-app');   // v1.17.1 — 앱 탭 머리줄 규칙
+    this.appMode = this.options.appMode === true;           // v1.17.2 — 앱 탭에는 달력이 없다
+    if (this.appMode) el.classList.add('is-appmode');
+    el.setAttribute('data-theme', this.themeNow());
+    el.innerHTML = this.shell();
+    this.bind();
+    this.load();
+  }
+
+  Instance.prototype.$ = function (sel) { return this.el.querySelector(sel); };
+  Instance.prototype.$$ = function (sel) { return Array.prototype.slice.call(this.el.querySelectorAll(sel)); };
+
+  /* ── 테마 ───────────────────────────────────── */
+  Instance.prototype.themeNow = function () {
+    if (this.themeOverride === 'light' || this.themeOverride === 'dark') return this.themeOverride;
+    var host = doc.documentElement.getAttribute('data-theme');
+    if (host === 'light' || host === 'dark') return host;
+    var stored = null;
+    try { stored = this.storage.get(THEME_KEY); } catch (e) {}
+    if (stored === 'light' || stored === 'dark') return stored;
+    try {
+      if (global.matchMedia && global.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch (e) {}
+    return 'light';
+  };
+  Instance.prototype.applyTheme = function () {
+    var t = this.themeNow();
+    this.el.setAttribute('data-theme', t);
+    var b = this.$('[data-act="theme"]');
+    if (b) {
+      b.textContent = t === 'dark' ? '☀' : '☾';
+      b.setAttribute('aria-label', t === 'dark' ? '밝게 보기로 바꾸기' : '어둡게 보기로 바꾸기');
+    }
+  };
+  Instance.prototype.setTheme = function (t) {
+    if (t === 'auto' || t === 'light' || t === 'dark') this.themeOverride = (t === 'auto' ? null : t);
+    this.applyTheme();
+  };
+  Instance.prototype.toggleTheme = function () {
+    var next = this.themeNow() === 'dark' ? 'light' : 'dark';
+    this.themeOverride = next;
+    try { this.storage.set(THEME_KEY, next); } catch (e) {}
+    this.applyTheme();
+  };
+
+  /* ── 뼈대 ───────────────────────────────────── */
+  Instance.prototype.shell = function () {
+    var title = (this.options.title && String(this.options.title).trim()) || '미니 칸반 보드';
+    var chrome = this.options.chrome !== false;
+    var searchIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.2"></circle><path d="M15.2 15.2 20 20"></path></svg>';
+    var h = '';
+    if (this.options.header !== false) {
+      h += '<header class="mkb-top">';
+      h += '  <div class="mkb-brand">';
+      h += '    <div class="mkb-eyebrow"><i></i>MINI KANBAN</div>';
+      h += '    <h1 class="mkb-title" data-act="boards" role="button" tabindex="0" title="보드 목록" aria-haspopup="listbox" aria-expanded="false">' + esc(title) + ' <i class="mkb-titledn" aria-hidden="true">▾</i></h1>';
+      h += '  </div>';
+      h += '  <div class="mkb-headright">';
+      h += '    <div class="mkb-progress" title="보드 진행률"><span class="mkb-progress-txt">0/0</span><span class="mkb-progress-bar"><i></i></span></div>';
+      if (this.options.calendar !== false && !this.appMode) {
+        /* v1.17.1 — 앱의 다른 탭(판단·브리핑·일정·맵)과 같은 자리·같은 모양의 두 칩.
+           v1.17.2 — 앱 탭에서는 이 두 칩을 없앤다(아래 달력 섹션도 함께 없어진다 — 달력은 일정 탭에 있다). */
+        h += '    <div class="mkb-seg" role="group" aria-label="달력 보기">';
+        h += '      <button class="mkb-segchip" type="button" data-act="calview" data-view="cal" aria-label="달력 보기">달력</button>';
+        h += '      <button class="mkb-segchip" type="button" data-act="calview" data-view="list" aria-label="목록 보기">목록</button>';
+        h += '    </div>';
+      }
+      if (chrome) {
+        h += '    <button class="mkb-icon" type="button" data-act="theme" aria-label="테마 바꾸기">☾</button>';
+        h += '    <button class="mkb-icon" type="button" data-act="menu" aria-label="더보기">⋯</button>';
+      }
+      h += '  </div>';
+      h += '</header>';
+    }
+    h += '<div class="mkb-tools">';
+    h += '  <div class="mkb-toolrow">';
+    h += '    <label class="mkb-search">' + searchIcon + '<input type="search" id="mkb-q" placeholder="제목·설명 검색" aria-label="카드 검색" autocomplete="off" enterkeyhint="search"></label>';
+    h += '    <div class="mkb-viewtabs" role="tablist" aria-label="보기 전환">';
+    h += '      <button class="mkb-vtab is-on" type="button" role="tab" aria-selected="true" data-act="view" data-view="board">보드</button>';
+    h += '      <button class="mkb-vtab" type="button" role="tab" aria-selected="false" data-act="view" data-view="list">목록</button>';
+    h += '    </div>';
+    h += '  </div>';
+    h += '  <div class="mkb-chips" id="mkb-chips" aria-label="필터"></div>';
+    h += '</div>';
+    h += '<div class="mkb-wrap">';
+    h += '  <div class="mkb-boardview" id="mkb-boardview"><div class="mkb-board" id="mkb-board"></div></div>';
+    h += '  <div class="mkb-listview" id="mkb-listview" hidden></div>';
+    if (!this.appMode) h += '  <div class="mkb-cal" id="mkb-cal"></div>';
+    h += '  <section class="mkb-sum" id="mkb-sum" aria-label="안 끝난 일 요약"></section>';
+    h += '</div>';
+    h += '<div class="mkb-layer" id="mkb-layer" hidden><div class="mkb-scrim" data-act="layer-close"></div><div class="mkb-host" id="mkb-host"></div></div>';
+    h += '<div class="mkb-toast" id="mkb-toast" hidden></div>';
+    return h;
+  };
+
+  Instance.prototype.bind = function () {
+    var self = this;
+
+    /* v1.18.2 — 카드를 눌러도 카드가 포커스를 잡지 않게 한다.
+       카드에는 tabindex="0" 이 붙어 있어, 손가락을 떼는 순간 웹뷰가 그 카드로 포커스를 옮긴다.
+       그 상태에서 브라우저/웹뷰가 포커스 링·하이라이트를 한 프레임 그리고, 시트의 첫 버튼이
+       포커스를 받으면(30ms 뒤) 사라진다 — 이것이 '누를 때 반짝'의 한 길이었다.
+       손가락으로 들어온 포커스는 곧바로 되돌린다(키보드 탭 이동은 그대로 둔다). */
+    this.el.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || !t.classList || !t.classList.contains('mkb-card')) return;
+      if (!(self._touchFocusUntil && Date.now() < self._touchFocusUntil)) return;
+      try { t.blur(); } catch (err) {}
+    });
+    this.el.addEventListener('click', function (e) { self.onClick(e); });
+    this.el.addEventListener('input', function (e) { self.onInput(e); });
+    this.el.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (f && f.classList && f.classList.contains('mkb-quick')) {
+        e.preventDefault();
+        self.quickAdd(f, f.querySelector('input'));
+      }
+    });
+    this.el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var roleBtn = t.closest('[data-act][tabindex]');
+      if (roleBtn && t === roleBtn) {
+        e.preventDefault();
+        roleBtn.click();
+        return;
+      }
+      var card = t.closest('.mkb-card');
+      if (card && t === card) {
+        e.preventDefault();
+        self.openDetail(card.getAttribute('data-id'));
+      }
+    });
+    /* v1.17.2 — '타자 치고 Enter 없이 저장' · '엔터 쳐도 카드가 안 생김'을 함께 고친다.
+       · #mkb-f-new(세부 항목)와 각 칸의 [+ 카드](.mkb-quickin)는 form/submit 에만 기대지 않고
+         여기서 직접 keydown Enter 를 받는다 — 안드로이드 한글 키보드는 암묵적 submit 을 안 보낸다.
+       · 한글 조합 중 Enter(isComposing/keyCode 229)는 **조합 확정만** 되게 하고 항목·카드를 만들지 않는다.
+         조합이 끝나면(compositionend) 그 Enter 로 **한 번** 추가한다 — 뒤따르는 keydown 과 겹쳐도
+         두 번 생기지 않게 300ms 잠금을 둔다.
+       v1.17.3 — Enter 판별을 isEnterKey() 로 넓혔다(삼성·Gboard 는 key:'Unidentified', keyCode:13 으로 보낸다).
+         같은 이유로 keypress·keyup·beforeinput(insertLineBreak·insertParagraph) 도 같은 길
+         (submitInline)로 보낸다 — 어느 길로 와도 300ms 잠금과 입력칸 비우기로 **한 번만** 들어간다. */
+    this.el.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (!t || !isEnterKey(e)) return;
+      if (t.classList && t.classList.contains('mkb-labname')) {
+        e.preventDefault();
+        self.renameLabel(t.getAttribute('data-lid'), t.value, false);
+        try { t.blur(); } catch (err) {}
+        return;
+      }
+      var kind = inlineKindOf(t);
+      if (!kind) return;
+      if (e.isComposing || e.keyCode === 229) { self._composeEnter = kind; return; }
+      if (self._composeGuardUntil && Date.now() < self._composeGuardUntil) { e.preventDefault(); return; }
+      e.preventDefault();
+      self.submitInline(kind, t);
+    });
+    /* v1.17.3 — Enter 가 keydown 에 실려 오지 않는 키보드가 있어 같은 일을 다른 길로도 받는다.
+       (keypress 만 오는 경우 · beforeinput 의 insertLineBreak/insertParagraph 만 오는 경우 · keyup 만 오는 경우)
+       submitInline 의 300ms 잠금과 '입력칸을 비운다'가 겹쳐 와도 한 번만 실행되게 막는다. */
+    this.el.addEventListener('keypress', function (e) {
+      if (!isEnterKey(e)) return;
+      var kind = inlineKindOf(e.target);
+      if (!kind) return;
+      if (e.cancelable) e.preventDefault();
+      self.submitInline(kind, e.target);
+    });
+    this.el.addEventListener('beforeinput', function (e) {
+      var kind = inlineKindOf(e.target);
+      if (!kind) return;
+      if (e.inputType !== 'insertLineBreak' && e.inputType !== 'insertParagraph') return;
+      if (e.cancelable) e.preventDefault();      // 줄바꿈 대신 항목·카드를 만든다
+      self.submitInline(kind, e.target);
+    });
+    this.el.addEventListener('keyup', function (e) {
+      if (!isEnterKey(e)) return;
+      var kind = inlineKindOf(e.target);
+      if (!kind) return;
+      self.submitInline(kind, e.target);
+    });
+    this.el.addEventListener('compositionstart', function (e) {
+      var t = e.target;
+      if (t && t.id === 'mkb-f-title') self._composingTitle = true;
+    });
+    this.el.addEventListener('compositionupdate', function (e) {
+      var t = e.target;
+      if (t && t.id === 'mkb-f-title' && self.draft && t.value) self.draft.card.title = String(t.value);
+    });
+    this.el.addEventListener('compositionend', function (e) {
+      var t = e.target;
+      if (t && t.id === 'mkb-f-title') {
+        self._composingTitle = false;
+        if (self.draft) self.draft.card.title = String(t.value == null ? '' : t.value);
+      }
+      var kind = self._composeEnter;
+      if (!kind || !t) return;
+      self._composeEnter = null;
+      if (kind === 'cl' && t.id !== 'mkb-f-new') return;
+      if (kind === 'quick' && !(t.classList && t.classList.contains('mkb-quickin'))) return;
+      self._composeGuardUntil = Date.now() + 300;
+      setTimeout(function () {
+        if (kind === 'cl') self.addChecklistItem();
+        else if (t.form) self.quickAdd(t.form, t);
+      }, 0);
+    });
+    /* 입력칸에서 손을 떼도(blur) 대기 중인 글자를 잃지 않는다.
+       커밋은 입력칸을 비우므로, 저장 버튼을 이어서 눌러도 **한 번만** 들어간다.
+       (목록을 통째로 다시 그리지 않고 줄 하나만 덧붙이므로, 누르려던 체크 동그라미를 잃지 않는다.) */
+    this.el.addEventListener('blur', function (e) {
+      var t = e.target;
+      if (!t) return;
+      if (t.id === 'mkb-f-new') self.commitPendingChecklist();
+      else if (t.classList && t.classList.contains('mkb-labname')) self.renameLabel(t.getAttribute('data-lid'), t.value, true);
+    }, true);
+    /* 시트 안 입력칸에 커서가 들어가면 키보드에 가리지 않게 가운데로 올린다. */
+    this.el.addEventListener('focusin', function (e) {
+      var t = e.target;
+      if (!t || !t.closest || !t.closest('.mkb-sheet')) return;
+      if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') return;
+      setTimeout(function () {
+        try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { try { t.scrollIntoView(); } catch (e2) {} }
+        self.fitSheetToViewport();
+      }, 140);
+    });
+    /* v1.17.3 — 저장·추가 버튼은 '누른 그 버튼'을 손가락이 떨어질 때까지 기억한다.
+       키보드가 올라온 상태에서 이 버튼들을 누르면(특히 바텀시트의 '저장') 입력칸이 blur 되며 키보드가 닫히고
+       시트가 수백 px 내려갔다 — pointerup·click 이 버튼 밖에서 끝나 누른 것이 아무 일도 하지 않았다.
+       (키보드가 없는 '복제'는 정상이었다.)
+       · pointerdown 에서 preventDefault → 입력칸 focus 이동(=키보드 닫힘) 자체를 막아 버튼이 제자리에 있게 한다.
+         (touchstart 의 preventDefault 는 click 까지 막아 버리므로, pointer 이벤트가 없는 옛 웹뷰에서만 건다.)
+       · 그래도 좌표가 어깃나는 기기(터치)를 위해, 누른 버튼·좌표를 기억해 두고 손가락이 16px 안에서
+         떨어지면 그 버튼의 액션을 대신 실행한다 — 이미 click 이 실행했으면(runTapAct 의 기록) 건너뛰다. */
+    this.el.addEventListener('pointerdown', function (e) { self.onActDown(e); }, { passive: false });
+    if (!global.PointerEvent) this.el.addEventListener('touchstart', function (e) { self.onActDown(e); }, { passive: false });
+    this._actUp = function (e) { self.onActUp(e); };
+    this._actCancel = function () { self._tap = null; };
+    global.addEventListener('pointerup', this._actUp, true);
+    global.addEventListener('pointercancel', this._actCancel, true);
+    /* 키보드가 올라온 만큼 시트를 줄여 '저장'이 가려지지 않게 한다. */
+    this._fitVV = function () { self.fitSheetToViewport(); };
+    try {
+      if (global.visualViewport) {
+        global.visualViewport.addEventListener('resize', this._fitVV);
+        global.visualViewport.addEventListener('scroll', this._fitVV);
+      }
+    } catch (e) {}
+    global.addEventListener('resize', this._fitVV);
+    this.el.addEventListener('pointerdown', function (e) { self.onPointerDown(e); });
+    this.el.addEventListener('contextmenu', function (e) {
+      if (self.drag && self.drag.started) e.preventDefault();
+    });
+
+    /* 드래그 중 스크롤 막기 */
+    this._touchMove = function (e) {
+      if (self.drag && self.drag.started && e.cancelable) e.preventDefault();
+    };
+    doc.addEventListener('touchmove', this._touchMove, { passive: false });
+
+    /* 단축키 — 앱 안에서 끼어들지 않게 options.globalKeys:false 로 끌 수 있다 */
+    if (this.options.globalKeys !== false) {
+      this._key = function (e) {
+        if (e.key === 'Escape') {
+          if (self.drag && self.drag.started) { self.cancelDrag(); e.preventDefault(); return; }
+          if (!self.$('#mkb-layer').hidden) { self.closeSheet(); e.preventDefault(); return; }
+          if (self.$('#mkb-q').value) { self.$('#mkb-q').value = ''; self.setQuery(''); e.preventDefault(); }
+          return;
+        }
+        var typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
+          if (typing) return;
+          if (self.undoStack.length) { e.preventDefault(); self.doUndo(); }
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && (e.key === 'Enter' || e.key === 'Enter')) {
+          if (self.sheetMode === 'editor') { e.preventDefault(); self.saveEditor(); }
+          return;
+        }
+        if (typing) return;
+        if (!self.$('#mkb-layer').hidden) return;
+        if (e.key === '/') { e.preventDefault(); self.$('#mkb-q').focus(); }
+        else if (e.key === 'n' || e.key === 'N') { e.preventDefault(); self.openEditor(null, 'todo'); }
+      };
+      doc.addEventListener('keydown', this._key);
+    }
+
+    /* 앱이 <html data-theme> 를 밀어 주면 따라간다 */
+    if (global.MutationObserver) {
+      this._obs = new MutationObserver(function () {
+        if (!self.themeOverride) self.applyTheme();
+      });
+      this._obs.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }
+  };
+
+  /* ── 읽기·저장 ──────────────────────────────── */
+  Instance.prototype.boardKey = function (id) {
+    return (id === 'main') ? this.storageKey : ('mkb-board-' + id);
+  };
+  Instance.prototype.findBoard = function (id) {
+    for (var i = 0; i < this.boardList.length; i++) if (this.boardList[i].id === id) return this.boardList[i];
+    return null;
+  };
+  Instance.prototype.boardTitle = function (id) {
+    var b = this.findBoard(id);
+    return b ? b.title : '미니 칸반 보드';
+  };
+  Instance.prototype.readBoardList = function () {
+    var out = [];
+    var raw = null;
+    try { raw = this.storage.get(this.boardsKey); } catch (e) {}
+    if (raw) { try { var arr = JSON.parse(raw); if (Array.isArray(arr)) out = arr; } catch (e) {} }
+    out = out.filter(function (b) { return b && b.id; }).map(function (b) {
+      return { id: String(b.id), title: String(b.title || '미니 칸반 보드').slice(0, 40) };
+    });
+    if (!out.length) out = [{ id: 'main', title: '미니 칸반 보드' }];
+    return out;
+  };
+  Instance.prototype.syncRegistry = function () {
+    if (!this.data) return;
+    var b = this.findBoard(this.boardId);
+    if (b && this.data.board && this.data.board.title) b.title = this.data.board.title;
+    try { this.storage.set(this.boardsKey, JSON.stringify(this.boardList)); } catch (e) {}
+  };
+
+  Instance.prototype.load = function () {
+    var self = this;
+    this.boardList = this.readBoardList();
+    var act = null;
+    try { act = this.storage.get(this.activeKey); } catch (e) {}
+    var ok = false;
+    for (var i = 0; i < this.boardList.length; i++) if (this.boardList[i].id === act) ok = true;
+    this.boardId = ok ? act : this.boardList[0].id;
+    var raw = null;
+    try { raw = this.storage.get(this.boardKey(this.boardId)); } catch (e) { raw = null; }
+    if (!raw) raw = this.readFallback(this.boardKey(this.boardId));   // v1.17.2 — 이중 쓰기 폴백에서 읽기
+    if (raw && typeof raw.then === 'function') {
+      raw.then(function (v) { self.applyLoaded(v, true); }, function () { self.applyLoaded(null, false); });
+    } else {
+      this.applyLoaded(raw, false);
+    }
+  };
+
+  /** 앱 저장소(AndroidStore)가 비거나 실패할 때를 위해 남겨 둔 localStorage 사본을 읽는다. */
+  Instance.prototype.readFallback = function (key) {
+    try { return global.localStorage ? global.localStorage.getItem(key) : null; } catch (e) { return null; }
+  };
+  /** 보드 지우기 — 앱 저장소와 폴백 사본을 함께 지운다(지운 보드가 폴백으로 살아나지 않게). */
+  Instance.prototype.removeKey = function (key) {
+    try {
+      if (this.storage.remove) this.storage.remove(key);
+      else this.storage.set(key, '');
+    } catch (e) {}
+    try { if (global.localStorage) global.localStorage.removeItem(key); } catch (e) {}
+  };
+
+  Instance.prototype.applyLoaded = function (raw, isAsync) {
+    var parsed = null, hadStored = !!raw;
+    if (raw && typeof raw === 'object') parsed = raw;
+    else if (typeof raw === 'string' && raw) { try { parsed = JSON.parse(raw); } catch (e) { parsed = null; } }
+    if (!parsed && this.options.data) parsed = this.options.data;
+    if (!parsed && this.options.seed !== false && this.boardId === 'main') parsed = sampleData();
+    this.data = normalize(parsed);
+    if (this.data.board && !hadStored) this.data.board.title = this.boardTitle(this.boardId);
+    this.q = '';
+    this.applyTheme();
+    this.renderAll();
+    this.ready = true;
+    try { this.storage.set(this.activeKey, this.boardId); } catch (e) {}
+    this.syncRegistry();
+    if (!hadStored && this.options.seed !== false) this.saveData({ type: 'init', silent: true });
+    void isAsync;
+  };
+
+  Instance.prototype.saveData = function (meta) {
+    var json = '';
+    try { json = JSON.stringify(this.data); } catch (e) { return false; }
+    var key = this.boardKey(this.boardId);
+    try { this.storage.set(key, json); } catch (e) {}
+    /* v1.17.2 — 방금 쓴 값을 저장소에서 되읽어 본다. 앱 저장소(AndroidStore)가 기기에서 조용히
+       실패하면 카드를 잃게 되므로, 다르면 localStorage 에도 함께 쓰고(이중 쓰기) 알린다. */
+    var back = null;
+    try { back = this.storage.get(key); } catch (e) { back = null; }
+    var verified;
+    if (back && typeof back.then === 'function') verified = true;     // 비동기 저장소 — 확인 생략
+    else verified = (typeof back === 'string' && back === json);
+    if (!verified) {
+      try { if (global.localStorage) global.localStorage.setItem(key, json); } catch (e) {}
+      this.storeFailing = true;
+      if (!meta || meta.silent !== true) this.warnStorage();
+    } else {
+      this.storeFailing = false;
+    }
+    this.syncRegistry();
+    if (meta && meta.silent) return verified;
+    var payload = clone(this.data);
+    this.listeners.forEach(function (fn) {
+      try { fn(payload, meta || { type: 'save' }); } catch (e) {}
+    });
+    return verified;
+  };
+
+  /** 저장 실패를 알리되 토스트가 쏟아지지 않게 6초에 한 번만. */
+  Instance.prototype.warnStorage = function () {
+    var now = Date.now();
+    if (this._warnAt && now - this._warnAt < 6000) return;
+    this._warnAt = now;
+    this.toast('저장에 실패했습니다 — 다시 시도해 주세요');
+  };
+  Instance.prototype.saveUI = function () {
+    var self = this;
+    if (this.uiTimer) clearTimeout(this.uiTimer);
+    this.uiTimer = setTimeout(function () { self.saveData({ type: 'ui', silent: true }); }, 350);
+  };
+
+  /* ── 보드 여러 개 ───────────────────────────── */
+  Instance.prototype.boardOpenCount = function (id) {
+    if (id === this.boardId) {
+      return this.data.cards.filter(function (c) { return c.column !== 'done'; }).length;
+    }
+    var raw = null;
+    try { raw = this.storage.get(this.boardKey(id)); } catch (e) {}
+    if (!raw) return 0;
+    try {
+      var d = JSON.parse(raw);
+      var cards = (d && d.cards) || [];
+      var n = 0;
+      cards.forEach(function (c) { if (c.column !== 'done') n++; });
+      return n;
+    } catch (e) { return 0; }
+  };
+
+  Instance.prototype.boardListHTML = function () {
+    var self = this;
+    var h = '';
+    this.boardList.forEach(function (b) {
+      var n = self.boardOpenCount(b.id);
+      h += '<div class="mkb-blrow' + (b.id === self.boardId ? ' is-on' : '') + '">';
+      h += '<button class="mkb-blmain" type="button" data-act="bl-switch" data-id="' + esc(b.id) + '">';
+      h += '<span class="mkb-bltitle">' + esc(b.title) + '</span><span class="mkb-blc">' + n + ' 남음</span>';
+      h += '</button>';
+      h += '<button class="mkb-blact" type="button" data-act="bl-rename" data-id="' + esc(b.id) + '" aria-label="이름 바꾸기" title="이름 바꾸기">이름</button>';
+      h += '<button class="mkb-blact" type="button" data-act="bl-del" data-id="' + esc(b.id) + '" aria-label="보드 삭제" title="보드 삭제">삭제</button>';
+      h += '</div>';
+    });
+    h += '<button class="mkb-blnew" type="button" data-act="bl-new">＋ 새 보드</button>';
+    return h;
+  };
+
+  Instance.prototype.openBoardList = function (anchorEl) {
+    var self = this;
+    this.closeBoardList();
+    var panel = doc.createElement('div');
+    panel.className = 'mkb-boardlist';
+    panel.id = 'mkb-boardlist';
+    panel.setAttribute('role', 'listbox');
+    panel.setAttribute('aria-label', '보드 목록');
+    panel.innerHTML = this.boardListHTML();
+    this.el.appendChild(panel);
+    var r = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl.getBoundingClientRect()
+      : { left: 12, bottom: 90, width: 200, right: 212 };
+    var vw = global.innerWidth || 390;
+    var w = Math.min(270, vw - 16);
+    var left = Math.max(8, Math.min(r.left, vw - w - 8));
+    var top = Math.round(r.bottom + 6);
+    panel.style.top = top + 'px';
+    panel.style.left = Math.round(left) + 'px';
+    panel.style.width = Math.round(w) + 'px';
+    this.boardListOpen = true;
+    if (anchorEl && anchorEl.setAttribute) anchorEl.setAttribute('aria-expanded', 'true');
+    setTimeout(function () {
+      self._blOut = function (e) {
+        var p2 = doc.getElementById('mkb-boardlist');
+        if (!p2) return;
+        if (p2.contains(e.target)) return;
+        if (anchorEl && anchorEl.contains && anchorEl.contains(e.target)) return;
+        self.closeBoardList();
+      };
+      doc.addEventListener('pointerdown', self._blOut, true);
+    }, 0);
+  };
+  Instance.prototype.refreshBoardList = function () {
+    if (!this.boardListOpen) return;
+    var panel = doc.getElementById('mkb-boardlist');
+    if (panel) panel.innerHTML = this.boardListHTML();
+  };
+  Instance.prototype.closeBoardList = function () {
+    this.boardListOpen = false;
+    var panel = doc.getElementById('mkb-boardlist');
+    if (panel && panel.parentNode) panel.parentNode.removeChild(panel);
+    if (this._blOut) { try { doc.removeEventListener('pointerdown', this._blOut, true); } catch (e) {} this._blOut = null; }
+    var t = doc.getElementById('kb-title');
+    if (t) t.setAttribute('aria-expanded', 'false');
+  };
+
+  Instance.prototype.openBoardById = function (id) {
+    var b = this.findBoard(id);
+    if (!b) return;
+    this.closeBoardList();
+    if (id === this.boardId) return;
+    this.saveData({ type: 'switch', silent: true });
+    this.boardId = id;
+    try { this.storage.set(this.activeKey, id); } catch (e) {}
+    var raw = null;
+    try { raw = this.storage.get(this.boardKey(id)); } catch (e) {}
+    var parsed = null;
+    if (raw) { try { parsed = JSON.parse(raw); } catch (e) {} }
+    this.data = normalize(parsed || { board: { title: b.title } });
+    this.data.board.title = b.title;
+    this.q = '';
+    this.applyTheme();
+    this.renderAll();
+    this.saveData({ type: 'switch' });
+    this.toast('“' + b.title + '” 보드로 바꿨습니다');
+  };
+
+  Instance.prototype.createBoard = function () {
+    var id = 'b' + Date.now().toString(36);
+    this.boardList.push({ id: id, title: '새 보드' });
+    this.syncRegistry();
+    this.openBoardById(id);
+  };
+
+  Instance.prototype.renameBoard = function (id, title) {
+    var b = this.findBoard(id);
+    if (!b) return;
+    title = String(title || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!title) { this.toast('보드 이름을 적어 주세요'); return; }
+    b.title = title;
+    if (id === this.boardId && this.data) this.data.board.title = title;
+    this.syncRegistry();
+    if (id === this.boardId) this.saveData({ type: 'rename' });
+    this.renderProgress();
+    this.refreshBoardList();
+    this.closeSheet();
+    this.toast('보드 이름을 바꿨습니다');
+  };
+
+  Instance.prototype.confirmDeleteBoard = function (id) {
+    var self = this;
+    var b = this.findBoard(id);
+    if (!b) return;
+    if (this.boardList.length <= 1) { this.toast('보드는 하나 이상 있어야 합니다'); return; }
+    this.closeBoardList();
+    this.confirm({
+      title: '보드 삭제',
+      text: '“' + b.title + '” 보드와 그 카드를 지웁니다. 되돌릴 수 없습니다.',
+      ok: '삭제'
+    }, function () {
+      self.boardList = self.boardList.filter(function (x) { return x.id !== id; });
+      self.removeKey(self.boardKey(id));
+      self.syncRegistry();
+      if (self.boardId === id) self.openBoardById(self.boardList[0].id);
+      else self.renderAll();
+      self.toast('보드를 지웠습니다');
+    });
+  };
+
+  Instance.prototype.startRename = function (id) {
+    var b = this.findBoard(id);
+    if (!b) return;
+    this.closeBoardList();
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-rn-title">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-rn-title">보드 이름</h3><button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody"><input class="mkb-input" id="mkb-board-name" type="text" maxlength="40" value="' + esc(b.title) + '" data-autofocus aria-label="보드 이름"></div>';
+    h += '<div class="mkb-sheetfoot"><span class="mkb-spacer"></span><button class="mkb-btn" type="button" data-act="sheet-close">취소</button>';
+    h += '<button class="mkb-btn mkb-btn--primary" type="button" data-act="bl-rename-save" data-id="' + esc(id) + '">저장</button></div></div>';
+    this.showSheet(h, 'rename');
+  };
+
+  Instance.prototype.getData = function () { return this.data ? clone(this.data) : null; };
+  Instance.prototype.toJSON = function (pretty) {
+    return JSON.stringify(this.data, null, pretty === false ? 0 : 2);
+  };
+  Instance.prototype.setData = function (json) {
+    var parsed = json;
+    if (typeof json === 'string') {
+      try { parsed = JSON.parse(json); } catch (e) { return null; }
+    }
+    this.data = normalize(parsed);
+    this.undoStack = [];
+    this.renderAll();
+    this.saveData({ type: 'import' });
+    return this.getData();
+  };
+  Instance.prototype.loadJSON = function (text) { return this.setData(text); };
+  Instance.prototype.onChange = function (cb) {
+    if (typeof cb !== 'function') return function () {};
+    this.listeners.push(cb);
+    var self = this;
+    return function () {
+      self.listeners = self.listeners.filter(function (f) { return f !== cb; });
+    };
+  };
+  Instance.prototype.destroy = function () {
+    try { doc.removeEventListener('touchmove', this._touchMove, { passive: false }); } catch (e) {}
+    try { if (this._actUp) global.removeEventListener('pointerup', this._actUp, true); } catch (e) {}
+    try { if (this._actCancel) global.removeEventListener('pointercancel', this._actCancel, true); } catch (e) {}
+    this._tap = null;
+    if (this._fitVV) {
+      try { global.removeEventListener('resize', this._fitVV); } catch (e) {}
+      try { if (global.visualViewport) global.visualViewport.removeEventListener('resize', this._fitVV); } catch (e) {}
+      try { if (global.visualViewport) global.visualViewport.removeEventListener('scroll', this._fitVV); } catch (e) {}
+    }
+    if (this._key) doc.removeEventListener('keydown', this._key);
+    if (this._obs) this._obs.disconnect();
+    this.el.innerHTML = '';
+    this.el.classList.remove('mkb-app');
+    this.el.removeAttribute('data-theme');
+    this.el.__mkb = null;
+  };
+
+  /* ── 조회 ───────────────────────────────────── */
+  Instance.prototype.card = function (id) {
+    for (var i = 0; i < this.data.cards.length; i++) if (this.data.cards[i].id === id) return this.data.cards[i];
+    return null;
+  };
+  Instance.prototype.colCards = function (col) {
+    return sortCards(this.data.cards.filter(function (c) { return c.column === col; }));
+  };
+  Instance.prototype.isOverdue = function (c) {
+    if (c.column === 'done') return false;
+    var d = parseISO(c.due);
+    if (!d) return false;
+    return dayDiff(new Date(), d) < 0;
+  };
+  Instance.prototype.match = function (c) {
+    if (this.label !== 'all') {
+      if (c.label !== this.label) return false;
+    }
+    if (this.overdueOnly && !this.isOverdue(c)) return false;
+    if (this.q) {
+      var q = this.q.toLowerCase();
+      var lab = this.labelOf(c.label);
+      var hay = (c.title + ' ' + c.desc + ' ' + (lab ? lab.text : '') + ' ' +
+        c.checklist.map(function (i) { return i.text; }).join(' ')).toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  };
+  Instance.prototype.visibleCards = function (col) {
+    var self = this;
+    return this.colCards(col).filter(function (c) { return self.match(c); });
+  };
+
+  /* ── 그리기 ─────────────────────────────────── */
+  Instance.prototype.renderAll = function () {
+    this.label = this.data.ui.label || 'all';
+    if (this.label !== 'all' && !this.labelOf(this.label)) { this.label = 'all'; this.data.ui.label = 'all'; }
+    this.overdueOnly = this.data.ui.overdue === true;
+    this.collapsed = this.data.ui.collapsedDone === true;
+    this.view = this.data.ui.view === 'list' ? 'list' : 'board';
+    this.calCollapsed = this.data.ui.calCollapsed === true;
+    this.renderProgress();
+    this.renderChips();
+    this.renderBoard();
+    this.renderList();
+    this.renderSummary();
+    this.renderCalendar();
+    this.renderView();
+    this.applyTheme();
+  };
+
+  Instance.prototype.renderProgress = function () {
+    if (!this.$('.mkb-progress')) return;
+    var total = this.data.cards.length;
+    var done = this.data.cards.filter(function (c) { return c.column === 'done'; }).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    var box = this.$('.mkb-progress');
+    this.$('.mkb-progress-txt').textContent = done + '/' + total;
+    this.$('.mkb-progress-bar i').style.width = pct + '%';
+    box.setAttribute('title', total ? total + '개 중 ' + done + '개 완료 · ' + pct + '%' : '카드 없음');
+  };
+
+  /* ── 라벨 ─────────────────────────────────── */
+  Instance.prototype.labels = function () {
+    return (this.data && this.data.labels) || [];
+  };
+  Instance.prototype.labelOf = function (id) {
+    return labelIn(this.labels(), id);
+  };
+  /** 이름이 겹치는지(대소문자·공백 무시) — 자기 자신은 빼고 본다. */
+  Instance.prototype.labelNameTaken = function (text, exceptId) {
+    var key = String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    if (!key) return false;
+    var list = this.labels();
+    for (var i = 0; i < list.length; i++) {
+      if (exceptId && list[i].id === exceptId) continue;
+      if (list[i].text.toLowerCase() === key) return true;
+    }
+    return false;
+  };
+
+  Instance.prototype.renderChips = function () {
+    var self = this;
+    var h = '';
+    h += '<button class="mkb-chip' + (this.label === 'all' ? ' is-on' : '') + '" type="button" data-act="label" data-label="all">전체</button>';
+    var used = {};
+    this.data.cards.forEach(function (c) { if (c.label) used[c.label] = (used[c.label] || 0) + 1; });
+    this.labels().forEach(function (l) {
+      if (!used[l.id]) return;
+      h += '<button class="mkb-chip' + (self.label === l.id ? ' is-on' : '') + '" type="button" data-act="label" data-label="' + l.id + '">' +
+        '<span class="mkb-dot mkb-dot--' + l.color + '"></span>' + esc(l.text) +
+        (used[l.id] ? ' <span style="opacity:.6">' + used[l.id] + '</span>' : '') + '</button>';
+    });
+    h += '<span class="mkb-chipdiv" aria-hidden="true"></span>';
+    h += '<button class="mkb-chip' + (this.overdueOnly ? ' is-on' : '') + '" type="button" data-act="overdue">기한 초과</button>';
+    h += '<button class="mkb-chip' + (this.collapsed ? ' is-on' : '') + '" type="button" data-act="collapse">완료 접기</button>';
+    if (this.q || this.label !== 'all' || this.overdueOnly) {
+      h += '<button class="mkb-chip" type="button" data-act="clearfilter">✕ 초기화</button>';
+    }
+    this.$('#mkb-chips').innerHTML = h;
+  };
+
+  Instance.prototype.dueInfo = function (c) {
+    var d = parseISO(c.due);
+    if (!d) return null;
+    var diff = dayDiff(new Date(), d);
+    var full = c.due + ' (' + DOW[d.getDay()] + ') 마감';
+    var text, cls = 'mkb-due';
+    if (c.column === 'done') {
+      text = (d.getMonth() + 1) + '/' + d.getDate();
+      cls += ' is-done';
+    } else if (diff < 0) {
+      text = (-diff) + '일 지남';
+      cls += ' is-over';
+    } else if (diff === 0) {
+      text = '오늘';
+      cls += ' is-today';
+    } else if (diff === 1) {
+      text = '내일';
+      cls += ' is-soon';
+    } else if (diff <= 9) {
+      text = 'D-' + diff;
+      cls += ' is-soon';
+    } else {
+      text = (d.getMonth() + 1) + '/' + d.getDate();
+      cls += ' is-soon';
+    }
+    return { text: text, cls: cls, full: full, diff: diff, date: d };
+  };
+
+  Instance.prototype.cardHTML = function (c) {
+    var due = this.dueInfo(c);
+    var cl = c.checklist || [];
+    var doneN = 0;
+    cl.forEach(function (i) { if (i.done) doneN++; });
+    var lab = this.labelOf(c.label);
+    var isDone = c.column === 'done';
+    /* v1.18.3 — 카드에서 tabindex 를 뺐다. tabindex="0" 이면 손가락으로 눌렀을 때 웹뷰(크로미움)가
+       그 카드로 DOM 포커스를 옮기고, 그 포커스에 **웹뷰가 직접 그리는 포커스 링**이 카드 둘레에 한 프레임
+       그려진다 — CSS(outline·-webkit-focus-ring-color·tap-highlight)로는 지워지지 않는 층이라
+       v1.17.4·v1.18.2 의 CSS 조치로도 '카드 누를 때 테두리 반짝'이 남았다.
+       포커스를 받을 수 없으면 그 링을 그릴 계기 자체가 없다. 열기·끌기·길게 누르기는 모두 포인터
+       이벤트로 처리하므로 그대로이고, 스크린리더는 role="button" 으로 그대로 읽는다. */
+    var h = '<article class="mkb-card' + (isDone ? ' is-done' : '') + '" data-id="' + esc(c.id) + '" role="button" aria-label="카드: ' + esc(c.title || '제목 없음') + '">';
+    h += '<div class="mkb-cardtop">';
+    h += '<button class="mkb-check" type="button" data-act="toggle" data-id="' + esc(c.id) + '" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + (isDone ? '완료 해제' : '완료로 표시') + '" title="' + (isDone ? '완료 해제' : '완료로 표시') + '">✓</button>';
+    h += '<div class="mkb-ctitle">' + esc(c.title || '제목 없음') + '</div>';
+    h += '</div>';
+    if (c.desc) h += '<div class="mkb-cdesc">' + esc(c.desc) + '</div>';
+    var meta = '';
+    if (lab) meta += '<span class="mkb-tag mkb-tag--' + lab.color + '">' + esc(lab.text) + '</span>';
+    if (due) meta += '<span class="' + due.cls + '" title="' + esc(due.full) + '">' + esc(due.text) + '</span>';
+    if (cl.length) meta += '<span class="mkb-ccl" title="체크리스트 ' + doneN + '/' + cl.length + '">☑ ' + doneN + '/' + cl.length + '</span>';
+    if (meta) h += '<div class="mkb-cmeta">' + meta + '</div>';
+    if (cl.length) h += '<div class="mkb-cbar"><i style="width:' + Math.round(doneN / cl.length * 100) + '%"></i></div>';
+    if (isDone && c.completedAt) h += '<div class="mkb-cardone">끝냄 ' + fmtMD(c.completedAt) + '</div>';
+    h += '<div class="mkb-cfoot">';
+    h += '<span class="mkb-grip" aria-hidden="true">⠿</span>';
+    h += '<div class="mkb-move">';
+    h += '<button type="button" data-act="left" data-id="' + esc(c.id) + '" aria-label="왼쪽 칸으로 옮기기" title="왼쪽 칸으로"' + (c.column === 'todo' ? ' disabled' : '') + '>◀</button>';
+    h += '<button type="button" data-act="right" data-id="' + esc(c.id) + '" aria-label="오른쪽 칸으로 옮기기" title="오른쪽 칸으로"' + (c.column === 'done' ? ' disabled' : '') + '>▶</button>';
+    h += '</div></div>';
+    h += '</article>';
+    return h;
+  };
+
+  Instance.prototype.renderBoard = function () {
+    var self = this;
+    var h = '';
+    COLUMNS.forEach(function (col) {
+      var all = self.colCards(col.id);
+      var vis = all.filter(function (c) { return self.match(c); });
+      var badge = (vis.length === all.length) ? String(all.length) : vis.length + '/' + all.length;
+      var isCol = col.id === 'done' && self.collapsed;
+      h += '<section class="mkb-col' + (vis.length ? '' : ' is-empty') + (isCol ? ' is-collapsed' : '') + '" data-col="' + col.id + '">';
+      h += '<header class="mkb-colhead">';
+      h += '<span class="mkb-dot" aria-hidden="true"></span>';
+      h += '<h2>' + esc(self.data.columns.filter(function (x) { return x.id === col.id; })[0].title) + '</h2>';
+      h += '<span class="mkb-badge" title="' + all.length + '개">' + badge + '</span>';
+      h += '<button class="mkb-coladd" type="button" data-act="add" data-col="' + col.id + '" aria-label="' + esc(colTitle(col.id)) + '에 카드 추가">+</button>';
+      h += '</header>';
+      h += '<div class="mkb-cards" data-col="' + col.id + '">';
+      vis.forEach(function (c) { h += self.cardHTML(c); });
+      h += '</div>';
+      if (col.id === 'done') h += '<button class="mkb-coladd mkb-colhide" type="button" data-act="collapse" style="width:100%;height:20px;margin-top:2px" aria-label="완료 카드 접기">' + (isCol ? '펼치기' : '접기') + '</button>';
+      h += '<form class="mkb-quick" data-col="' + col.id + '">';
+      h += '<input class="mkb-input mkb-quickin" type="text" maxlength="160" placeholder="+ 카드" aria-label="' + esc(colTitle(col.id)) + '에 빠르게 추가" autocomplete="off" enterkeyhint="done">';
+      h += '<button class="mkb-quickadd" type="button" data-act="quick-add" aria-label="카드 추가">추가</button>';
+      h += '</form>';
+      h += '</section>';
+    });
+    this.$('#mkb-board').innerHTML = h;
+    /* 접기 버튼은 완료 칸에만 — 다른 칸에서도 모양이 같도록 CSS 로 숨긴다 */
+    this.$$('.mkb-col:not([data-col="done"]) .mkb-colhide').forEach(function (b) { b.hidden = true; });
+  };
+
+  Instance.prototype.renderView = function () {
+    this.$$('.mkb-vtab').forEach(function (b) {
+      var on = b.getAttribute('data-view') === this.view;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    }, this);
+    this.$('#mkb-boardview').hidden = this.view !== 'board';
+    this.$('#mkb-listview').hidden = this.view !== 'list';
+    if (this.view !== 'board' && this.calCollapsed) { /* 목록에서도 달력은 그대로 */ }
+  };
+
+  Instance.prototype.renderList = function () {
+    var self = this;
+    var cards = this.data.cards.filter(function (c) {
+      return c.due && self.match(c);
+    }).slice().sort(function (a, b) {
+      if (a.due !== b.due) return a.due < b.due ? -1 : 1;
+      return a.order - b.order;
+    });
+    var h = '<div class="mkb-listhead"><h2>마감일 순</h2><span>' + (cards.length ? cards.length + '개' : '') + '</span></div>';
+    if (!cards.length) {
+      h += '<div class="mkb-empty">마감일이 있는 카드가 없습니다.<br>보드에서 카드에 마감일을 붙여 보세요.</div>';
+      this.$('#mkb-listview').innerHTML = h;
+      return;
+    }
+    var groups = {}, order = [];
+    cards.forEach(function (c) {
+      if (!groups[c.due]) { groups[c.due] = []; order.push(c.due); }
+      groups[c.due].push(c);
+    });
+    order.forEach(function (diso) {
+      var d = parseISO(diso);
+      var diff = dayDiff(new Date(), d);
+      var rel = diff < 0 ? (-diff) + '일 지남' : diff === 0 ? '오늘' : diff === 1 ? '내일' : 'D-' + diff;
+      var relCls = diff < 0 ? 'mkb-tag mkb-tag--red' : diff === 0 ? 'mkb-tag mkb-tag--orange' : 'mkb-tag mkb-tag--gray';
+      h += '<div class="mkb-listgroup">';
+      h += '<div class="mkb-listdate"><span>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')</span><span class="' + relCls + '">' + rel + '</span></div>';
+      groups[diso].forEach(function (c) {
+        var lab = self.labelOf(c.label);
+        h += '<button class="mkb-row' + (diff < 0 && c.column !== 'done' ? ' is-over' : '') + (c.column === 'done' ? ' is-done' : '') + '" type="button" data-act="open" data-id="' + esc(c.id) + '">';
+        h += '<span class="mkb-rowtitle">' + esc(c.title || '제목 없음') + '</span>';
+        if (lab) h += '<span class="mkb-tag mkb-tag--' + lab.color + '">' + esc(lab.text) + '</span>';
+        h += '<span class="mkb-rowcol">' + esc(colTitle(c.column)) + '</span>';
+        h += '</button>';
+      });
+      h += '</div>';
+    });
+    var noDue = this.data.cards.filter(function (c) { return !c.due && c.column !== 'done'; }).length;
+    if (noDue) h += '<p class="mkb-note">마감일 없는 카드 ' + noDue + '개 — 보기에서 확인하세요.</p>';
+    this.$('#mkb-listview').innerHTML = h;
+  };
+
+  Instance.prototype.renderSummary = function () {
+    var self = this;
+    if (this.options.summary === false) { var box0 = this.$('#mkb-sum'); if (box0) box0.hidden = true; return; }
+    var open = this.data.cards.filter(function (c) { return c.column !== 'done'; });
+    open.sort(function (a, b) {
+      var ad = parseISO(a.due), bd = parseISO(b.due);
+      if (ad && bd) return ad - bd;
+      if (ad) return -1;
+      if (bd) return 1;
+      return a.order - b.order;
+    });
+    var h = '<div class="mkb-sumhead"><h2>안 끝난 일</h2><span class="mkb-badge">' + open.length + '</span><span class="mkb-sumcap">칸반 카드에서 읽음</span></div>';
+    if (!open.length) {
+      h += '<div class="mkb-empty">남은 일이 없습니다.</div>';
+    } else {
+      open.forEach(function (c) {
+        var due = self.dueInfo(c);
+        h += '<button class="mkb-sumrow" type="button" data-act="open" data-id="' + esc(c.id) + '">';
+        h += '<span class="mkb-sumtitle">' + esc(c.title || '제목 없음') + '</span>';
+        if (due) h += '<span class="' + due.cls + '">' + esc(due.text) + '</span>';
+        h += '<span class="mkb-sumcol">' + esc(colTitle(c.column)) + '</span>';
+        h += '</button>';
+      });
+    }
+    this.$('#mkb-sum').innerHTML = h;
+  };
+
+  /* ── 달력 ───────────────────────────────────── */
+  Instance.prototype.dueMap = function () {
+    var map = {};
+    this.data.cards.forEach(function (c) {
+      if (!c.due) return;
+      if (!map[c.due]) map[c.due] = [];
+      map[c.due].push(c);
+    });
+    return map;
+  };
+  Instance.prototype.renderCalendar = function () {
+    var self = this;
+    var box = this.$('#mkb-cal');
+    if (!box) return;                     // v1.17.2 — 앱 탭에는 달력 섹션이 없다(일정 탭에 있다)
+    if (this.options.calendar === false) { box.hidden = true; return; }
+    box.hidden = false;
+    /* v1.17.1 — 머리줄 두 칩의 지금 상태 */
+    this.el.classList.toggle('is-calview', !this.calCollapsed);
+    var segs = this.$$('.mkb-segchip');
+    for (var si = 0; si < segs.length; si++) {
+      var isCal = segs[si].getAttribute('data-view') === 'cal';
+      segs[si].classList.toggle('is-on', isCal ? !this.calCollapsed : this.calCollapsed);
+      segs[si].setAttribute('aria-pressed', (isCal ? !this.calCollapsed : this.calCollapsed) ? 'true' : 'false');
+    }
+    var map = this.dueMap();
+    var y = this.calY, m = this.calM;
+    var first = new Date(y, m, 1);
+    var startDow = first.getDay();
+    var days = new Date(y, m + 1, 0).getDate();
+    var rows = Math.ceil((startDow + days) / 7);
+    var now = new Date();
+    var todayTxt = (now.getMonth() + 1) + '월 ' + now.getDate() + '일 (' + DOW[now.getDay()] + ')';
+    var monthCount = this.data.cards.filter(function (x) {
+      return x.due && x.due.slice(0, 7) === (y + '-' + pad2(m + 1));
+    }).length;
+
+    /* 접힌 줄 — 이것 하나가 늘 보이고, 누르면 펼쳐진다. */
+    var h = '<div class="mkb-calhead" data-act="cal-fold" role="button" tabindex="0" aria-expanded="' +
+      (this.calCollapsed ? 'false' : 'true') + '" aria-label="달력 ' + (this.calCollapsed ? '펼치기' : '접기') + '">';
+    h += '<h2>달력</h2>';
+    h += '<span class="mkb-calsum">' + todayTxt + ' · 이 달 마감 ' + monthCount + '개</span>';
+    h += '<span class="mkb-calcv" aria-hidden="true">' + (this.calCollapsed ? '▸' : '▾') + '</span>';
+    h += '</div>';
+
+    if (!this.calCollapsed) {
+      h += '<div class="mkb-calbody">';
+      h += '<div class="mkb-calnav">';
+      h += '<button class="mkb-calarrow" type="button" data-act="cal-prev" aria-label="이전 달">‹</button>';
+      h += '<span class="mkb-ym">' + y + '년 ' + (m + 1) + '월</span>';
+      h += '<button class="mkb-calarrow" type="button" data-act="cal-next" aria-label="다음 달">›</button>';
+      h += '<button type="button" data-act="cal-today">오늘</button>';
+      h += '</div>';
+      h += '<div class="mkb-dow">' + DOW.map(function (d) { return '<div>' + d + '</div>'; }).join('') + '</div>';
+      h += '<div class="mkb-days">';
+      var tISO = todayISO();
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < 7; c++) {
+          var idx = r * 7 + c;
+          var num = idx - startDow + 1;
+          if (num < 1 || num > days) { h += '<span></span>'; continue; }
+          var diso = y + '-' + pad2(m + 1) + '-' + pad2(num);
+          var list = map[diso] || [];
+          var cls = 'mkb-day';
+          if (c === 0) cls += ' mkb-sun';
+          if (diso === tISO) cls += ' is-today';
+          if (diso === this.selDate) cls += ' is-sel';
+          if (list.length) {
+            var open = list.filter(function (x) { return x.column !== 'done'; });
+            if (!open.length) cls += ' is-alldone';
+            else if (diso < tISO) cls += ' is-over';
+            else if (diso === tISO) cls += ' is-today';
+            else cls += ' is-due';
+          }
+          h += '<button class="' + cls + '" type="button" data-act="cal-day" data-date="' + diso + '" aria-label="' + diso + ' 마감 ' + list.length + '개">' +
+            num + (list.length ? '<i class="mkb-caldot"></i>' : '') + '</button>';
+        }
+      }
+      h += '</div>';
+      h += '<div class="mkb-calsel">';
+      if (this.selDate) {
+        var sel = map[this.selDate] || [];
+        if (!sel.length) h += '<span>' + this.selDate + ' — 마감 카드 없음</span>';
+        else {
+          h += '<span>' + this.selDate + '</span>';
+          sel.forEach(function (x) {
+            h += '<button type="button" data-act="open" data-id="' + esc(x.id) + '">' + esc(x.title || '제목 없음') + '</button>';
+          });
+        }
+      } else {
+        h += '<span>날짜를 누르면 그날 마감 카드가 보입니다.</span>';
+      }
+      h += '</div>';
+      h += '<p class="mkb-note" style="padding:2px 2px 0">이 달 마감 ' + monthCount + '개 · 칸반 카드의 마감일을 읽기만 합니다</p>';
+      h += '</div>';
+    }
+    box.innerHTML = h;
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     3. 조작 — 추가·수정·삭제·이동
+     ══════════════════════════════════════════════════════════════ */
+  Instance.prototype.newCard = function (fields) {
+    var col = fields.column || 'todo';
+    var c = {
+      id: uid('c'), column: col, title: (fields.title || '').trim().slice(0, 160),
+      desc: (fields.desc || '').trim().slice(0, 1200), label: fields.label || null,
+      due: parseISO(fields.due) ? fields.due : null, done: col === 'done', order: -1,
+      checklist: normChecklist(fields.checklist || []),
+      owner: fields.owner == null ? null : String(fields.owner),
+      createdAt: nowISO(),
+      completedAt: col === 'done' ? nowISO() : null,
+      updatedAt: nowISO()
+    };
+    if (!c.title) return null;
+    var list = this.colCards(col);
+    if (fields.append) {
+      /* v1.17.2 — 칸 맨 아래 '+ 카드' 로 넣은 카드는 입력칸 바로 위에 붙인다(엔터를 친 자리에서 보인다). */
+      c.order = list.length;
+    } else {
+      list.forEach(function (x) { x.order = x.order + 1; });
+      c.order = 0;
+    }
+    this.data.cards.push(c);
+    this.saveData({ type: 'add', id: c.id });
+    this.renderAll();
+    return c;
+  };
+
+  Instance.prototype.updateCard = function (id, fields) {
+    var c = this.card(id);
+    if (!c) return null;
+    var col = COL_IDS.indexOf(fields.column) >= 0 ? fields.column : c.column;
+    var moved = col !== c.column;
+    c.title = (fields.title == null ? c.title : String(fields.title)).trim().slice(0, 160);
+    c.desc = (fields.desc == null ? c.desc : String(fields.desc)).trim().slice(0, 1200);
+    c.label = (fields.label && this.labelOf(fields.label)) ? fields.label : null;
+    c.due = parseISO(fields.due) ? fields.due : null;
+    if (Array.isArray(fields.checklist)) c.checklist = normChecklist(fields.checklist);
+    if (moved) {
+      var list = this.colCards(col);
+      if (col === 'done' && c.column !== 'done') c.completedAt = nowISO();
+      if (col !== 'done') c.completedAt = null;
+      c.column = col;
+      c.done = col === 'done';
+      c.order = list.length;
+      c.updatedAt = nowISO();
+      reindex(this.data);
+    } else {
+      c.done = c.column === 'done';
+      if (c.done && !c.completedAt) c.completedAt = nowISO();
+      if (!c.done) c.completedAt = null;
+      c.updatedAt = nowISO();
+    }
+    this.saveData({ type: 'update', id: c.id });
+    this.renderAll();
+    return c;
+  };
+
+  Instance.prototype.moveCard = function (id, col, index, meta) {
+    var c = this.card(id);
+    if (!c || COL_IDS.indexOf(col) < 0) return;
+    var list = this.colCards(col).filter(function (x) { return x.id !== id; });
+    var at = typeof index === 'number' ? index : list.length;
+    at = Math.max(0, Math.min(at, list.length));
+    if (col === 'done' && c.column !== 'done') c.completedAt = nowISO();
+    if (col !== 'done') c.completedAt = null;
+    c.column = col;
+    c.done = col === 'done';
+    c.updatedAt = nowISO();
+    list.splice(at, 0, c);
+    list.forEach(function (x, i) { x.order = i; });
+    reindex(this.data);
+    this.saveData(meta || { type: 'move', id: id });
+    this.renderAll();
+  };
+
+  Instance.prototype.stepCard = function (id, dir) {
+    var c = this.card(id);
+    if (!c) return;
+    var i = COL_IDS.indexOf(c.column) + dir;
+    if (i < 0 || i >= COL_IDS.length) return;
+    this.moveCard(id, COL_IDS[i], this.colCards(COL_IDS[i]).length, { type: 'move', id: id });
+  };
+
+  Instance.prototype.toggleDone = function (id) {
+    var c = this.card(id);
+    if (!c) return;
+    if (c.column === 'done') this.moveCard(id, 'todo', 0, { type: 'move', id: id });
+    else this.moveCard(id, 'done', 0, { type: 'move', id: id });
+  };
+
+  Instance.prototype.deleteCard = function (id, skipConfirm) {
+    var self = this;
+    var c = this.card(id);
+    if (!c) return;
+    var go = function () {
+      var col = c.column;
+      var list = self.colCards(col);
+      var index = 0;
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) index = i;
+      self.data.cards = self.data.cards.filter(function (x) { return x.id !== id; });
+      reindex(self.data);
+      self.undoStack.push({ card: clone(c), column: col, index: index });
+      if (self.undoStack.length > 5) self.undoStack.shift();
+      self.saveData({ type: 'delete', id: id });
+      self.renderAll();
+      self.toast('카드 “' + (c.title || '제목 없음') + '” 삭제됨', '실행 취소', function () { self.doUndo(); });
+    };
+    if (skipConfirm) { go(); return; }
+    this.confirm({
+      title: '카드 삭제',
+      text: '“' + (c.title || '제목 없음') + '” 카드를 지웁니다. 지운 뒤 실행 취소할 수 있습니다.',
+      ok: '삭제'
+    }, go);
+  };
+
+  Instance.prototype.doUndo = function () {
+    var u = this.undoStack.pop();
+    if (!u) { this.toast('되돌릴 것이 없습니다'); return; }
+    var c = u.card;
+    if (this.card(c.id)) c.id = uid('c');
+    this.data.cards.push(c);
+    reindex(this.data);
+    this.saveData({ type: 'undo', id: c.id });
+    this.renderAll();
+    this.toast('“' + (c.title || '제목 없음') + '” 카드를 되살렸습니다');
+  };
+
+  Instance.prototype.duplicateCard = function (id) {
+    var c = this.card(id);
+    if (!c) return;
+    var copy = clone(c);
+    copy.id = uid('c');
+    copy.title = (c.title || '제목 없음') + ' (복사)';
+    copy.createdAt = nowISO();
+    copy.updatedAt = nowISO();
+    copy.completedAt = copy.column === 'done' ? nowISO() : null;
+    copy.checklist = c.checklist.map(function (i) { return { id: uid('i'), text: i.text, done: i.done }; });
+    var list = this.colCards(c.column);
+    var at = 0;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) at = i + 1;
+    list.splice(at, 0, copy);
+    list.forEach(function (x, i) { x.order = i; });
+    this.data.cards.push(copy);
+    reindex(this.data);
+    this.saveData({ type: 'duplicate', id: copy.id });
+    this.renderAll();
+    this.toast('카드를 복제했습니다');
+  };
+
+  Instance.prototype.quickAdd = function (form, input) {
+    if (!form) return false;
+    if (!input) input = form.querySelector('input');
+    if (!input) return false;
+    var title = String(input.value || '').replace(/\s+/g, ' ').trim();
+    if (!title) return false;
+    var col = form.getAttribute('data-col');
+    var c = this.newCard({ title: title, column: col, append: true });
+    if (!c) return false;
+    /* 칸이 다시 그려지므로 새 입력칸을 찾아 비우고 커서를 다시 넣는다(키보드가 올라온 채로 계속 적을 수 있게). */
+    var fresh = this.el.querySelector('.mkb-quick[data-col="' + col + '"] input') || input;
+    fresh.value = '';
+    if (input !== fresh) input.value = '';   // v1.17.3 — 옛 입력칸에 글자가 남아 Enter 로 한 번 더 들어가지 않게
+    fresh.classList.remove('is-error');
+    try { fresh.focus({ preventScroll: true }); } catch (e) { try { fresh.focus(); } catch (e2) {} }
+    /* 새 카드가 화면 밖이면(입력칸이 화면 맨 아래일 때) 보이게끔만 스크롤한다. */
+    var cardEl = this.el.querySelector('.mkb-card[data-id="' + c.id + '"]');
+    if (cardEl && cardEl.getBoundingClientRect) {
+      var r = cardEl.getBoundingClientRect();
+      var vh = (global.visualViewport && global.visualViewport.height) || global.innerHeight || 720;
+      if (r.top < 56 || r.bottom > vh - 4) {
+        try { cardEl.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      }
+    }
+    return true;
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     4. 시트 (카드 편집·메뉴·내보내기·가져오기·확인)
+     ══════════════════════════════════════════════════════════════ */
+  Instance.prototype.layerOpen = function () { return !this.$('#mkb-layer').hidden; };
+  /** v1.18.2 — 포커스를 잡고 있는 카드를 놓아 준다(포커스 링·hover 가 남지 않게). */
+  Instance.prototype.blurCard = function () {
+    try {
+      var a = document.activeElement;
+      if (a && a.classList && a.classList.contains('mkb-card')) a.blur();
+    } catch (e) {}
+  };
+  Instance.prototype.showSheet = function (html, mode) {
+    this.sheetMode = mode || 'sheet';
+    this.blurCard();            // v1.18.2 — 시트를 열기 전에 카드에서 포커스를 거둔다
+    this.$('#mkb-host').innerHTML = html;
+    this.$('#mkb-layer').hidden = false;
+    this.fitSheetToViewport();
+    /* 라벨 관리처럼 '읽고 고르는' 시트에서는 첫 입력칸에 커서를 넣지 않는다(키보드가 시트를 덮는다). */
+    if (!this.$('#mkb-host [data-noauto]')) {
+      var first = this.$('#mkb-host [data-autofocus]') || this.$('#mkb-host input') || this.$('#mkb-host button');
+      if (first) setTimeout(function () { try { first.focus(); } catch (e) {} }, 30);
+    }
+  };
+  Instance.prototype.closeSheet = function () {
+    this.$('#mkb-layer').hidden = true;
+    this.$('#mkb-host').innerHTML = '';
+    this.sheetMode = null;
+    this.draft = null;
+    this.detailId = null;
+  };
+
+  Instance.prototype.confirm = function (opts, onOk) {
+    var h = '<div class="mkb-confirm" role="alertdialog" aria-modal="true">';
+    h += '<h3>' + esc(opts.title || '확인') + '</h3>';
+    h += '<p>' + esc(opts.text || '') + '</p>';
+    h += '<div class="mkb-confirmbtns">';
+    h += '<button class="mkb-btn" type="button" data-act="confirm-no">취소</button>';
+    h += '<button class="mkb-btn mkb-btn--danger" type="button" data-act="confirm-yes">' + esc(opts.ok || '확인') + '</button>';
+    h += '</div></div>';
+    this.pendingConfirm = onOk;
+    this.showSheet(h, 'confirm');
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     4-1. 카드 상세 팝업 (v1.18.1)
+     카드를 누르면 먼저 이 시트가 열린다(시안 builds/시안-칸반-카드상세-팝업.png).
+     보여 주기만 하고, 체크리스트는 여기서 바로 체크해 저장한다(보드·진행률도 같이 갱신).
+     고치려면 아래 '수정' → openEditor. 삭제·복제는 기존 확인/실행 흐름 그대로.
+     ══════════════════════════════════════════════════════════════ */
+  Instance.prototype.openDetail = function (id) {
+    var c = this.card(id);
+    if (!c) return false;
+    this.blurCard();            // v1.18.2 — 누른 카드에 포커스가 남지 않게(누를 때 반짝이던 것)
+    this.detailId = c.id;
+    this.showSheet(this.detailHTML(), 'detail');
+    return true;
+  };
+  Instance.prototype.detailCard = function () {
+    return this.detailId ? this.card(this.detailId) : null;
+  };
+
+  /** 원격이 넣어 준 카드인가 — 라벨 id 가 'remote' 이거나 병합 표시(st.ids)에 있으면. */
+  Instance.prototype.isRemoteCard = function (c) {
+    if (!c) return false;
+    if (c.label === REMOTE_LABEL) return true;
+    try { return this.remoteState().ids.indexOf(c.id) >= 0; } catch (e) { return false; }
+  };
+
+  /** 마감 알약 글자 — 오늘·내일은 '오늘 마감'·'내일 마감'으로, 지난 날은 '2일 지남' 그대로. */
+  function detailDueText(due, c) {
+    if (!due) return '';
+    if (c.column === 'done') return due.text;
+    if (due.diff < 0) return due.text;
+    return due.text + ' 마감';
+  }
+
+  Instance.prototype.detailChecklistHTML = function (c) {
+    var cl = (c && c.checklist) || [];
+    var doneN = 0;
+    cl.forEach(function (i) { if (i.done) doneN++; });
+    var pct = cl.length ? Math.round(doneN / cl.length * 100) : 0;
+    var h = '';
+    h += '<div class="mkb-dt-clhead"><span>체크리스트</span><b>' + doneN + '/' + cl.length + '</b></div>';
+    h += '<div class="mkb-dt-bar"><i style="width:' + pct + '%"></i></div>';
+    h += '<div class="mkb-dt-cl">';
+    cl.forEach(function (i) {
+      h += '<button class="mkb-dt-row' + (i.done ? ' is-done' : '') + '" type="button" data-act="dt-ci" data-ci="' + esc(i.id) + '" aria-pressed="' + (i.done ? 'true' : 'false') + '">';
+      h += '<span class="mkb-dt-box" aria-hidden="true">✓</span>';
+      h += '<span class="mkb-dt-txt">' + esc(i.text) + '</span>';
+      h += '</button>';
+    });
+    h += '</div>';
+    return h;
+  };
+
+  Instance.prototype.detailHTML = function () {
+    var c = this.detailCard();
+    if (!c) return '';
+    var due = this.dueInfo(c);
+    var lab = this.labelOf(c.label);
+    var cl = c.checklist || [];
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-dt-head" data-noauto="1">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-dt-head">카드 상세</h3>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody">';
+    h += '<div class="mkb-dt-title">' + esc(c.title || '제목 없음') + '</div>';
+    /* 칩 줄 — 라벨(있을 때) · 마감(있을 때) · 지금 칸 · 원격(원격 카드일 때) */
+    var chips = '';
+    if (lab) chips += '<span class="mkb-dt-chip mkb-dt-chip--' + lab.color + '">' + esc(lab.text) + '</span>';
+    if (due) {
+      var dcls = 'mkb-dt-chip';
+      if (c.column === 'done') dcls += ' mkb-dt-chip--ended';
+      else if (due.diff < 0) dcls += ' mkb-dt-chip--over';
+      else dcls += ' mkb-dt-chip--due';
+      chips += '<span class="' + dcls + '" title="' + esc(due.full) + '">' + esc(detailDueText(due, c)) + '</span>';
+    }
+    chips += '<span class="mkb-dt-chip">' + esc(colTitle(c.column)) + '</span>';
+    if (this.isRemoteCard(c)) chips += '<span class="mkb-dt-chip mkb-dt-chip--gray">원격</span>';
+    h += '<div class="mkb-dt-chips">' + chips + '</div>';
+    if (c.desc) h += '<div class="mkb-dt-desc">' + esc(c.desc) + '</div>';
+    if (cl.length) h += '<div class="mkb-dt-clblock" id="mkb-dt-clblock">' + this.detailChecklistHTML(c) + '</div>';
+    h += '<p class="mkb-datenote">' + this.cardNoteHTML(c) + '</p>';
+    h += '</div>';
+    h += '<div class="mkb-sheetfoot">';
+    h += '<button class="mkb-btn mkb-btn--danger" type="button" data-act="dt-del">삭제</button>';
+    h += '<button class="mkb-btn" type="button" data-act="dt-dup">복제</button>';
+    h += '<span class="mkb-spacer"></span>';
+    h += '<button class="mkb-btn mkb-btn--primary" type="button" data-act="dt-edit">수정</button>';
+    h += '</div></div>';
+    return h;
+  };
+
+  /** 시트 안 체크리스트만 다시 그린다 — 스크롤·시트가 툭 내려가지 않게 통째로 다시 그리지 않는다. */
+  Instance.prototype.refreshDetailChecklist = function () {
+    var c = this.detailCard();
+    var box = this.$('#mkb-dt-clblock');
+    if (!c || !box) return;
+    box.innerHTML = this.detailChecklistHTML(c);
+  };
+
+  /** 상세 팝업에서 항목을 누르면 완료/미완료를 바꾸고 **바로 저장**한다. */
+  Instance.prototype.toggleDetailCheck = function (ciId) {
+    var c = this.detailCard();
+    if (!c) return false;
+    var cl = c.checklist || [], hit = null;
+    for (var i = 0; i < cl.length; i++) if (cl[i].id === ciId) hit = cl[i];
+    if (!hit) return false;
+    hit.done = !hit.done;
+    c.updatedAt = nowISO();
+    this.saveData({ type: 'check', id: c.id });
+    this.renderAll();               // 카드의 ☑ n/m · 진행 바 · 목록 · 맨 위 진행률
+    this.refreshDetailChecklist();  // 시트 안 체크 표시 · n/m · 진행 바
+    return true;
+  };
+
+  Instance.prototype.openEditor = function (id, column) {
+    var isNew = !(id && this.card(id));
+    var c = isNew ? {
+      id: null, column: column || 'todo', title: '', desc: '', label: null,
+      due: null, checklist: []
+    } : clone(this.card(id));
+    this.draft = { isNew: isNew, card: c, checklist: c.checklist ? clone(c.checklist) : [] };
+    this._composingTitle = false;
+    this.showSheet(this.editorHTML(), 'editor');
+  };
+
+  Instance.prototype.editorHTML = function () {
+    var d = this.draft;
+    var c = d.card;
+    var labels = this.labels();
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-sheet-title">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-sheet-title">' + (d.isNew ? '새 카드' : '카드 수정') + '</h3>';
+    /* v1.17.2 — 키보드가 올라와 아래 '저장'이 가려도 머리줄에서 저장할 수 있게 하나 더 둔다. */
+    h += '<button class="mkb-btn mkb-btn--sm mkb-btn--primary" type="button" data-act="sheet-save">저장</button>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody">';
+    h += '<label class="mkb-field"><span class="mkb-flabel">제목</span>';
+    h += '<input class="mkb-input" id="mkb-f-title" type="text" maxlength="160" placeholder="무엇을 할까요?" data-autofocus value="' + esc(c.title) + '"></label>';
+    h += '<label class="mkb-field"><span class="mkb-flabel">설명 <span style="font-weight:600;color:var(--mkb-dim2)">(선택)</span></span>';
+    h += '<textarea class="mkb-textarea" id="mkb-f-desc" rows="2" maxlength="1200" placeholder="메모">' + esc(c.desc) + '</textarea></label>';
+    h += '<div class="mkb-field"><span class="mkb-flabel">칸</span><div class="mkb-chiprow" id="mkb-f-cols">';
+    COLUMNS.forEach(function (col) {
+      h += '<button class="mkb-pick' + (c.column === col.id ? ' is-on' : '') + '" type="button" data-act="fcol" data-col="' + col.id + '">' + esc(col.title) + '</button>';
+    });
+    h += '</div></div>';
+    h += '<div class="mkb-field"><span class="mkb-flabel">마감일</span><div class="mkb-daterow">';
+    h += '<input class="mkb-input" id="mkb-f-due" type="date" value="' + esc(c.due || '') + '">';
+    h += '<button class="mkb-mini" type="button" data-act="due-today">오늘</button>';
+    h += '<button class="mkb-mini" type="button" data-act="due-clear">지우기</button>';
+    h += '</div></div>';
+    h += '<p class="mkb-datenote">' + this.dateNoteHTML() + '</p>';
+    h += '<div class="mkb-field"><div class="mkb-flabelrow"><span class="mkb-flabel">라벨</span>';
+    h += '<button class="mkb-mini mkb-mini--tiny" type="button" data-act="flabel-manage">편집</button></div>';
+    h += '<div class="mkb-chiprow" id="mkb-f-labels">';
+    h += '<button class="mkb-pick' + (!c.label ? ' is-on' : '') + '" type="button" data-act="flabel" data-label="">없음</button>';
+    labels.forEach(function (l) {
+      h += '<button class="mkb-pick' + (c.label === l.id ? ' is-on' : '') + '" type="button" data-act="flabel" data-label="' + esc(l.id) + '">' +
+        '<span class="mkb-dot mkb-dot--' + l.color + '"></span>' + esc(l.text) + '</button>';
+    });
+    h += '</div></div>';
+    h += '<div class="mkb-field"><div class="mkb-flabelrow"><span class="mkb-flabel">체크리스트</span><span class="mkb-clcount" id="mkb-cl-count">' + this.clCountText() + '</span></div>';
+    h += '<div class="mkb-cllist" id="mkb-cllist">' + this.checklistHTML() + '</div>';
+    /* v1.17.2 — 엔터 없이도 넣을 수 있게 눈에 보이는 '추가' 버튼을 붙인다. */
+    h += '<div class="mkb-clnew"><input class="mkb-input" id="mkb-f-new" type="text" maxlength="200" placeholder="+ 세부 항목 입력" autocomplete="off" enterkeyhint="done">';
+    h += '<button class="mkb-btn mkb-btn--sm" type="button" data-act="ci-add">추가</button></div>';
+    h += '</div>';
+    h += '</div>';
+    h += '<div class="mkb-sheetfoot">';
+    if (!d.isNew) {
+      h += '<button class="mkb-btn mkb-btn--danger" type="button" data-act="sheet-del">삭제</button>';
+      h += '<button class="mkb-btn mkb-btn--ghost" type="button" data-act="sheet-dup">복제</button>';
+    }
+    h += '<span class="mkb-spacer"></span>';
+    h += '<button class="mkb-btn" type="button" data-act="sheet-close">취소</button>';
+    h += '<button class="mkb-btn mkb-btn--primary" type="button" data-act="sheet-save">저장</button>';
+    h += '</div></div>';
+    return h;
+  };
+
+  /** 자동 기록 줄 — v1.18.1 부터 상세 팝업과 수정 시트가 같은 글자를 쓴다. */
+  Instance.prototype.cardNoteHTML = function (c) {
+    if (!c || !c.createdAt) return '';
+    var s = '만든 날 ' + fmtYMD(c.createdAt);
+    if (c.completedAt) s += ' · 끝낸 날 ' + fmtYMD(c.completedAt);
+    var days = dayDiff(new Date(c.createdAt), new Date());
+    if (days > 0) s += ' · ' + days + '일째';
+    s += ' · 이 기록은 자동입니다';
+    return s;
+  };
+
+  Instance.prototype.dateNoteHTML = function () {
+    if (!this.draft) return '';
+    if (this.draft.isNew) return '만든 날은 저장할 때 자동으로 기록됩니다.';
+    return this.cardNoteHTML(this.draft.card);
+  };
+
+  Instance.prototype.clCountText = function () {
+    var it = this.draft ? this.draft.checklist : [];
+    var n = 0;
+    it.forEach(function (i) { if (i.done) n++; });
+    return it.length ? n + '/' + it.length : '없음';
+  };
+  Instance.prototype.checklistItemHTML = function (i) {
+    var h = '<div class="mkb-clitem' + (i.done ? ' is-done' : '') + '" data-ci="' + esc(i.id) + '">';
+    h += '<button class="mkb-check' + (i.done ? ' is-on' : '') + '" type="button" data-act="ci-toggle" data-ci="' + esc(i.id) + '" aria-pressed="' + (i.done ? 'true' : 'false') + '" aria-label="항목 완료">✓</button>';
+    h += '<input class="mkb-cltext" type="text" maxlength="200" data-ci="' + esc(i.id) + '" value="' + esc(i.text) + '" aria-label="세부 항목">';
+    h += '<button class="mkb-cldel" type="button" data-act="ci-del" data-ci="' + esc(i.id) + '" aria-label="항목 삭제">✕</button>';
+    h += '</div>';
+    return h;
+  };
+  Instance.prototype.checklistHTML = function () {
+    var it = (this.draft && this.draft.checklist) || [];
+    if (!it.length) return '<p class="mkb-fnote" id="mkb-cl-empty">세부 항목을 넣으면 카드에 진행률이 표시됩니다.</p>';
+    var h = '';
+    var self = this;
+    it.forEach(function (i) { h += self.checklistItemHTML(i); });
+    return h;
+  };
+
+  /**
+   * v1.17.2 — #mkb-f-new 에 쳐 둔 글자를 체크리스트에 넣는다.
+   * 엔터를 누르지 않고 '저장'을 눌러도 항목이 사라지지 않게, 저장·blur·'추가' 버튼이 **한 번만** 커밋한다
+   * (커밋하면 입력칸을 비우므로 같은 글이 두 번 들어가지 않는다).
+   */
+  Instance.prototype.commitPendingChecklist = function () {
+    if (!this.draft) return false;
+    var input = this.$('#mkb-f-new');
+    if (!input) return false;
+    var text = String(input.value || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!text) { input.value = ''; return false; }
+    var item = { id: uid('i'), text: text, done: false };
+    this.draft.checklist.push(item);
+    input.value = '';
+    input.classList.remove('is-error');
+    /* 목록을 통째로 다시 그리지 않고 줄 하나만 덧붙인다 — 누르려던 체크 동그라미를 잃지 않게. */
+    var list = this.$('#mkb-cllist');
+    if (list) {
+      if (list.querySelector('#mkb-cl-empty')) list.innerHTML = this.checklistItemHTML(item);
+      else list.insertAdjacentHTML('beforeend', this.checklistItemHTML(item));
+    }
+    var cnt = this.$('#mkb-cl-count');
+    if (cnt) cnt.textContent = this.clCountText();
+    return true;
+  };
+
+  Instance.prototype.addChecklistItem = function () {
+    if (!this.draft) return false;
+    var now = Date.now();
+    if (this._addGuard && now - this._addGuard < 120) return false;   // 터치: pointerup+click 중복
+    this._addGuard = now;
+    var input = this.$('#mkb-f-new');
+    if (!input) return false;
+    if (!String(input.value || '').trim()) {
+      input.classList.add('is-error');
+      try { input.focus({ preventScroll: true }); } catch (e) {}
+      this.toast('세부 항목을 적어 주세요');
+      return false;
+    }
+    var ok = this.commitPendingChecklist();
+    try { input.focus({ preventScroll: true }); } catch (e) {}
+    return ok;
+  };
+
+  Instance.prototype.refreshChecklist = function () {
+    var list = this.$('#mkb-cllist');
+    if (list) list.innerHTML = this.checklistHTML();
+    var cnt = this.$('#mkb-cl-count');
+    if (cnt) cnt.textContent = this.clCountText();
+  };
+
+  Instance.prototype.readEditorFields = function () {
+    var d = this.draft;
+    if (!d) return;
+    var t = this.$('#mkb-f-title');
+    var de = this.$('#mkb-f-desc');
+    var du = this.$('#mkb-f-due');
+    if (t) {
+      var v = String(t.value == null ? '' : t.value);
+      /* 한글 조합 중에는 입력칸 값이 잠깐 비어 보일 수 있다 — 그때는 input·compositionupdate 로
+         모아 둔 제목을 지키고, 조합이 끝나면 다시 입력칸 값으로 맞춘다. */
+      if (v || !this._composingTitle) d.card.title = v;
+    }
+    if (de) d.card.desc = de.value;
+    if (du) d.card.due = parseISO(du.value) ? du.value : null;
+  };
+
+  Instance.prototype.saveEditor = function () {
+    var d = this.draft;
+    if (!d) return false;
+    var now = Date.now();
+    if (this._saveGuard && now - this._saveGuard < 120) return false;   // 터치: pointerup+click·머리줄+하단 중복
+    this._saveGuard = now;
+    this.commitPendingChecklist();     // 엔터 없이 쳐 둔 세부 항목
+    this.readEditorFields();
+    var title = String(d.card.title || '').replace(/\s+/g, ' ').trim();
+    if (!title) {
+      var tEl = this.$('#mkb-f-title');
+      if (tEl) { tEl.classList.add('is-error'); try { tEl.focus(); } catch (e) {} }
+      this.toast('제목을 적어 주세요 — 저장하지 않았습니다');
+      return false;
+    }
+    var saved;
+    if (d.isNew) {
+      saved = this.newCard({
+        title: title, desc: d.card.desc, column: d.card.column, label: d.card.label,
+        due: d.card.due, checklist: d.checklist
+      });
+    } else {
+      saved = this.updateCard(d.card.id, {
+        title: title, desc: d.card.desc, column: d.card.column, label: d.card.label,
+        due: d.card.due, checklist: d.checklist
+      });
+    }
+    this.closeSheet();
+    if (saved) {
+      /* 저장 직후 저장소 되읽기에서 실패했으면 saveData 가 이미 '저장에 실패했습니다' 토스트를 띄웠다. */
+      if (!this.storeFailing) this.toast('“' + (saved.title || title) + '” 카드를 저장했습니다');
+    } else {
+      this.toast('저장하지 못했습니다 — 다시 시도해 주세요');
+    }
+    return !!saved;
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     4-2. 라벨 관리 (v1.17.2) — 라벨은 보드 데이터(data.labels)에 있고 사용자가 직접 만든다
+     ⋯ → 라벨 관리, 또는 카드 편집 시트의 라벨 줄 '편집'
+     ══════════════════════════════════════════════════════════════ */
+  Instance.prototype.suggestLabelColor = function () {
+    var used = {}, list = this.labels();
+    list.forEach(function (l) { used[l.color] = true; });
+    for (var i = 0; i < LABEL_COLORS.length; i++) if (!used[LABEL_COLORS[i]]) return LABEL_COLORS[i];
+    return LABEL_COLORS[list.length % LABEL_COLORS.length];
+  };
+
+  Instance.prototype.paletteHTML = function (lid, cur) {
+    var h = '';
+    LABEL_COLORS.forEach(function (c) {
+      h += '<button class="mkb-swatch mkb-dot--' + c + (c === cur ? ' is-on' : '') + '" type="button" ' +
+        'data-act="lab-setcolor" data-lid="' + esc(lid) + '" data-color="' + c + '" ' +
+        'aria-label="' + c + ' 색" aria-pressed="' + (c === cur ? 'true' : 'false') + '"></button>';
+    });
+    return h;
+  };
+
+  Instance.prototype.labelsBodyHTML = function () {
+    var self = this;
+    var list = this.labels();
+    var h = '';
+    if (!list.length) h += '<p class="mkb-fnote">라벨이 없습니다. 아래에서 만들어 보세요.</p>';
+    list.forEach(function (l) {
+      var n = self.data.cards.filter(function (c) { return c.label === l.id; }).length;
+      h += '<div class="mkb-labrow" data-lid="' + esc(l.id) + '">';
+      h += '<button class="mkb-labd mkb-dot--' + l.color + '" type="button" data-act="lab-color" data-lid="' + esc(l.id) + '" aria-label="' + esc(l.text) + ' 색 바꾸기" title="색 바꾸기"></button>';
+      h += '<input class="mkb-input mkb-labname" type="text" maxlength="' + LABEL_MAX + '" data-lid="' + esc(l.id) + '" value="' + esc(l.text) + '" aria-label="라벨 이름" enterkeyhint="done">';
+      h += '<span class="mkb-labn" title="이 라벨을 쓰는 카드">' + n + '</span>';
+      h += '<button class="mkb-cldel" type="button" data-act="lab-del" data-lid="' + esc(l.id) + '" aria-label="' + esc(l.text) + ' 라벨 지우기">✕</button>';
+      h += '</div>';
+      if (self.labPalFor === l.id) h += '<div class="mkb-palette is-open">' + self.paletteHTML(l.id, l.color) + '</div>';
+    });
+    return h;
+  };
+
+  Instance.prototype.labelsHTML = function () {
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-lab-title" data-noauto="1">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-lab-title">라벨 관리</h3>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody">';
+    h += '<p class="mkb-fnote">만든 라벨은 카드 편집·위 필터 칩·목록 보기에 함께 나옵니다. 이름은 ' + LABEL_MAX + '자까지.</p>';
+    h += '<div class="mkb-lablist" id="mkb-lablist">' + this.labelsBodyHTML() + '</div>';
+    h += '<div class="mkb-labnew">';
+    h += '<span class="mkb-flabel">새 라벨</span>';
+    h += '<div class="mkb-labnewrow">';
+    h += '<input class="mkb-input" id="mkb-lab-new" type="text" maxlength="' + LABEL_MAX + '" placeholder="예: 독서" autocomplete="off" enterkeyhint="done">';
+    h += '<button class="mkb-btn mkb-btn--primary mkb-btn--sm" type="button" data-act="lab-add">추가</button>';
+    h += '</div>';
+    h += '<div class="mkb-palette is-open" id="mkb-lab-pal">' + this.paletteHTML('', labelColor(this.labNewColor)) + '</div>';
+    h += '</div>';
+    h += '</div>';
+    h += '<div class="mkb-sheetfoot"><span class="mkb-spacer"></span>';
+    h += '<button class="mkb-btn mkb-btn--primary" type="button" data-act="lab-done">완료</button></div>';
+    h += '</div>';
+    return h;
+  };
+
+  Instance.prototype.openLabels = function (back) {
+    this.labelsBack = back || null;
+    this.labPalFor = null;
+    this.labNewColor = this.suggestLabelColor();
+    this.showSheet(this.labelsHTML(), 'labels');
+  };
+  Instance.prototype.closeLabels = function () {
+    var back = this.labelsBack;
+    this.labelsBack = null;
+    this.labPalFor = null;
+    if (back === 'editor' && this.draft) { this.showSheet(this.editorHTML(), 'editor'); return; }
+    this.closeSheet();
+  };
+  Instance.prototype.refreshLabels = function () {
+    var box = this.$('#mkb-lablist');
+    if (box) box.innerHTML = this.labelsBodyHTML();
+    var pal = this.$('#mkb-lab-pal');
+    if (pal) pal.innerHTML = this.paletteHTML('', labelColor(this.labNewColor));
+  };
+  /* 라벨이 바뀌면 뒤에 깔린 화면(필터 칩·보드·목록)도 같이 다시 그린다. */
+  Instance.prototype.redrawAfterLabels = function () {
+    this.renderChips();
+    this.renderBoard();
+    this.renderList();
+  };
+
+  Instance.prototype.addLabel = function () {
+    var inp = this.$('#mkb-lab-new');
+    var text = String(inp ? inp.value : '').replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+    if (!text) {
+      if (inp) { inp.classList.add('is-error'); try { inp.focus(); } catch (e) {} }
+      this.toast('라벨 이름을 적어 주세요');
+      return false;
+    }
+    if (this.labelNameTaken(text, null)) {
+      if (inp) { inp.classList.add('is-error'); try { inp.focus(); } catch (e) {} }
+      this.toast('같은 이름의 라벨이 있습니다');
+      return false;
+    }
+    var lab = { id: uid('l'), text: text, color: labelColor(this.labNewColor) };
+    this.labels().push(lab);
+    this.labNewColor = this.suggestLabelColor();
+    if (inp) { inp.value = ''; inp.classList.remove('is-error'); }
+    this.saveData({ type: 'label-add', id: lab.id });
+    this.refreshLabels();
+    this.redrawAfterLabels();
+    if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) {} }
+    this.toast('“' + lab.text + '” 라벨을 만들었습니다');
+    return true;
+  };
+
+  Instance.prototype.renameLabel = function (id, value, quiet) {
+    var l = labelIn(this.labels(), id);
+    if (!l) return false;
+    var text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim().slice(0, LABEL_MAX);
+    if (!text || text === l.text) {
+      if (!text) this.revertLabelRow(l);
+      void quiet;
+      return false;
+    }
+    if (this.labelNameTaken(text, id)) {
+      this.toast('같은 이름의 라벨이 있습니다');
+      this.revertLabelRow(l);
+      return false;
+    }
+    l.text = text;
+    this.saveData({ type: 'label-rename', id: id });
+    this.refreshLabels();
+    this.redrawAfterLabels();
+    return true;
+  };
+  Instance.prototype.revertLabelRow = function (l) {
+    var row = this.$('.mkb-labname[data-lid="' + l.id + '"]');
+    if (row) { row.value = l.text; row.classList.remove('is-error'); }
+  };
+
+  Instance.prototype.setLabelColor = function (id, color) {
+    if (!id) { this.labNewColor = labelColor(color); this.refreshLabels(); return false; }
+    var l = labelIn(this.labels(), id);
+    if (!l) return false;
+    color = labelColor(color);
+    if (l.color === color) return false;
+    l.color = color;
+    this.saveData({ type: 'label-color', id: id });
+    this.refreshLabels();
+    this.redrawAfterLabels();
+    return true;
+  };
+
+  Instance.prototype.deleteLabel = function (id) {
+    var self = this;
+    var l = labelIn(this.labels(), id);
+    if (!l) return;
+    var n = this.data.cards.filter(function (c) { return c.label === id; }).length;
+    this.confirm({
+      title: '라벨 지우기',
+      text: '“' + l.text + '” 라벨을 지웁니다.' + (n ? ' 이 라벨을 쓰던 카드 ' + n + '개에서는 라벨만 떨어집니다.' : '') + ' 카드는 그대로 남습니다.',
+      ok: '지우기'
+    }, function () {
+      self.data.labels = self.labels().filter(function (x) { return x.id !== id; });
+      self.data.cards.forEach(function (c) { if (c.label === id) c.label = null; });
+      if (self.draft && self.draft.card && self.draft.card.label === id) self.draft.card.label = null;
+      if (self.label === id) { self.label = 'all'; self.data.ui.label = 'all'; }
+      self.labPalFor = null;
+      self.saveData({ type: 'label-delete', id: id });
+      self.renderAll();
+      self.openLabels(self.labelsBack);      // 확인창이 시트를 덮었으니 라벨 관리로 돌아온다
+      self.toast('라벨을 지웠습니다' + (n ? ' — 카드 ' + n + '개에서 뗐습니다' : ''));
+    });
+    this._confirmBack = function () { self.openLabels(self.labelsBack); };
+  };
+
+  /** 키보드가 올라오면 그 높이만큼 시트를 줄여 아래 버튼(저장)이 가려지지 않게 한다. */
+  Instance.prototype.fitSheetToViewport = function () {
+    var host = this.$('#mkb-host');
+    if (!host) return;
+    var sheet = host.querySelector('.mkb-sheet');
+    if (!sheet) return;
+    var vv = global.visualViewport;
+    var winH = global.innerHeight || 720;
+    var vh = (vv && vv.height) ? vv.height : winH;
+    var off = (vv && typeof vv.offsetTop === 'number') ? vv.offsetTop : 0;
+    var kb = Math.max(0, Math.round(winH - vh - off));
+    sheet.style.maxHeight = Math.max(180, Math.round(vh - 12)) + 'px';
+    host.style.paddingBottom = (kb > 40 ? kb : 0) + 'px';
+    host.style.paddingTop = '0px';
+  };
+
+  /* ── 메뉴 ───────────────────────────────────── */
+  Instance.prototype.openMenu = function () {
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-menu-title">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-menu-title">보드 메뉴</h3>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody" style="gap:0">';
+    h += '<button class="mkb-menurow" type="button" data-act="m-labels">라벨 관리<small>만들기·이름·색</small></button>';
+    h += '<button class="mkb-menurow" type="button" data-act="m-export">JSON 내보내기<small>파일·복사</small></button>';
+    h += '<button class="mkb-menurow" type="button" data-act="m-import">JSON 가져오기<small>붙여넣기·파일</small></button>';
+    h += '<button class="mkb-menurow" type="button" data-act="m-help">사용법<small>끌기·단축키</small></button>';
+    h += '<button class="mkb-menurow" type="button" data-act="m-seed">예시 카드로 되돌리기</button>';
+    h += '<button class="mkb-menurow is-danger" type="button" data-act="m-clear">모든 카드 지우기</button>';
+    h += '</div></div>';
+    this.showSheet(h, 'menu');
+  };
+
+  Instance.prototype.openExport = function () {
+    var json = this.toJSON();
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-exp-title">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-exp-title">JSON 내보내기</h3>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody">';
+    h += '<p class="mkb-fnote">이 JSON 하나에 보드 전체가 들어 있습니다. 앱에 넣을 때 이 값을 <b>MiniKanban.setData()</b> 로 넘기면 됩니다.</p>';
+    h += '<textarea class="mkb-textarea mkb-export" id="mkb-export-box" readonly>' + esc(json) + '</textarea>';
+    h += '</div>';
+    h += '<div class="mkb-sheetfoot"><span class="mkb-spacer"></span>';
+    h += '<button class="mkb-btn" type="button" data-act="exp-copy">복사</button>';
+    h += '<button class="mkb-btn mkb-btn--primary" type="button" data-act="exp-file">파일로 저장</button>';
+    h += '</div></div>';
+    this.showSheet(h, 'export');
+  };
+
+  Instance.prototype.exportFile = function () {
+    var json = this.toJSON();
+    try {
+      var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = doc.createElement('a');
+      a.href = url;
+      a.download = '미니-칸반보드-' + todayISO() + '.json';
+      doc.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { doc.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+      }, 800);
+      this.toast('파일로 내려받았습니다');
+    } catch (e) {
+      this.toast('저장이 막혀 있으면 복사를 눌러 주세요');
+    }
+  };
+
+  Instance.prototype.copyExport = function () {
+    var ta = this.$('#mkb-export-box');
+    if (!ta) return;
+    var self = this;
+    var done = function () { self.toast('JSON을 복사했습니다'); };
+    var fallback = function () {
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        if (doc.execCommand('copy')) done();
+        else self.toast('복사가 막혔습니다. 직접 선택해 복사해 주세요');
+      } catch (e) { self.toast('복사가 막혔습니다. 직접 선택해 복사해 주세요'); }
+    };
+    if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(done, fallback);
+    } else fallback();
+  };
+
+  Instance.prototype.openImport = function () {
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-imp-title">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-imp-title">JSON 가져오기</h3>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody">';
+    h += '<p class="mkb-fnote">내보낸 JSON을 붙여넣거나 파일을 고르세요. 지금 보드는 가져온 내용으로 바뀝니다.</p>';
+    h += '<textarea class="mkb-textarea mkb-export" id="mkb-import-box" placeholder="{ &quot;version&quot;: 1, &quot;cards&quot;: [ … ] }" style="min-height:150px"></textarea>';
+    h += '<div><input type="file" id="mkb-import-file" accept=".json,application/json" style="font-size:11px;color:var(--mkb-dim)"></div>';
+    h += '</div>';
+    h += '<div class="mkb-sheetfoot"><span class="mkb-spacer"></span>';
+    h += '<button class="mkb-btn" type="button" data-act="sheet-close">취소</button>';
+    h += '<button class="mkb-btn mkb-btn--primary" type="button" data-act="imp-run">가져오기</button>';
+    h += '</div></div>';
+    this.showSheet(h, 'import');
+    var self = this;
+    var f = this.$('#mkb-import-file');
+    if (f) {
+      f.addEventListener('change', function () {
+        var file = f.files && f.files[0];
+        if (!file) return;
+        var r = new FileReader();
+        r.onload = function () { self.$('#mkb-import-box').value = String(r.result || ''); };
+        r.readAsText(file, 'utf-8');
+      });
+    }
+  };
+
+  Instance.prototype.runImport = function () {
+    var box = this.$('#mkb-import-box');
+    var text = box ? box.value.trim() : '';
+    if (!text) { this.toast('JSON을 붙여넣어 주세요'); return; }
+    var parsed;
+    try { parsed = JSON.parse(text); } catch (e) { this.toast('JSON 형식이 아닙니다'); return; }
+    if (!parsed || !Array.isArray(parsed.cards)) { this.toast('cards 목록이 없는 JSON입니다'); return; }
+    var self = this;
+    this.confirm({
+      title: '가져오기',
+      text: '지금 보드의 카드 ' + this.data.cards.length + '개를 가져온 ' + parsed.cards.length + '개로 바꿉니다.',
+      ok: '가져오기'
+    }, function () {
+      self.setData(parsed);
+      self.closeSheet();
+      self.toast('가져왔습니다 — 카드 ' + self.data.cards.length + '개');
+    });
+  };
+
+  Instance.prototype.openHelp = function () {
+    var h = '<div class="mkb-sheet" role="dialog" aria-modal="true" aria-labelledby="mkb-help-title">';
+    h += '<div class="mkb-sheethead"><h3 id="mkb-help-title">사용법</h3>';
+    h += '<button class="mkb-icon" type="button" data-act="sheet-close" aria-label="닫기">✕</button></div>';
+    h += '<div class="mkb-sheetbody"><div class="mkb-use">';
+    h += '<div><b>카드 열기</b><span>카드를 한 번 누르면 상세 팝업이 열립니다. 설명·체크리스트·만든 날을 한 번에 보고, 체크리스트는 거기서 바로 체크합니다. 고치려면 아래 <b>수정</b>.</span></div>';
+    h += '<div><b>칸 옮기기</b><span>카드를 길게 눌러 끌거나(데스크톱은 바로 끌기), 카드의 ◀ ▶ 를 누릅니다. 같은 칸 안에서 끌면 순서가 바뀝니다.</span></div>';
+    h += '<div><b>완료</b><span>카드 왼쪽 동그라미를 누르면 완료 칸으로 갑니다. 완료 칸에서 다시 누르면 할 일로 돌아옵니다.</span></div>';
+    h += '<div><b>빠른 추가</b><span>각 칸 맨 아래 “+ 카드”에 제목을 적고 Enter — 계속 적을 수 있습니다.</span></div>';
+    h += '<div><b>체크리스트</b><span>카드 안에 세부 항목을 넣으면 카드에 2/4 같은 진행률이 붙습니다.</span></div>';
+    h += '<div><b>삭제 취소</b><span>삭제하면 아래에 뜨는 “실행 취소”를 누르거나 <span class="mkb-kbd">Ctrl</span>+<span class="mkb-kbd">Z</span>.</span></div>';
+    h += '<div><b>단축키</b><span><span class="mkb-kbd">/</span> 검색 · <span class="mkb-kbd">n</span> 새 카드 · <span class="mkb-kbd">Esc</span> 닫기</span></div>';
+    h += '<div><b>저장</b><span>바꿀 때마다 이 기기의 localStorage에 자동 저장됩니다. 새로고침·앱 재시작에도 그대로 남습니다.</span></div>';
+    h += '</div></div>';
+    h += '<div class="mkb-sheetfoot"><span class="mkb-spacer"></span><button class="mkb-btn mkb-btn--primary" type="button" data-act="sheet-close">알겠습니다</button></div>';
+    h += '</div>';
+    this.showSheet(h, 'help');
+  };
+
+  /* ── 알림 ───────────────────────────────────── */
+  Instance.prototype.toast = function (msg, actionLabel, action) {
+    var self = this;
+    var box = this.$('#mkb-toast');
+    if (!box) return;
+    var h = '<span>' + esc(msg) + '</span>';
+    if (actionLabel) h += '<button type="button" data-act="toast-act">' + esc(actionLabel) + '</button>';
+    box.innerHTML = h;
+    box.hidden = false;
+    this.pendingToastAction = action || null;
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(function () {
+      box.hidden = true;
+      box.innerHTML = '';
+      self.pendingToastAction = null;
+    }, actionLabel ? 8000 : 3600);
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     5. 이벤트
+     ══════════════════════════════════════════════════════════════ */
+  Instance.prototype.onClick = function (e) {
+    var t = e.target;
+    var actEl = t.closest ? t.closest('[data-act]') : null;
+    if (actEl && this.el.contains(actEl)) {
+      var act = actEl.getAttribute('data-act');
+      var handled = this.handleAct(act, actEl, e);
+      if (handled !== false) return;
+    }
+    if (t.closest && t.closest('button')) return;
+    var card = t.closest ? t.closest('.mkb-card') : null;
+    if (card) {
+      if (this.suppressClick) return;
+      /* v1.18.1 — 카드를 누르면 상세 팝업이 먼저(수정 화면으로 바로 들어가지 않는다). */
+      this.openDetail(card.getAttribute('data-id'));
+    }
+  };
+
+  Instance.prototype.handleAct = function (act, el, e) {
+    var id = el.getAttribute('data-id');
+    switch (act) {
+      case 'boards': this.boardListOpen ? this.closeBoardList() : this.openBoardList(el); return;
+      case 'bl-switch': this.openBoardById(id); return;
+      case 'bl-rename': this.startRename(id); return;
+      case 'bl-del': this.confirmDeleteBoard(id); return;
+      case 'bl-new': this.createBoard(); return;
+      case 'bl-rename-save':
+        var nmEl = this.$('#mkb-board-name');
+        this.renameBoard(el.getAttribute('data-id'), nmEl ? nmEl.value : '');
+        return;
+      case 'theme': this.toggleTheme(); return;
+      case 'menu': this.openMenu(); return;
+      case 'view': this.setView(el.getAttribute('data-view')); return;
+      case 'label': this.setLabel(el.getAttribute('data-label')); return;
+      case 'overdue': this.overdueOnly = !this.overdueOnly; this.data.ui.overdue = this.overdueOnly; this.saveUI(); this.renderChips(); this.renderBoard(); this.renderList(); return;
+      case 'collapse': this.toggleCollapse(); return;
+      case 'clearfilter':
+        this.q = ''; this.$('#mkb-q').value = ''; this.label = 'all'; this.overdueOnly = false;
+        this.data.ui.label = 'all'; this.data.ui.overdue = false;
+        this.saveUI(); this.renderChips(); this.renderBoard(); this.renderList(); return;
+      case 'add': this.openEditor(null, el.getAttribute('data-col')); return;
+      case 'open': this.openEditor(id); return;
+      case 'left': this.stepCard(id, -1); return;
+      case 'right': this.stepCard(id, 1); return;
+      case 'toggle': this.toggleDone(id); return;
+      case 'cal-prev': this.shiftMonth(-1); return;
+      case 'cal-next': this.shiftMonth(1); return;
+      case 'cal-today':
+        this.calY = new Date().getFullYear(); this.calM = new Date().getMonth();
+        this.selDate = todayISO(); this.renderCalendar(); return;
+      case 'calview': {
+        var view = el.getAttribute('data-view');
+        this.calCollapsed = (view !== 'cal');
+        this.data.ui.calCollapsed = this.calCollapsed;
+        this.saveUI();
+        this.renderCalendar();
+        if (!this.calCollapsed) {
+          var calEl = this.$('#mkb-cal');
+          try { if (calEl && calEl.scrollIntoView) calEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+        }
+        return;
+      }
+      case 'cal-fold':
+        this.calCollapsed = !this.calCollapsed; this.data.ui.calCollapsed = this.calCollapsed;
+        this.saveUI(); this.renderCalendar(); return;
+      case 'cal-day':
+        var d = el.getAttribute('data-date');
+        this.selDate = this.selDate === d ? null : d;
+        this.renderCalendar(); return;
+      case 'layer-close':
+        if (this.sheetMode === 'labels') { this.closeLabels(); return; }
+        if (this.sheetMode === 'confirm') { this.pendingConfirm = null; this.closeSheet(); }
+        else this.closeSheet();
+        return;
+      case 'sheet-close':
+        if (this.sheetMode === 'labels') { this.closeLabels(); return; }
+        this.closeSheet(); return;
+      case 'sheet-save': return this.runTapAct('sheet-save', el);
+      /* 라벨 관리 */
+      case 'm-labels': this.openLabels(null); return;
+      case 'flabel-manage':
+        if (!this.draft) return;
+        this.commitPendingChecklist();
+        this.readEditorFields();
+        this.openLabels('editor');
+        return;
+      case 'lab-add': return this.runTapAct('lab-add', el);
+      case 'lab-done': this.closeLabels(); return;
+      case 'lab-color':
+        var labRow = el.getAttribute('data-lid');
+        this.labPalFor = (this.labPalFor === labRow) ? null : labRow;
+        this.refreshLabels();
+        return;
+      case 'lab-setcolor':
+        var scId = el.getAttribute('data-lid');
+        if (!scId) { this.setLabelColor(null, el.getAttribute('data-color')); return; }
+        this.labPalFor = null;
+        this.setLabelColor(scId, el.getAttribute('data-color'));
+        return;
+      case 'lab-del': this.deleteLabel(el.getAttribute('data-lid')); return;
+      case 'ci-add': return this.runTapAct('ci-add', el);
+      case 'quick-add': return this.runTapAct('quick-add', el);
+      case 'sheet-del':
+        var self = this;
+        var did = this.draft && this.draft.card.id;
+        this.closeSheet();
+        if (did) this.deleteCard(did);
+        void self;
+        return;
+      case 'dt-ci':
+        this.toggleDetailCheck(el.getAttribute('data-ci'));
+        return;
+      case 'dt-edit':
+        var editId = this.detailId;
+        this.detailId = null;
+        if (editId) this.openEditor(editId);      // 같은 시트 자리를 수정 화면으로 바꾼다
+        return;
+      case 'dt-del':
+        var delId = this.detailId;
+        this.closeSheet();
+        if (delId) this.deleteCard(delId);        // 기존 확인창 → 실행 취소 흐름
+        return;
+      case 'dt-dup':
+        var dupId = this.detailId;
+        this.closeSheet();
+        if (dupId) this.duplicateCard(dupId);
+        return;
+      case 'sheet-dup':
+        var dcid = this.draft && this.draft.card.id;
+        this.closeSheet();
+        if (dcid) this.duplicateCard(dcid);
+        return;
+      case 'fcol':
+        if (!this.draft) return;
+        this.draft.card.column = el.getAttribute('data-col');
+        this.$$('#mkb-f-cols .mkb-pick').forEach(function (b) { b.classList.toggle('is-on', b === el); });
+        return;
+      case 'flabel':
+        if (!this.draft) return;
+        var lv = el.getAttribute('data-label') || null;
+        this.draft.card.label = lv || null;
+        this.$$('#mkb-f-labels .mkb-pick').forEach(function (b) { b.classList.toggle('is-on', b === el); });
+        return;
+      case 'due-today':
+        var due = this.$('#mkb-f-due'); if (due) due.value = todayISO();
+        return;
+      case 'due-clear':
+        var dc = this.$('#mkb-f-due'); if (dc) dc.value = '';
+        return;
+      case 'ci-toggle':
+        if (!this.draft) return;
+        var ci = this.findCI(el.getAttribute('data-ci'));
+        if (ci) ci.done = !ci.done;
+        this.refreshChecklist();
+        return;
+      case 'ci-del':
+        if (!this.draft) return;
+        var cid = el.getAttribute('data-ci');
+        this.draft.checklist = this.draft.checklist.filter(function (x) { return x.id !== cid; });
+        this.refreshChecklist();
+        return;
+      case 'confirm-yes':
+        this._confirmBack = null;
+        var fn = this.pendingConfirm; this.pendingConfirm = null; this.closeSheet();
+        if (fn) fn();
+        return;
+      case 'confirm-no':
+        var backNo = this._confirmBack; this._confirmBack = null;
+        this.pendingConfirm = null; this.closeSheet();
+        if (backNo) backNo();
+        return;
+      case 'm-export': this.openExport(); return;
+      case 'm-import': this.openImport(); return;
+      case 'm-help': this.openHelp(); return;
+      case 'm-seed':
+        var s2 = this;
+        this.confirm({ title: '예시 카드로 되돌리기', text: '지금 보드를 예시 카드로 바꿉니다. 지금 카드는 사라집니다.', ok: '되돌리기' }, function () {
+          s2.setData(sampleData());
+          s2.closeSheet();
+          s2.toast('예시 카드로 되돌렸습니다');
+        });
+        return;
+      case 'm-clear':
+        var s3 = this;
+        this.confirm({ title: '모든 카드 지우기', text: '카드 ' + this.data.cards.length + '개를 모두 지웁니다. 되돌릴 수 없습니다.', ok: '모두 지우기' }, function () {
+          s3.data.cards = [];
+          s3.undoStack = [];
+          s3.saveData({ type: 'clear' });
+          s3.renderAll();
+          s3.closeSheet();
+          s3.toast('모든 카드를 지웠습니다');
+        });
+        return;
+      case 'exp-copy': this.copyExport(); return;
+      case 'exp-file': this.exportFile(); return;
+      case 'imp-run': this.runImport(); return;
+      case 'toast-act':
+        var f2 = this.pendingToastAction;
+        this.pendingToastAction = null;
+        this.$('#mkb-toast').hidden = true;
+        if (f2) f2();
+        return;
+      default: return false;
+    }
+  };
+
+  Instance.prototype.findCI = function (id) {
+    if (!this.draft) return null;
+    for (var i = 0; i < this.draft.checklist.length; i++) if (this.draft.checklist[i].id === id) return this.draft.checklist[i];
+    return null;
+  };
+
+  Instance.prototype.onInput = function (e) {
+    var t = e.target;
+    if (t.id === 'mkb-q') { this.setQuery(t.value); return; }
+    if (t.id === 'mkb-f-new') { t.classList.remove('is-error'); return; }
+    if (t.id === 'mkb-lab-new') { t.classList.remove('is-error'); return; }
+    if (t.id === 'mkb-f-title') {
+      t.classList.remove('is-error');
+      /* readEditorFields 가 나중에 읽지 못하는 경우에도 제목을 잃지 않게 여기서도 계속 모아 둔다. */
+      if (this.draft) this.draft.card.title = String(t.value == null ? '' : t.value);
+      return;
+    }
+    if (t.classList && t.classList.contains('mkb-cltext')) {
+      var ci = this.findCI(t.getAttribute('data-ci'));
+      if (ci) ci.text = t.value;
+    }
+  };
+
+  Instance.prototype.setQuery = function (v) {
+    var self = this;
+    this.q = String(v || '').trim();
+    if (this.qTimer) clearTimeout(this.qTimer);
+    this.qTimer = setTimeout(function () {
+      self.renderChips();
+      self.renderBoard();
+      self.renderList();
+    }, 110);
+  };
+  Instance.prototype.setLabel = function (v) {
+    this.label = (v === 'all' || this.labelOf(v)) ? v : 'all';
+    this.data.ui.label = this.label;
+    this.saveUI();
+    this.renderChips(); this.renderBoard(); this.renderList();
+  };
+  Instance.prototype.setView = function (v) {
+    this.view = v === 'list' ? 'list' : 'board';
+    this.data.ui.view = this.view;
+    this.saveUI();
+    this.renderView();
+    if (this.view === 'list') this.renderList();
+  };
+  Instance.prototype.toggleCollapse = function () {
+    this.collapsed = !this.collapsed;
+    this.data.ui.collapsedDone = this.collapsed;
+    this.saveUI();
+    this.renderChips();
+    this.renderBoard();
+    var q = this.$('#mkb-q');
+    if (q) { q.value = this.q; }
+  };
+  Instance.prototype.shiftMonth = function (d) {
+    var m = this.calM + d, y = this.calY;
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    this.calM = m; this.calY = y;
+    this.selDate = null;
+    this.renderCalendar();
+  };
+
+  /* ── 끌기 ───────────────────────────────────── */
+  /** 터치에서 끌기를 알아보는 거리 — 이만큼 가로로 끌면 바로 시작한다(짧게 눌러 스크롤하는 동작은 건드리지 않는다). */
+  var TOUCH_START_PX = 12;
+  /** 터치에서 세로·대각으로 이만큼 움직이면 스크롤로 본다(끌기 취소). */
+  var TOUCH_SCROLL_PX = 14;
+  /** 누른 채 이만큼 기다리면 어느 방향이든 끌기 시작(가로로 안 끌어도 된다). */
+  var LONGPRESS_MS = 240;
+
+  /** 터치에서 '누른 버튼'이 어긋나도 액션을 잃지 않게 하는 허용 거리 */
+  var TAP_SLOP_PX = 16;
+
+  Instance.prototype.onActDown = function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('[data-act="sheet-save"], [data-act="ci-add"], [data-act="quick-add"], [data-act="lab-add"]');
+    if (!b || !this.el.contains(b)) return;
+    /* 여기가 핵심 — 기본 동작(입력칸 focus 이동 → blur → 키보드 닫힘 → 시트가 내려감)을 막는다. */
+    if (e.cancelable) e.preventDefault();
+    this._tap = {
+      id: (typeof e.pointerId === 'number' ? e.pointerId : null),
+      act: b.getAttribute('data-act'),
+      el: b,
+      x: (typeof e.clientX === 'number' ? e.clientX : 0),
+      y: (typeof e.clientY === 'number' ? e.clientY : 0),
+      t: Date.now()
+    };
+  };
+
+  Instance.prototype.onActUp = function (e) {
+    var tap = this._tap;
+    if (!tap) return;
+    if (tap.id != null && typeof e.pointerId === 'number' && tap.id !== e.pointerId) return;
+    this._tap = null;
+    var dx = (typeof e.clientX === 'number' ? e.clientX : tap.x) - tap.x;
+    var dy = (typeof e.clientY === 'number' ? e.clientY : tap.y) - tap.y;
+    if (Math.sqrt(dx * dx + dy * dy) > TAP_SLOP_PX) return;   // 끌기·스크롤이었다
+    var self = this;
+    /* click 이 정상으로 오는 기기에서는 그 사이에 이미 실행됐다(runTapAct 기록). */
+    setTimeout(function () {
+      if (!self.el || !self.el.__mkb) return;
+      self.runTapAct(tap.act, tap.el, tap.t);
+    }, 240);
+  };
+
+  /**
+   * v1.17.3 — 저장·추가 액션은 click 과 pointerup 두 길로 들어올 수 있다.
+   * 한 번의 누름이 두 번 실행되지 않게 '마지막으로 실행한 시각'을 액션별로 남기고,
+   * since(누르기 시작한 시각) 이후에 이미 실행됐으면 건너뛴다.
+   */
+  Instance.prototype.runTapAct = function (act, el, since) {
+    this._hits = this._hits || {};
+    var last = this._hits[act] || 0;
+    if (since && last >= since) return false;              // 같은 누름을 click 이 먼저 처리했다
+    if (last && Date.now() - last < 300) return false;     // 늦게 도착한 click/pointerup
+    this._hits[act] = Date.now();
+    if (act === 'sheet-save') return this.saveEditor();
+    if (act === 'ci-add') return this.addChecklistItem();
+    if (act === 'quick-add') {
+      var form = (el && el.closest) ? el.closest('.mkb-quick') : null;
+      if (!form) return false;
+      return this.quickAdd(form, form.querySelector('input'));
+    }
+    if (act === 'lab-add') return this.addLabel();   // v1.17.3 — 라벨 관리의 '추가'도 같은 자리(키보드 위)라 같이 막았다
+    return false;
+  };
+
+  /**
+   * v1.17.3 — 입력칸에서 Enter(또는 IME 의 줄바꿈)가 들어왔을 때 항목·카드를 **한 번만** 만든다.
+   * keydown·keypress·keyup·beforeinput·compositionend 중 어느 길로 와도 300ms 잠금과
+   * '만든 뒤 입력칸을 비운다'로 한 번만 들어간다.
+   */
+  Instance.prototype.submitInline = function (kind, el) {
+    if (!el) return false;
+    var now = Date.now();
+    if (this._enterLock && this._enterLock.el === el && now < this._enterLock.until) return false;
+    if (kind === 'cl') {
+      if (!this.draft) return false;
+      var inp = this.$('#mkb-f-new');
+      if (!inp) return false;
+      if (!String(inp.value || '').trim()) return this.addChecklistItem();   // 빈 값이면 기존처럼 안내
+      this._enterLock = { el: el, until: now + 300 };
+      return this.addChecklistItem();
+    }
+    if (kind === 'quick') {
+      var form = (el.closest && el.closest('.mkb-quick')) || el.form || null;
+      if (!form) return false;
+      if (!String(el.value || '').trim()) return false;
+      this._enterLock = { el: el, until: now + 300 };
+      return this.quickAdd(form, el);
+    }
+    return false;
+  };
+
+  Instance.prototype.onPointerDown = function (e) {
+    if (this.drag && !this.drag.started) this.endDrag();   // 남은 상태가 있으면 먼저 털어낸다
+    if (this.drag) return;
+    if (this.layerOpen()) return;
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var card = t.closest('.mkb-card');
+    if (!card) return;
+    if (t.closest('button, input, textarea, select, a, form')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var self = this;
+    if (e.pointerType !== 'mouse') this._touchFocusUntil = Date.now() + 1200;  // v1.18.2 — 손가락 포커스 되돌리기 창
+    var d = {
+      id: card.getAttribute('data-id'),
+      el: card,
+      type: e.pointerType || 'mouse',
+      startX: e.clientX, startY: e.clientY,
+      x: e.clientX, y: e.clientY,
+      started: false,
+      ghost: null,
+      ph: null,
+      targetCol: null,
+      targetIndex: null,
+      timer: null
+    };
+    d.pm = function (ev) { self.onPointerMove(ev); };
+    d.pu = function (ev) { self.onPointerUp(ev); };
+    /* v1.17.1 — pointercancel 은 '놓기'가 아니다. 웹뷰가 터치를 스크롤로 가져가면
+       여기가 불린다. 예전에는 이걸 놓기로 처리해, 시작도 못 한 채 취소되거나
+       엉뚱한 칸으로 카드가 옮겨졌다. 이제는 반드시 **취소**로 끝낸다(상태·고스트·리스너 정리). */
+    d.pc = function (ev) { self.onPointerCancel(ev); };
+    this.drag = d;
+    global.addEventListener('pointermove', d.pm, { passive: false });
+    global.addEventListener('pointerup', d.pu);
+    global.addEventListener('pointercancel', d.pc);
+    if (d.type !== 'mouse') {
+      d.timer = setTimeout(function () {
+        if (self.drag === d && !d.started) self.startDrag(d);
+      }, LONGPRESS_MS);
+    }
+  };
+
+  Instance.prototype.onPointerMove = function (e) {
+    var d = this.drag;
+    if (!d) return;
+    if (!d.started) {
+      var dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (d.type === 'mouse') {
+        if (dist > 5) this.startDrag(d);
+        else return;
+      } else {
+        /* v1.17.1 — 손가락이 **가로로** 먼저 나아가면 그 자리에서 바로 끌기를 시작한다.
+           (3칸 보드에서 카드는 옆 칸으로 옮기는 것이므로 '가로 = 옮기기, 세로 = 스크롤'이 자연스럽다.
+           예전에는 무조건 240ms 를 기다려야 했고 그 전에 8px 만 흔들려도 취소돼
+           실제 폰에서는 끌기가 거의 시작되지 않았다.) */
+        if (adx > TOUCH_START_PX && adx > ady * 1.15) this.startDrag(d);
+        else if (dist > TOUCH_SCROLL_PX) { this.cancelDrag(); return; }
+        else return;
+      }
+      d.x = e.clientX; d.y = e.clientY;
+    }
+    d.x = e.clientX; d.y = e.clientY;
+    if (e.cancelable) e.preventDefault();
+    this.moveDrag(e.clientX, e.clientY);
+  };
+
+  Instance.prototype.onPointerCancel = function () {
+    if (!this.drag) return;
+    this.cancelDrag();
+  };
+
+  Instance.prototype.onPointerUp = function (e) {
+    var d = this.drag;
+    if (!d) return;
+    if (!d.started) { this.cancelDrag(); return; }
+    var col = d.targetCol, idx = d.targetIndex, id = d.id;
+    var self = this;
+    this.endDrag();
+    this.suppressClick = true;
+    setTimeout(function () { self.suppressClick = false; }, 320);
+    if (col) this.moveCard(id, col, idx == null ? 9999 : idx, { type: 'move', id: id });
+    void e;
+  };
+
+  Instance.prototype.startDrag = function (d) {
+    if (!d || d.started) return;
+    if (d.timer) { clearTimeout(d.timer); d.timer = null; }
+    var r = d.el.getBoundingClientRect();
+    d.started = true;
+    d.offsetX = d.x - r.left;
+    d.offsetY = d.y - r.top;
+    d.w = r.width;
+    d.h = r.height;
+    var ghost = d.el.cloneNode(true);
+    ghost.className = d.el.className.replace('is-dragging', '') + ' mkb-ghost';
+    ghost.style.width = r.width + 'px';
+    ghost.style.height = 'auto';
+    ghost.style.left = r.left + 'px';
+    ghost.style.top = r.top + 'px';
+    ghost.removeAttribute('tabindex');
+    ghost.setAttribute('aria-hidden', 'true');
+    this.el.appendChild(ghost);
+    d.ghost = ghost;
+    d.ph = doc.createElement('div');
+    d.ph.className = 'mkb-ph';
+    d.ph.style.height = r.height + 'px';
+    var wrap = d.el.parentNode;
+    wrap.insertBefore(d.ph, d.el);
+    d.el.classList.add('is-dragging');
+    this.el.classList.add('mkb-dragging');
+    try { if (global.navigator && navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    this.moveDrag(d.x, d.y);
+  };
+
+  Instance.prototype.moveDrag = function (x, y) {
+    var d = this.drag;
+    if (!d || !d.started) return;
+    d.ghost.style.left = (x - d.offsetX) + 'px';
+    d.ghost.style.top = (y - d.offsetY) + 'px';
+    var hit = doc.elementFromPoint(x, y);
+    var colEl = hit && hit.closest ? hit.closest('.mkb-col') : null;
+    if (!colEl) colEl = this.nearestCol(x);
+    if (!colEl) return;
+    var wrap = colEl.querySelector('.mkb-cards');
+    if (!wrap) return;
+    var cards = Array.prototype.slice.call(wrap.querySelectorAll('.mkb-card'));
+    var index = cards.length;
+    for (var i = 0; i < cards.length; i++) {
+      var r = cards[i].getBoundingClientRect();
+      if (y < r.top + r.height / 2) { index = i; break; }
+    }
+    var ref = cards[index] || null;
+    if (ref) wrap.insertBefore(d.ph, ref);
+    else wrap.appendChild(d.ph);
+    d.targetCol = colEl.getAttribute('data-col');
+    d.targetIndex = index;
+    this.$$('.mkb-col.is-over').forEach(function (c) { if (c !== colEl) c.classList.remove('is-over'); });
+    colEl.classList.add('is-over');
+    var vh = global.innerHeight || 800;
+    if (y < 78) global.scrollBy(0, -14);
+    else if (y > vh - 74) global.scrollBy(0, 14);
+  };
+
+  Instance.prototype.nearestCol = function (x) {
+    var cols = this.$$('.mkb-col');
+    var best = null, bestD = 1e9;
+    cols.forEach(function (c) {
+      var r = c.getBoundingClientRect();
+      var d = Math.abs((r.left + r.right) / 2 - x);
+      if (d < bestD) { bestD = d; best = c; }
+    });
+    return best;
+  };
+
+  Instance.prototype.endDrag = function () {
+    var d = this.drag;
+    this.drag = null;
+    if (d) {
+      if (d.timer) clearTimeout(d.timer);
+      if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+      if (d.ph && d.ph.parentNode) d.ph.parentNode.removeChild(d.ph);
+      if (d.el) d.el.classList.remove('is-dragging');
+      global.removeEventListener('pointermove', d.pm);
+      global.removeEventListener('pointerup', d.pu);
+      global.removeEventListener('pointercancel', d.pc);
+    }
+    this.el.classList.remove('mkb-dragging');
+    this.$$('.mkb-col.is-over').forEach(function (c) { c.classList.remove('is-over'); });
+  };
+
+  Instance.prototype.cancelDrag = function () {
+    var wasStarted = this.drag && this.drag.started;
+    this.endDrag();
+    if (wasStarted) this.renderAll();
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     6. 바깥에 내놓는 API
+     ══════════════════════════════════════════════════════════════ */
+  var current = null;
+
+  function mount(el, options) {
+    if (!el) return null;
+    if (el.__mkb) return el.__mkb;
+    var inst = new Instance(el, options || {});
+    el.__mkb = inst;
+    current = inst;
+    return inst;
+  }
+
+  global.MiniKanban = {
+    version: '1.0.0',
+    mount: mount,
+    getData: function () { return current ? current.getData() : null; },
+    setData: function (json) { return current ? current.setData(json) : null; },
+    onChange: function (cb) { return current ? current.onChange(cb) : function () {}; },
+    setTheme: function (t) { if (current) current.setTheme(t); },
+    toJSON: function (pretty) { return current ? current.toJSON(pretty) : '{}'; },
+    loadJSON: function (text) { return current ? current.loadJSON(text) : null; },
+    openEditor: function (id, col) { if (current) current.openEditor(id, col); },
+    openBoardList: function (anchor) { if (current) current.openBoardList(anchor); },
+    boards: function () { return current ? current.boardList.map(function (b) { return { id: b.id, title: b.title }; }) : []; },
+    switchBoard: function (id) { if (current) current.openBoardById(id); },
+    instance: function () { return current; }
+  };
+
+  /* ══════════════════════════════════════════════════════════════
+     6.5 원격 카드 (v1.18.0) — 앱이 받아 온 JSON 한 덩어리를 보드에 병합한다.
+     앱(MainActivity)이 https://…/vibe-note/data/kanban/remote.json 을 받아
+     MkbRemote.apply(글) 로 넘긴다. 받는 일은 앱이, 병합은 이 화면이 한다.
+     규칙은 짧게 셋:
+       · 같은 id — 제목·메모·라벨·(원격이 바꾼) 마감일만 갱신한다. 열(column)과 체크는
+         손대지 않는다 → 사용자가 옮긴 열·완료가 다음 동기화에서 되돌아가지 않는다.
+       · 새 id — 원격의 col(todo/doing/done, 없으면 todo)로 새 카드를 맨 끝에 넣는다.
+       · 파일에서 빠진 id — 카드도 지운다. 다만 사용자가 앱에서 지운 id 는 '지운 id'에
+         남겨 파일에 다시 나타나도 되살아나지 않게 한다.
+     ══════════════════════════════════════════════════════════════ */
+  // @js-begin:remote
+  var REMOTE_KEY = 'mkb-remote-v1';     // { ids:[…], deleted:[…], due:{id:'YYYY-MM-DD'} }
+  var REMOTE_LABEL = 'remote';          // 원격 카드 라벨 id — 화면에는 '원격'
+
+  /** 원격 동기화 표시(같은 저장소·같은 키 공간) — 없거나 깨졌으면 빈 값으로 시작한다. */
+  Instance.prototype.remoteState = function () {
+    var st = { ids: [], deleted: [], due: {} }, raw = null;
+    try { raw = this.storage.get(REMOTE_KEY); } catch (e) { raw = null; }
+    if (typeof raw === 'string' && raw) {
+      try {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (Array.isArray(o.ids)) st.ids = o.ids.filter(function (x) { return typeof x === 'string' && x; });
+          if (Array.isArray(o.deleted)) st.deleted = o.deleted.filter(function (x) { return typeof x === 'string' && x; });
+          if (o.due && typeof o.due === 'object') st.due = o.due;
+        }
+      } catch (e) {}
+    }
+    return st;
+  };
+
+  /** 원격 카드의 라벨 글자 → 보드 라벨 id. 같은 글자가 있으면 그걸 쓰고, 없으면 '원격' 하나를 만든다. */
+  function remoteLabelIn(data, text) {
+    if (typeof text !== 'string' || !text.trim()) return null;
+    var t = text.trim().slice(0, LABEL_MAX || 12);
+    var labels = (data && data.labels) || [];
+    for (var i = 0; i < labels.length; i++) if (labels[i].text === t) return labels[i].id;
+    if (labelIn(labels, REMOTE_LABEL)) return REMOTE_LABEL;   // 이미 만들어 둔 '원격'
+    if (labels.length >= LABEL_MAX) return null;               // 라벨이 꽉 찼으면 라벨 없이
+    labels.push({ id: REMOTE_LABEL, text: t, color: 'gray' });
+    return REMOTE_LABEL;
+  }
+
+  /**
+   * 보드 data 에 원격 msg 를 병합한다(화면·저장 없음 — 순수 병합).
+   * st 는 remoteState() 가 돌려준 표시. 돌려주는 값: { changed, st }.
+   */
+  function mergeRemote(data, msg, st) {
+    if (!data || !Array.isArray(data.cards)) return { changed: false, st: st };
+    if (!msg || !Array.isArray(msg.cards)) return { changed: false, st: st };
+    if (!st || typeof st !== 'object') st = { ids: [], deleted: [], due: {} };
+    if (!Array.isArray(st.ids)) st.ids = [];
+    if (!Array.isArray(st.deleted)) st.deleted = [];
+    if (!st.due || typeof st.due !== 'object') st.due = {};
+
+    var cards = data.cards, byId = {}, changed = false, i;
+    for (i = 0; i < cards.length; i++) byId[cards[i].id] = cards[i];
+
+    var prevIds = st.ids.slice(0), fileIds = {}, list = [];
+
+    /* 1) 파일에 있는 id 전부(지운 id 포함) — 사용자가 지웠는지 판단하려면 먼저 알아야 한다. */
+    for (i = 0; i < msg.cards.length; i++) {
+      var rc = msg.cards[i];
+      if (!rc || typeof rc !== 'object') continue;
+      var rid = typeof rc.id === 'string' ? rc.id.trim() : '';
+      if (!rid) continue;
+      fileIds[rid] = true;
+    }
+
+    /* 2) 앱에서 지운 원격 카드 — 파일에 아직 있으면 '지운 id'로 남긴다(다음에도 안 살아나게). */
+    for (i = 0; i < prevIds.length; i++) {
+      var pid = prevIds[i];
+      if (fileIds[pid] && !byId[pid] && st.deleted.indexOf(pid) < 0) st.deleted.push(pid);
+    }
+
+    /* 3) 실제로 넣을 카드 — '지운 id'는 건너뛰고 같은 id 는 한 번만. */
+    for (i = 0; i < msg.cards.length; i++) {
+      var rx = msg.cards[i];
+      if (!rx || typeof rx !== 'object') continue;
+      var xid = typeof rx.id === 'string' ? rx.id.trim() : '';
+      if (!xid || st.deleted.indexOf(xid) >= 0) continue;   // 앱에서 지운 카드 — 되살리지 않는다
+      var dup = false;
+      for (var j = 0; j < list.length; j++) if (list[j].id.trim() === xid) { dup = true; break; }
+      if (!dup) list.push(rx);
+    }
+
+    st.ids = [];
+    for (i = 0; i < list.length; i++) {
+      var r = list[i];
+      var id = r.id.trim();
+      var col = COL_IDS.indexOf(r.col) >= 0 ? r.col : 'todo';
+      var title = typeof r.title === 'string' ? r.title.slice(0, 160) : '';
+      var note = typeof r.note === 'string' ? r.note.slice(0, 1200) : '';
+      var due = parseISO(r.due) ? r.due : null;
+      var lab = remoteLabelIn(data, r.label);
+      var c = byId[id], touched = false;
+      if (c) {
+        if (c.title !== title) { c.title = title; touched = true; }
+        if (c.desc !== note) { c.desc = note; touched = true; }
+        if (c.label !== lab) { c.label = lab; touched = true; }
+        /* 마감일은 원격이 바꾼 경우에만 — 앱에서 고친 날짜를 덮지 않는다 */
+        var wasDue = st.due[id] == null ? '' : String(st.due[id]);
+        if (wasDue !== (due == null ? '' : due) && c.due !== due) { c.due = due; touched = true; }
+        if (touched) { c.updatedAt = nowISO(); changed = true; }
+      } else {
+        var iso = nowISO();
+        cards.push({
+          id: id, column: col, title: title, desc: note, label: lab, due: due,
+          done: col === 'done', order: 1000000 + cards.length, checklist: [], owner: null,
+          createdAt: iso, completedAt: col === 'done' ? iso : null, updatedAt: iso
+        });
+        changed = true;
+      }
+      st.due[id] = due == null ? '' : due;
+      st.ids.push(id);
+    }
+
+    /* 파일에서 빠진 id — 카드도 지운다(사용자가 옮겨 둔 카드라도 파일이 빠지면 지운다). */
+    for (i = 0; i < prevIds.length; i++) {
+      var gid = prevIds[i];
+      if (fileIds[gid]) continue;
+      var gc = byId[gid];
+      if (gc) {
+        var at = cards.indexOf(gc);
+        if (at >= 0) { cards.splice(at, 1); changed = true; }
+      }
+      delete st.due[gid];
+    }
+    if (st.deleted.length > 200) st.deleted = st.deleted.slice(st.deleted.length - 200);
+    if (changed) reindex(data);
+    return { changed: changed, st: st };
+  }
+
+  /** 받아 온 글(JSON)을 지금 보드에 병합한다. 보드가 아직 없으면 false(부르는 쪽이 미뤄 다시 부른다). */
+  Instance.prototype.applyRemote = function (text) {
+    if (!this.ready || !this.data) return false;
+    var msg = null;
+    try { msg = (typeof text === 'string') ? JSON.parse(text) : text; } catch (e) { return false; }
+    if (!msg || !Array.isArray(msg.cards)) return false;
+    var res = mergeRemote(this.data, msg, this.remoteState());
+    try { this.storage.set(REMOTE_KEY, JSON.stringify(res.st)); } catch (e) {}
+    if (!res.changed) return true;
+    this.renderAll();
+    this.saveData({ type: 'remote' });
+    return true;
+  };
+
+  /* 앱이 화면보다 먼저 부를 수 있다 — 보드가 설 때까지 조금씩 기다렸다가 한 번만 병합한다.
+     편집 창(카드 고치기)이 열려 있으면 미룬다 — 치던 글을 뺏지 않는다. */
+  var remotePending = null;
+  function remoteFlush(tries) {
+    tries = tries || 0;
+    var inst = current, busy = !inst || !inst.ready || inst.sheetMode;
+    if (!busy) {
+      var layer = null;
+      try { layer = inst.$('#mkb-layer'); } catch (e) { layer = null; }
+      if (layer && layer.hidden === false) busy = true;
+    }
+    if (busy) {
+      if (tries < 40 && global.setTimeout) {
+        global.setTimeout(function () { remoteFlush(tries + 1); }, 250);
+      }
+      return false;      // 받아 둔 글은 그대로 — 다음에 다시
+    }
+    if (remotePending == null) return true;
+    try { if (!inst.applyRemote(remotePending)) return false; } catch (e) { return false; }
+    remotePending = null;
+    return true;
+  }
+  function remoteApply(text) {
+    remotePending = (typeof text === 'string') ? text : JSON.stringify(text == null ? null : text);
+    return remoteFlush(0);
+  }
+  global.MkbRemote = {
+    apply: remoteApply,
+    flush: function () { return remoteFlush(0); },
+    merge: mergeRemote,
+    _proto: Instance.prototype
+  };
+  // @js-end:remote
+
+  /**
+   * v1.17.1 — v1.17.0 은 보드를 화면의 localStorage 에 남겼다(앱 저장소가 아니라).
+   * 앱 저장소로 옮기되 **한 번만** 하고, 이미 앱 저장소에 값이 있으면 덮어쓰지 않는다.
+   * 표시는 앱 저장소의 mkb-migrated-v1171 에 남는다(두 번 돌지 않는다).
+   */
+  function migrateLocalToApp(store) {
+    try {
+      if (store.get('mkb-migrated-v1171') === '1') return;
+      var ls = global.localStorage;
+      if (!ls) { store.set('mkb-migrated-v1171', '1'); return; }
+      var moved = 0;
+      for (var i = 0; i < ls.length; i++) {
+        var k = ls.key(i);
+        if (!k || k.indexOf('mkb-') !== 0) continue;
+        var v = ls.getItem(k);
+        if (v == null) continue;
+        var now = null;
+        try { now = store.get(k); } catch (e) { now = null; }
+        if (!now) { store.set(k, v); moved++; }
+      }
+      store.set('mkb-migrated-v1171', '1');
+      void moved;
+    } catch (e) {}
+  }
+
+  /* 자동 마운트 — <div id="mkb-root"> 하나면 붙는다.
+     data-mkb-manual="1" 이면 직접 mount() 할 때까지 기다린다. */
+  function autoMount() {
+    var el = doc.getElementById('mkb-root');
+    if (!el || el.getAttribute('data-mkb-manual') === '1') return;
+    var opts = {};
+    try {
+      if (String(global.location.hash || '').indexOf('app') >= 0) {
+        // v1.17.1 — 앱 탭에서는 달력을 머리줄의 [달력|목록] 으로 연다(접힘이 기본).
+        // v1.17.2 — 앱 탭에서는 **달력을 아예 두지 않는다**(달력은 일정 탭에 있다). 아래 달력 섹션도,
+        //           머리줄의 [달력|목록] 칩도 그리지 않는다. 보드/목록 전환은 검색칸 옆 [보드|목록] 하나다.
+        opts.calendar = false;
+        opts.summary = false;
+        opts.appMode = true;
+      }
+    } catch (e) {}
+    /* v1.17.1 — 앱 안에서는 저장을 **앱 저장소**(window.AndroidStore, 키 k:<이름>)로 보낸다.
+       화면(WebView)의 localStorage 는 앱을 지우면 함께 사라지고, 앱의 백업·복원에도 잡히지 않는다.
+       브리지가 없으면(브라우저에서 그냥 열었을 때) 지금처럼 localStorage 를 쓴다. */
+    var appStore = null;
+    try {
+      var AS = global.AndroidStore;
+      if (AS && typeof AS.getString === 'function' && typeof AS.setString === 'function') {
+        appStore = {
+          get: function (k) { try { return AS.getString(k); } catch (e) { return null; } },
+          set: function (k, v) { try { AS.setString(k, (v == null ? '' : v)); } catch (e) {} },
+          remove: function (k) { try { AS.remove(k); } catch (e) {} }
+        };
+      }
+    } catch (e) { appStore = null; }
+    if (appStore) {
+      opts.storage = appStore;
+      migrateLocalToApp(appStore);   // v1.17.0 의 localStorage 보드를 한 번만 옮긴다
+    }
+
+    var attr = el.getAttribute('data-mkb-options');
+    if (attr) { try { opts = JSON.parse(attr) || {}; } catch (e) { opts = {}; } }
+    if (el.hasAttribute('data-mkb-automount')) {
+      doc.documentElement.classList.add('mkb-solo');
+      if (doc.body) doc.body.style.margin = '0';
+    }
+    mount(el, opts);
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', autoMount);
+  else autoMount();
+
+})(window, document);
+</script>
 <script id="app-js">
 (function () {
   "use strict";
@@ -1018,23 +4924,55 @@
     setRaw(K_THEME, next);
   });
 
-  /* ══ 탭 ══════════════════════════════════════ */
+  /* ══ 탭 ══════════════════════════════════════
+     앱(버딕트)과 같은 다섯 자리 — 칸반 · 일정 · 브리핑 · 맵 · 판단.
+     앱은 이 화면을 일정 탭에 받아 쓰므로, 처음 열 때는 **일정**을 보여야 한다
+     (앱의 ADAPT_JS 가 .tabs 를 숨기고 #pane-schedule 만 남긴다). */
+  var TABS = ["kanban", "schedule", "brief", "map", "judge"];
   function setTab(t) {
-    S.tab = (t === "memo" || t === "brief") ? t : "schedule";
-    var s = S.tab === "schedule", b = S.tab === "brief", m = S.tab === "memo";
-    if ($.paneS) $.paneS.hidden = !s;
-    if ($.paneB) $.paneB.hidden = !b;
-    if ($.paneM) $.paneM.hidden = !m;
-    if ($.tabS) $.tabS.className = "tab" + (s ? " on" : "");
-    if ($.tabB) $.tabB.className = "tab" + (b ? " on" : "");
-    if ($.tabM) $.tabM.className = "tab" + (m ? " on" : "");
-    if (b && S.briefCalOpen) renderBriefCal();
-    if (b) refreshAuto();
-    if (m && narrowScreen() && $.memoEditor && $.memoEditor.hidden) openMemo(null);
+    if (TABS.indexOf(t) < 0) t = "schedule";
+    S.tab = t;
+    TABS.forEach(function (k) {
+      var p = id("pane-" + k);
+      if (p) p.hidden = (k !== t);
+      var b = id("tab-" + k);
+      if (b) b.className = "tab" + (k === t ? " on" : "");
+    });
+    if (t === "brief") {
+      if (S.briefCalOpen) renderBriefCal();
+      refreshAuto();
+    }
+    if (t === "kanban") mountKanban();
+    if (t === "judge") renderJudge();
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
-  on($.tabS, "click", function () { setTab("schedule"); });
-  on($.tabB, "click", function () { setTab("brief"); });
-  on($.tabM, "click", function () { setTab("memo"); });
+  TABS.forEach(function (k) {
+    on(id("tab-" + k), "click", function () { setTab(k); });
+  });
+
+  /* ══ 칸반 — 앱의 칸반 화면(assets/kanban.html)을 그대로 얹는다 ══
+     처음 칸반 칸을 열 때 한 번만 붙인다(그 전에는 무게 0).
+     저장은 이 기기 localStorage("mkb-board-v1") — 앱에서는 앱 저장소를 쓴다. */
+  var kanbanUp = false, kanbanRemoteAsked = false;
+  function mountKanban() {
+    if (kanbanUp) return;
+    var el = id("mkb-root");
+    if (!el || !window.MiniKanban) return;
+    try {
+      window.MiniKanban.mount(el, { appMode: true, title: "칸반", summary: false });
+      kanbanUp = true;
+    } catch (e) { return; }
+    /* 하루가 저장소에 넣어 둔 원격 카드(data/kanban/remote.json) — 앱과 같은 규칙으로 병합 */
+    if (kanbanRemoteAsked) return;
+    kanbanRemoteAsked = true;
+    try {
+      fetch("data/kanban/remote.json", { cache: "no-store" }).then(function (r) {
+        return r && r.ok ? r.text() : null;
+      }).then(function (txt) {
+        if (txt && window.MkbRemote) window.MkbRemote.apply(txt);
+      }).catch(function () {});
+    } catch (e) {}
+  }
 
   /* ══ 달력 그리기 ═════════════════════════════ */
   function paintCal(o) {
@@ -2001,6 +5939,41 @@
     renderAll();
   });
 
+  /* ══ 판단 일지 — 기준·결정을 남긴 날만 모아 본다 ══ */
+  function renderJudge() {
+    var box = id("judge-log");
+    if (!box) return;
+    clear(box);
+    var keys = Object.keys(DB.entries).filter(function (k) {
+      var r = DB.entries[k];
+      return r && (list(r.rules).length || list(r.decided).length);
+    }).sort().reverse();
+    var cnt = id("judge-count");
+    if (cnt) {
+      cnt.textContent = String(keys.length);
+      cnt.className = "count" + (keys.length ? "" : " zero");
+    }
+    if (!keys.length) {
+      box.appendChild(E("p", "jempty",
+        "아직 남긴 판단이 없습니다. 일정 탭의 날짜 기록에 '내가 세운 기준'이나 '결정한 것'을 적으면 여기 모입니다."));
+      return;
+    }
+    keys.forEach(function (k) {
+      var r = DB.entries[k];
+      var rules = list(r.rules), dec = list(r.decided);
+      var row = btn("jrow", "");
+      row.setAttribute("aria-label", labelOf(k) + " 기록 열기");
+      row.appendChild(E("div", "jd", labelOf(k)));
+      rules.concat(dec).slice(0, 2).forEach(function (it) {
+        if (it && it.t) row.appendChild(E("div", "jt", it.t));
+      });
+      row.appendChild(E("div", "jn",
+        "기준 " + rules.length + " · 결정 " + dec.length));
+      on(row, "click", function () { setTab("schedule"); pickScheduleDate(k); });
+      box.appendChild(row);
+    });
+  }
+
   /* ══ 그리기 ══════════════════════════════════ */
   function renderAll() {
     renderOpen();
@@ -2009,6 +5982,7 @@
     renderBrief();
     renderBriefCal();
     renderMemos();
+    renderJudge();
     renderNotice();
     setTab(S.tab);
   }
@@ -2017,6 +5991,12 @@
   seedBriefOnce();
   migrateMemos();
   renderAll();
+
+  /* 앱(안드로이드 WebView) 안에서는 늘 일정 칸부터 — 앱이 이 파일을 '일정 탭'으로 쓴다.
+     앱의 ADAPT_JS 는 브리핑·메모 칸만 숨기므로, 다른 칸이 열려 있으면 그 칸이 그대로 보인다. */
+  try {
+    if (window.VibeNote || window.VibeNoteCalendar || window.AndroidStore) setTab("schedule");
+  } catch (e) {}
 
   /* 자동 갱신 — 열 때 한 번, 다시 화면으로 돌아올 때(30초 지났으면) 한 번.
      실패해도 조용히: 지난번에 받아 둔 것이 그대로 보인다. */
@@ -2028,6 +6008,7 @@
         calClear();
         if (S.tab === "schedule") { renderSchedCal(); renderDay(); }
         if (S.tab === "brief") { renderBrief(); renderBriefCal(); }
+        if (S.tab === "judge") renderJudge();
       }
     });
   } catch (e) {}
