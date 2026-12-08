@@ -1700,6 +1700,12 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
           <input type="time" id="noti-time" value="08:00" aria-label="알림 시각">
           <span class="st off" id="noti-st">꺼짐</span>
         </div>
+        <div class="nrow" style="margin-top:10px">
+          <button class="tool" id="push-on" type="button">이 기기에서 알림 받기</button>
+          <button class="tool" id="push-off" type="button" hidden>이 기기 알림 끄기</button>
+          <span class="st off" id="push-st">이 기기 알림 꺼짐</span>
+        </div>
+        <p class="evnote" id="push-note">'이 기기에서 알림 받기'를 누르고 알림을 허용하면, 화면을 닫아도 서버가 보내는 알림을 받습니다(동기화 로그인 필요).</p>
         <p class="evnote" id="noti-note">이 화면을 열어 둔 동안 그 시각에 '안 끝난 일'을 알려 줍니다.
           화면을 닫아도 오는 정시 알람과 홈 화면 위젯은 안드로이드 앱에서만 됩니다.</p>
       </div>
@@ -6858,6 +6864,126 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
 })();
 </script>
 <script src="vendor/supabase.js"></script>
+<script id="vn-push">
+/* ══════════════════════════════════════════════════════════════
+   웹 푸시(VAPID) — 이 기기 구독.
+   · 알림 권한은 단추를 누를 때만 묻는다.
+   · 구독 JSON 은 vn_push 표에 올린다(RLS: 본인 행만). 동기화 로그인이 필요하다.
+   · 발송은 저장소 밖 send.py 가 VAPID 비밀키로 한다(사이트에는 공개키만).
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var S = { key: null, sub: null, ready: false };
+  function $(i) { return document.getElementById(i); }
+  function st(msg, cls) {
+    var el = $("push-st");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "st" + (cls ? " " + cls : "");
+  }
+  function b64ToU8(base64) {
+    var pad = "=".repeat((4 - (base64.length % 4)) % 4);
+    var s = (base64 + pad).replace(/-/g, "+").replace(/_/g, "/");
+    var raw = atob(s);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function supported() {
+    return ("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window);
+  }
+  function client() { return (window.vnSync && window.vnSync.client) ? window.vnSync.client() : null; }
+  function user() { return (window.vnSync && window.vnSync.user) ? window.vnSync.user() : null; }
+
+  function show(on) {
+    if ($("push-on")) $("push-on").hidden = !!on;
+    if ($("push-off")) $("push-off").hidden = !on;
+    st(on ? "이 기기 알림 켜짐" : "이 기기 알림 꺼짐", on ? "ok" : "off");
+  }
+
+  function refresh() {
+    if (!supported()) { if ($("push-on")) $("push-on").hidden = true; st("이 브라우저는 푸시를 지원하지 않습니다"); return; }
+    navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      S.sub = sub || null;
+      show(!!sub);
+    }, function () { st("서비스워커를 쓰지 못했습니다"); });
+  }
+
+  function saveSub(sub) {
+    var sb = client(), u = user();
+    if (!sb || !u) { st("먼저 '동기화'에서 로그인해 주세요", "err"); return Promise.resolve(false); }
+    var j = sub.toJSON ? sub.toJSON() : sub;
+    var row = {
+      user_id: u.id,
+      endpoint: j.endpoint,
+      p256dh: (j.keys && j.keys.p256dh) || "",
+      auth: (j.keys && j.keys.auth) || "",
+      ua: String(navigator.userAgent || "").slice(0, 200)
+    };
+    return sb.from("vn_push").upsert([row], { onConflict: "user_id,endpoint" }).then(function (r) {
+      if (r.error) { st("구독을 올리지 못했습니다 — " + (r.error.message || "오류"), "err"); return false; }
+      st("이 기기 알림 켜짐", "ok");
+      return true;
+    });
+  }
+
+  function enable() {
+    if (!supported()) { st("이 브라우저는 푸시를 지원하지 않습니다"); return; }
+    if (!user()) { st("먼저 '동기화'에서 로그인해 주세요", "err"); return; }
+    if (!S.key) { st("푸시 설정(공개키)을 불러오지 못했습니다", "err"); return; }
+    st("알림을 허용해 주세요…");
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== "granted") { st("알림이 막혀 있습니다 — 브라우저 설정에서 허용해 주세요", "err"); return; }
+      return navigator.serviceWorker.ready.then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (old) {
+          if (old) return old;
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(S.key) });
+        });
+      });
+    }).then(function (sub) {
+      if (!sub) return;
+      S.sub = sub;
+      show(true);
+      saveSub(sub);
+    }).catch(function (e) {
+      st("구독하지 못했습니다 — " + ((e && (e.message || e.name)) || "오류"), "err");
+    });
+  }
+
+  function disable() {
+    if (!S.sub) { show(false); return; }
+    var sb = client(), u = user();
+    var ep = S.sub.endpoint;
+    S.sub.unsubscribe().then(function () {
+      S.sub = null;
+      show(false);
+      if (sb && u) {
+        sb.from("vn_push").delete().eq("user_id", u.id).eq("endpoint", ep).then(function () {});
+      }
+    }, function () { st("이 기기 알림을 끄지 못했습니다", "err"); });
+  }
+
+  function boot() {
+    if (S.ready) return;
+    S.ready = true;
+    if ($("push-on")) $("push-on").addEventListener("click", enable);
+    if ($("push-off")) $("push-off").addEventListener("click", disable);
+    fetch("sync.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (cfg) {
+      if (cfg && cfg.vapidPublicKey) S.key = String(cfg.vapidPublicKey);
+      refresh();
+    }).catch(function () { refresh(); });
+  }
+
+  window.vnPush = {
+    enable: enable, disable: disable, refresh: refresh,
+    status: function () { return { supported: supported(), sub: !!S.sub, key: !!S.key, user: !!user() }; }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
 <script id="vn-sync">
 /* ══════════════════════════════════════════════════════════════
    기기 간 동기화 — Supabase(무료판) + 이메일/비밀번호 로그인.
@@ -7072,6 +7198,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       if (r.error) { st("로그인하지 못했습니다 — " + (r.error.message || "오류"), "err"); return; }
       S.user = r.data.user;
       ui();
+      try { if (window.vnPush) window.vnPush.refresh(); } catch (e) {}
       st("로그인했습니다 · 맞추는 중…", "ok");
       initialSync();
       subscribe();
@@ -7107,6 +7234,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     S.sb.auth.signOut().then(function () {
       S.user = null;
       ui();
+      try { if (window.vnPush) window.vnPush.refresh(); } catch (e) {}
       st("로그아웃했습니다 — 이 기기 기록은 그대로 있습니다.");
     });
   }
@@ -7155,6 +7283,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   window.vnSync = {
     signIn: signIn, signUp: signUp, signOut: signOut, pull: pull,
     push: pushPending, user: function () { return S.user; },
+    client: function () { return S.sb; },
     debug: function () { return { ready: S.ready, user: S.user && S.user.id, chan: !!S.chan, rt: window.__vnRealtime || null }; }
   };
 

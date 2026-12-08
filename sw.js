@@ -1,5 +1,5 @@
 /* 버딕트 노트 — 오프라인 캐시. 파일을 고치면 CACHE 이름의 숫자를 올린다. */
-var CACHE = "vibe-note-v19";
+var CACHE = "vibe-note-v20";
 var ASSETS = [
   "./",
   "./index.html",
@@ -79,4 +79,33 @@ self.addEventListener("fetch", function (e) {
       });
     })
   );
+});
+
+/* ── 웹 푸시(VAPID) — 서버가 보낸 알림을 화면에 띄운다 ───────── */
+self.addEventListener("push", function (e) {
+  var data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {
+    try { data = { body: e.data ? e.data.text() : "" }; } catch (e2) { data = {}; }
+  }
+  var title = data.title || "버딕트 노트";
+  var body = data.body || "";
+  var opts = {
+    body: body,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    tag: data.tag || "vn-note",
+    data: { url: data.url || "./" }
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  var url = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].url.indexOf(self.registration.scope) === 0) { try { list[i].focus(); } catch (e2) {} return; }
+    }
+    return clients.openWindow(url);
+  }));
 });
