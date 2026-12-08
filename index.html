@@ -6356,7 +6356,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
         }
       }
       if (interim) dictHint("듣는 중… " + interim);
-      else if (DICT.on) dictHint("듣는 중… 말하면 글로 적습니다.");
+      else if (DICT.on) dictHint("듣는 중… 말하면 글로 적습니다. (크롬은 음성 인식을 구글 서버에서 합니다)");
     };
     r.onerror = function (ev) {
       var code = (ev && ev.error) || "";
@@ -6376,7 +6376,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       r.start();
       DICT.on = true;
       dictUi();
-      dictHint("듣는 중… 말하면 글로 적습니다.");
+      dictHint("듣는 중… 말하면 글로 적습니다. (크롬은 음성 인식을 구글 서버에서 합니다)");
     } catch (e) {
       DICT.on = false;
       dictUi();
