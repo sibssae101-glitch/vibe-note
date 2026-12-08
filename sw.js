@@ -1,5 +1,5 @@
-/* 버딕트 — 오프라인 캐시. 파일을 고치면 CACHE 이름의 숫자를 올린다. */
-var CACHE = "vibe-note-v18";
+/* 버딕트 노트 — 오프라인 캐시. 파일을 고치면 CACHE 이름의 숫자를 올린다. */
+var CACHE = "vibe-note-v19";
 var ASSETS = [
   "./",
   "./index.html",
@@ -46,6 +46,25 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
+  /* 화면(index.html·/)은 **네트워크 우선** — 고친 화면이 바로 보이게.
+     인터넷이 없을 때만 저장해 둔 화면으로 연다. */
+  var isDoc = req.mode === "navigate" ||
+    url.pathname === "/vibe-note/" || url.pathname === "/vibe-note/index.html";
+  if (isDoc) {
+    e.respondWith(
+      fetch(req).then(function (res) {
+        if (res && res.status === 200 && res.type === "basic") {
+          var copy = res.clone();
+          caches.open(CACHE).then(function (c) { c.put("./index.html", copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match("./index.html", { ignoreSearch: true });
+      })
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
@@ -56,7 +75,6 @@ self.addEventListener("fetch", function (e) {
         }
         return res;
       }).catch(function () {
-        if (req.mode === "navigate") return caches.match("./index.html");
         return caches.match("./index.html");
       });
     })

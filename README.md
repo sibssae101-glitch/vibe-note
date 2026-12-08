@@ -72,7 +72,8 @@ https://sibssae101-glitch.github.io/vibe-note/
 
 1. `index.html` 을 고친다. (앱의 칸반 화면을 다시 뽑을 때는 `apps/vibe-note/app/src/main/assets/kanban.html` 의
    `<style id="mkb-style">`·`<script id="mkb-script">` 를 그대로 옮긴다 — 손으로 고치지 않는다.)
-2. 오프라인 캐시를 새로 받게 `sw.js` 의 `vibe-note-v18` 숫자를 올린다.
+2. 오프라인 캐시를 새로 받게 `sw.js` 의 `vibe-note-v19` 숫자를 올린다.
+   (화면 파일은 **네트워크 우선**이라 고치면 바로 보이지만, 캐시 이름은 그래도 올려 둔다 — 예전 사본이 남지 않게.)
 3. `main` 에 올리면 1~2분 뒤 GitHub Pages 에 반영된다. 이미 한 번 열어 본 사람은
    서비스 워커가 이전 화면을 캐시에 들고 있어, 다음에 열 때 새로 받아 간다.
 
