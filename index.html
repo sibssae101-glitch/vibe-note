@@ -1477,6 +1477,38 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
   }
   @page{margin:16mm 14mm}
 </style>
+<style id="vn-map-style">
+  /* ── 맵(마인드맵) ────────────────────────────── */
+  .mapbox{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:11px;box-shadow:var(--shadow-sm);
+  }
+  .maptools{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .maptools .mspacer{flex:1 1 0;min-width:0}
+  .maptools .tool{padding:6px 7px;font-size:11px}
+  .maptools .zbtn{padding:5px 8px;font-size:13px;line-height:1}
+  .mapedit{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .mapedit input{
+    flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--text);
+    background:var(--fill);border:1px solid var(--line);border-radius:10px;padding:8px 10px;
+  }
+  .mapwrap{
+    margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+    background:var(--bg-soft);
+  }
+  #map-svg{display:block;width:100%;height:430px;touch-action:none;cursor:grab;user-select:none}
+  #map-svg.panning{cursor:grabbing}
+  #map-svg .medge{fill:none;stroke:var(--line2);stroke-width:1.6}
+  #map-svg .mrect{fill:var(--card);stroke:var(--line2);stroke-width:1.4}
+  #map-svg .mnode.on .mrect{stroke:var(--accent);stroke-width:2.2}
+  #map-svg .mtext{
+    font-family:inherit;font-size:12px;font-weight:700;letter-spacing:-.2px;
+    fill:var(--text);pointer-events:none;
+  }
+  #map-svg .mnode{cursor:pointer}
+  #map-svg .mdot{fill:var(--accent)}
+  .maphint{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--dim2)}
+</style>
 </head>
 <body>
 
@@ -1594,14 +1626,31 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     <p class="foot" id="brief-foot">브리핑은 피클(AI 비서)이 채워 넣고, 이 화면이 자동으로 받아 옵니다.<br>처음 열 때 보이는 예시는 <b>예시</b> 표시가 붙어 있습니다.</p>
   </section>
 
-  <!-- ③ 맵 (앱에서만) -->
+  <!-- ③ 맵 — 웹용 마인드맵(SVG) -->
   <section class="pane" id="pane-map" hidden>
     <section>
-      <h2>맵</h2>
-      <div class="apponly">
-        <p><span class="tag">앱에서만</span><b>맵은 앱에서 열립니다.</b></p>
-        <p>마인드맵을 손가락으로 그리는 화면입니다 — 무한 캔버스, 노드 서식(글자 크기·색), PNG·PDF로 내보내기, 불러오기. 화면을 통째로 그리는 일이라 웹으로 옮기지 않았습니다.</p>
-        <p>안드로이드 앱 버딕트의 네 번째 탭입니다. 웹에서는 판단 탭의 <b>판단 일지</b>에 기준과 결정을 글로 모아 볼 수 있습니다.</p>
+      <h2>맵 <span class="count zero" id="map-count">0</span></h2>
+      <div class="mapbox">
+        <div class="maptools">
+          <button class="tool" id="map-child" type="button">＋ 자식</button>
+          <button class="tool" id="map-sib" type="button">＋ 형제</button>
+          <button class="tool" id="map-rename" type="button">이름</button>
+          <button class="tool" id="map-del" type="button">삭제</button>
+          <span class="mspacer"></span>
+          <button class="tool" id="map-out" type="button" aria-label="축소">－</button>
+          <button class="tool" id="map-in" type="button" aria-label="확대">＋</button>
+          <button class="tool" id="map-fit" type="button">맞춤</button>
+        </div>
+        <div class="mapedit" id="map-edit" hidden>
+          <input type="text" id="map-name" maxlength="40" placeholder="노드 이름">
+          <button class="tool on" id="map-name-save" type="button">저장</button>
+          <button class="tool" id="map-name-cancel" type="button">취소</button>
+        </div>
+        <div class="mapwrap">
+          <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" aria-label="마인드맵"></svg>
+        </div>
+        <p class="maphint" id="map-hint">노드를 눌러 고르고, 끌면 옮겨집니다. 빈 곳을 끌면 화면이 움직이고 ＋·－로 확대·축소합니다.
+          만든 지도는 이 기기 브라우저에만 저장됩니다 — 앱의 지도와는 따로이고, 앱에서 쓰던 지도 파일(.json)은 웹에서 열지 않습니다.</p>
       </div>
     </section>
   </section>
@@ -1644,11 +1693,10 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
         <ul>
           <li><b>성적</b> — 남긴 판단이 맞았는지 채점해 보는 표</li>
           <li><b>파일</b> — 사진·PDF를 앱에 모아 두고 열기</li>
-          <li><b>맵</b> — 손가락으로 그리는 마인드맵</li>
           <li><b>정시 알람·홈 화면 위젯</b> — 화면을 닫아도 울리는 알람</li>
           <li><b>기기 달력 읽기</b> — 폰 달력(구글 캘린더)의 일정을 그대로 받아오기</li>
         </ul>
-        <p>이 넷은 안드로이드 앱(버딕트 APK)에만 있습니다. 기록·메모·받아쓰기·녹음·칸반·브리핑·복사·공유·PDF·
+        <p>이 셋은 안드로이드 앱(버딕트 APK)에만 있습니다. 기록·메모·받아쓰기·녹음·칸반·브리핑·복사·공유·PDF·
           일정(.ics)은 여기 웹에서도 됩니다.</p>
       </div>
     </section>
@@ -5106,6 +5154,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       refreshAuto();
     }
     if (t === "kanban") mountKanban();
+    if (t === "map") { try { if (window.vnMap) window.vnMap.draw(); } catch (e) {} }
     if (t === "judge") renderJudge();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -6750,6 +6799,285 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       else window.addEventListener("load", run);
     }
   } catch (e) {}
+})();
+</script>
+<script id="vn-map">
+/* ══════════════════════════════════════════════════════════════
+   맵 — 웹용 마인드맵. 앱의 네이티브 마인드맵을 SVG 로 새로 그렸다.
+   되는 것: 노드 추가(자식·형제)·이름·끌어 옮기기·지우기(가지째)·확대·축소·
+            화면 맞춤·localStorage 저장(새로고침 뒤 그대로).
+   앱의 지도 JSON(.json)·PNG·PDF 내보내기는 이 판에 없다.
+   ══════════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var K = "vn-map-v1";
+  var M = { nodes: [], sel: null, scale: 1, tx: 0, ty: 0, drag: null, pan: null, ready: false, fitted: false };
+
+  function $(i) { return document.getElementById(i); }
+  function toast(msg, ms) {
+    var t = $("vn-toast");
+    if (!t) { t = document.createElement("div"); t.id = "vn-toast"; t.className = "vn-toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = String(msg || ""); t.hidden = false;
+    clearTimeout(t._tm); t._tm = setTimeout(function () { t.hidden = true; }, ms || 2200);
+  }
+  function uid() { return "m" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function byId(id) { for (var i = 0; i < M.nodes.length; i++) if (M.nodes[i].id === id) return M.nodes[i]; return null; }
+  function kids(id) { return M.nodes.filter(function (n) { return n.parent === id; }); }
+  function descendants(id, out) {
+    out = out || [];
+    kids(id).forEach(function (k) { out.push(k.id); descendants(k.id, out); });
+    return out;
+  }
+
+  function save() {
+    try { localStorage.setItem(K, JSON.stringify({ v: 1, nodes: M.nodes })); }
+    catch (e) { toast("지도를 저장하지 못했습니다 — 저장 공간을 확인해 주세요", 3500); }
+  }
+  function seed() {
+    M.nodes = [
+      { id: "root", parent: null, text: "내 판단", x: 0, y: 0 },
+      { id: "a", parent: "root", text: "기준", x: 150, y: -62 },
+      { id: "b", parent: "root", text: "결정", x: 150, y: 62 }
+    ];
+    M.sel = "root";
+  }
+
+  function nodeWidth(t) {
+    var n = String(t || "").length;
+    return Math.max(62, Math.min(170, 18 + n * 12));
+  }
+
+  function draw() {
+    var svg = $("map-svg");
+    if (!svg) return;
+    var w = svg.clientWidth || 0, h = svg.clientHeight || 0;
+    /* 숨어 있을 때는 폭이 0 — 처음 보이는 순간 화면에 맞춘다 */
+    if (!M.fitted && w > 10) { M.fitted = true; fit(); return; }
+    if (!w) { w = 340; h = 430; }
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var g = document.createElementNS(NS, "g");
+    g.setAttribute("id", "map-view");
+    g.setAttribute("transform", "translate(" + M.tx + "," + M.ty + ") scale(" + M.scale + ")");
+    svg.appendChild(g);
+
+    /* 연결선 먼저 */
+    M.nodes.forEach(function (n) {
+      if (!n.parent) return;
+      var p = byId(n.parent);
+      if (!p) return;
+      var mx = (p.x + n.x) / 2;
+      var path = document.createElementNS(NS, "path");
+      path.setAttribute("class", "medge");
+      path.setAttribute("d", "M" + p.x + " " + p.y + " C" + mx + " " + p.y + " " + mx + " " + n.y + " " + n.x + " " + n.y);
+      g.appendChild(path);
+    });
+
+    /* 노드 */
+    M.nodes.forEach(function (n) {
+      var nw = nodeWidth(n.text), nh = 34;
+      var grp = document.createElementNS(NS, "g");
+      grp.setAttribute("class", "mnode" + (M.sel === n.id ? " on" : ""));
+      grp.setAttribute("data-id", n.id);
+      grp.setAttribute("transform", "translate(" + (n.x - nw / 2) + "," + (n.y - nh / 2) + ")");
+      var r = document.createElementNS(NS, "rect");
+      r.setAttribute("class", "mrect");
+      r.setAttribute("width", nw); r.setAttribute("height", nh);
+      r.setAttribute("rx", 10); r.setAttribute("ry", 10);
+      grp.appendChild(r);
+      var t = document.createElementNS(NS, "text");
+      t.setAttribute("class", "mtext");
+      t.setAttribute("x", nw / 2); t.setAttribute("y", nh / 2 + 4);
+      t.setAttribute("text-anchor", "middle");
+      t.textContent = String(n.text || "").slice(0, 16);
+      grp.appendChild(t);
+      g.appendChild(grp);
+    });
+
+    var cnt = $("map-count");
+    if (cnt) { cnt.textContent = String(M.nodes.length); cnt.className = "count" + (M.nodes.length ? "" : " zero"); }
+  }
+
+  function select(id) { M.sel = id; draw(); }
+  /* 새로 만든 노드가 화면 밖이면 화면을 맞춰 준다(만들어 놓고 안 보이면 안 되니까) */
+  function ensureVisible(n) {
+    if (!n) return;
+    var svg = $("map-svg");
+    if (!svg) return;
+    var w = svg.clientWidth || 340, h = svg.clientHeight || 430;
+    var pnt = toScreen(n.x, n.y);
+    if (pnt.x < 24 || pnt.x > w - 24 || pnt.y < 24 || pnt.y > h - 24) fit();
+  }
+
+  function addChild(parentId) {
+    var p = byId(parentId) || byId("root");
+    if (!p) return null;
+    var sibs = kids(p.id);
+    var y = p.y;
+    if (sibs.length) y = sibs[sibs.length - 1].y + 62;   /* 이미 있으면 그 아래로 */
+    var n = { id: uid(), parent: p.id, text: "새 노드", x: p.x + 150, y: y };
+    M.nodes.push(n);
+    M.sel = n.id;
+    draw(); save();
+    ensureVisible(n);
+    return n;
+  }
+  function addSibling(id) {
+    var n = byId(id);
+    if (!n || !n.parent) return addChild(id);
+    var p = byId(n.parent);
+    var sibs = kids(p.id);
+    var x = { id: uid(), parent: p.id, text: "새 노드", x: n.x, y: n.y + 62 };
+    M.nodes.push(x);
+    M.sel = x.id;
+    draw(); save();
+    ensureVisible(x);
+    return x;
+  }
+  function delNode(id) {
+    var n = byId(id);
+    if (!n) return;
+    var gone = [id].concat(descendants(id));
+    M.nodes = M.nodes.filter(function (x) { return gone.indexOf(x.id) < 0; });
+    if (!M.nodes.length) seed();
+    M.sel = M.nodes[0].id;
+    draw(); save();
+    toast(gone.length > 1 ? gone.length + "개 노드를 지웠습니다" : "노드를 지웠습니다");
+  }
+  function renameOpen() {
+    var n = byId(M.sel);
+    if (!n) { toast("먼저 노드를 눌러 고르세요"); return; }
+    var ed = $("map-edit"), inp = $("map-name");
+    if (!ed || !inp) return;
+    inp.value = n.text || "";
+    ed.hidden = false;
+    try { inp.focus(); inp.select(); } catch (e) {}
+  }
+  function renameSave() {
+    var n = byId(M.sel), inp = $("map-name");
+    if (!n || !inp) return;
+    var v = String(inp.value || "").replace(/^\s+|\s+$/g, "");
+    if (!v) { toast("이름을 적어 주세요"); return; }
+    n.text = v;
+    $("map-edit").hidden = true;
+    draw(); save();
+  }
+  function zoom(f) {
+    M.scale = Math.max(0.4, Math.min(2.4, M.scale * f));
+    draw();
+  }
+  function fit() {
+    var svg = $("map-svg");
+    if (!svg || !M.nodes.length) return;
+    var w = svg.clientWidth || 340, h = svg.clientHeight || 430;
+    var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+    M.nodes.forEach(function (n) {
+      var hw = nodeWidth(n.text) / 2, hh = 17;
+      minX = Math.min(minX, n.x - hw); maxX = Math.max(maxX, n.x + hw);
+      minY = Math.min(minY, n.y - hh); maxY = Math.max(maxY, n.y + hh);
+    });
+    var sw = Math.max(1, maxX - minX), sh = Math.max(1, maxY - minY);
+    var pad = 26;
+    M.scale = Math.max(0.4, Math.min(1.6, Math.min((w - pad * 2) / sw, (h - pad * 2) / sh)));
+    M.tx = w / 2 - ((minX + maxX) / 2) * M.scale;
+    M.ty = h / 2 - ((minY + maxY) / 2) * M.scale;
+    draw();
+  }
+
+  /* 그리드 좌표 → 화면 좌표 */
+  function toScreen(x, y) { return { x: M.tx + x * M.scale, y: M.ty + y * M.scale }; }
+
+  function init() {
+    var svg = $("map-svg");
+    if (!svg || M.ready) return;
+    M.ready = true;
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { saved = null; }
+    if (saved && saved.nodes && saved.nodes.length) M.nodes = saved.nodes;
+    else seed();
+    if (!byId(M.sel || "")) M.sel = (M.nodes[0] || {}).id || null;
+
+    fit();
+
+    /* 고른 표시만 바꾼다(끄는 도중에 화면을 다시 그리면 잡은 것이 풀린다) */
+    function markSel(id) {
+      M.sel = id;
+      var gs = svg.querySelectorAll(".mnode");
+      for (var i = 0; i < gs.length; i++) {
+        var on = gs[i].getAttribute("data-id") === id;
+        gs[i].setAttribute("class", "mnode" + (on ? " on" : ""));
+      }
+    }
+
+    svg.addEventListener("pointerdown", function (ev) {
+      var gnode = ev.target && ev.target.closest ? ev.target.closest(".mnode") : null;
+      if (gnode) {
+        var id = gnode.getAttribute("data-id");
+        var n = byId(id);
+        if (!n) return;
+        markSel(id);
+        M.drag = { id: id, sx: ev.clientX, sy: ev.clientY, nx: n.x, ny: n.y, moved: false };
+        try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+        try { ev.preventDefault(); } catch (e) {}
+        return;
+      }
+      M.pan = { sx: ev.clientX, sy: ev.clientY, tx: M.tx, ty: M.ty };
+      svg.classList.add("panning");
+      try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+
+    function onMove(ev) {
+      if (M.drag) {
+        var n = byId(M.drag.id);
+        if (!n) return;
+        var dx = (ev.clientX - M.drag.sx) / M.scale;
+        var dy = (ev.clientY - M.drag.sy) / M.scale;
+        if (Math.abs(dx) + Math.abs(dy) > 0.5) M.drag.moved = true;
+        n.x = Math.round(M.drag.nx + dx);
+        n.y = Math.round(M.drag.ny + dy);
+        draw();
+        return;
+      }
+      if (M.pan) {
+        M.tx = M.pan.tx + (ev.clientX - M.pan.sx);
+        M.ty = M.pan.ty + (ev.clientY - M.pan.sy);
+        var view = $("map-view");
+        if (view) view.setAttribute("transform", "translate(" + M.tx + "," + M.ty + ") scale(" + M.scale + ")");
+      }
+    }
+    function endDrag() {
+      if (M.drag) { if (M.drag.moved) save(); M.drag = null; }
+      if (M.pan) { M.pan = null; svg.classList.remove("panning"); }
+    }
+    /* 잡은 것이 화면 밖으로 나가도 놓치지 않게 창에 붙인다 */
+    window.addEventListener("pointermove", onMove, true);
+    window.addEventListener("pointerup", endDrag, true);
+    window.addEventListener("pointercancel", endDrag, true);
+
+    $("map-child").addEventListener("click", function () { if (!M.sel) { toast("먼저 노드를 눌러 고르세요"); return; } addChild(M.sel); });
+    $("map-sib").addEventListener("click", function () { if (!M.sel) { toast("먼저 노드를 눌러 고르세요"); return; } addSibling(M.sel); });
+    $("map-del").addEventListener("click", function () { if (!M.sel) { toast("먼저 노드를 눌러 고르세요"); return; } delNode(M.sel); });
+    $("map-rename").addEventListener("click", renameOpen);
+    $("map-name-save").addEventListener("click", renameSave);
+    $("map-name-cancel").addEventListener("click", function () { $("map-edit").hidden = true; });
+    $("map-name").addEventListener("keydown", function (ev) { if (ev && ev.key === "Enter") { ev.preventDefault(); renameSave(); } });
+    $("map-in").addEventListener("click", function () { zoom(1.2); });
+    $("map-out").addEventListener("click", function () { zoom(1 / 1.2); });
+    $("map-fit").addEventListener("click", fit);
+    window.addEventListener("resize", function () { if (!$("pane-map").hidden) draw(); });
+
+    draw();
+  }
+
+  window.vnMap = {
+    init: init,
+    draw: function () { if (!M.ready) init(); else draw(); },
+    count: function () { return M.nodes.length; },
+    nodes: function () { return M.nodes; },
+    selected: function () { return M.sel; }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();
 </script>
 <div id="print-area" aria-hidden="true"></div>
