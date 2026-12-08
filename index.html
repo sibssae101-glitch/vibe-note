@@ -1712,7 +1712,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     </section>
 
     <section>
-      <h2>동기화 <span class="count zero" id="sync-badge">이 기기만</span></h2>
+      <h2>동기화 <span class="count zero" id="sync-badge">꺼짐</span></h2>
       <div class="synccard" id="sync-card">
         <div class="syncrow" id="sync-out">
           <input type="email" id="sync-email" placeholder="이메일" autocomplete="username" aria-label="동기화 이메일">
@@ -7074,7 +7074,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       (res.data || []).forEach(function (r) { m[r.key] = r.updated_at; });
       setMeta(m);
       st("동기화됨 · " + hhmm(), "ok");
-      badge("동기화", true);
+      badge("켜짐", true);
     });
   }
 
@@ -7122,7 +7122,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
       if (n) setMeta(m);
       if (n) st("다른 기기 기록 " + n + "개를 받았습니다 · " + hhmm(), "ok");
       else st("동기화됨 · " + hhmm(), "ok");
-      badge("동기화", true);
+      badge("켜짐", true);
     });
   }
 
@@ -7182,7 +7182,7 @@ html, body, #mkb-root, .mkb-app, .mkb-app *, .mkb-app *::before, .mkb-app *::aft
     if ($("sync-btns")) $("sync-btns").hidden = on;
     if ($("sync-on")) $("sync-on").hidden = !on;
     if ($("sync-who")) $("sync-who").textContent = on ? ("로그인됨 · " + (S.user.email || "")) : "—";
-    badge(on ? "동기화" : "이 기기만", on);
+    badge(on ? "켜짐" : "꺼짐", on);
     if (!on) st("로그인하지 않으면 지금처럼 이 기기에만 저장됩니다.");
   }
 
