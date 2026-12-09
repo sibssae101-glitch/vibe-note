@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0f1ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1112" media="(prefers-color-scheme: dark)">
+<meta name="description" content="AI로 만든 것, 분야마다 에이전트 하나씩.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="진열대">
+<meta property="og:description" content="AI로 만든 것, 분야마다 에이전트 하나씩.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%23f0f1ee' stroke='%23a1712a' stroke-width='2'/%3E%3Cpath d='M16 6v20M4 16h24' stroke='%23a1712a' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Jua-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<title>진열대</title>
+<style>
+  /* 글꼴은 앱이 넣어 주던 것을 이 폴더 안 파일로 직접 물린다 */
+  @font-face{
+    font-family:"Pretendard";font-weight:100 900;font-style:normal;font-display:swap;
+    src:url("fonts/PretendardVariable.woff2") format("woff2");
+  }
+  @font-face{
+    font-family:"Jua";font-weight:400;font-style:normal;font-display:swap;
+    src:url("fonts/Jua-Regular.woff2") format("woff2");
+  }
+  :root{
+    --wall:#eff1ed;
+    --wall-top:#fafaf6;
+    --plank:#e5e8e1;
+    --plank2:#dbdfd6;
+    --plank-edge:#d3d7cd;
+    --tag-bg:#eef0e9;
+    --glass:#fdfdf9;
+    --glass-2:#f4f5f0;
+    --edge:#d6d9d0;
+    --ink:#1a1c18;
+    --ink2:#555a52;
+    --ink3:#8a8f86;
+    --brass:#a1712a;
+    --brass-soft:rgba(161,113,42,.10);
+    --brass-line:rgba(161,113,42,.42);
+    --sheen:rgba(255,255,255,.75);
+    --shadow:rgba(28,32,26,.12);
+    --title:"Jua","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --num:"Barlow Condensed","Pretendard",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --wall:#0e1112;
+      --wall-top:#161b1c;
+      --plank:#1c2020;
+      --plank2:#151919;
+      --plank-edge:#2a2f2e;
+      --tag-bg:#242828;
+      --glass:#1c2021;
+      --glass-2:#151919;
+      --edge:#2c3230;
+      --ink:#eceee7;
+      --ink2:#a7aca3;
+      --ink3:#767c74;
+      --brass:#dfab5f;
+      --brass-soft:rgba(223,171,95,.13);
+      --brass-line:rgba(223,171,95,.38);
+      --sheen:rgba(255,255,255,.09);
+      --shadow:rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;background:var(--wall)}
+  body{
+    margin:0;min-height:100vh;min-height:100dvh;
+    background:linear-gradient(180deg,var(--wall-top) 0,var(--wall) 300px,var(--wall) 100%);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 0}
+
+  /* 머리 — 간판 */
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px 2px 0}
+  h1{
+    font-family:var(--title);font-weight:400;
+    font-size:34px;line-height:1.1;margin:0;letter-spacing:.005em;
+  }
+  .tagline{margin:9px 0 0;font-size:13px;color:var(--ink2);letter-spacing:-.005em}
+  .stamp{
+    flex:0 0 auto;margin-top:2px;text-align:right;
+    border:1px solid var(--brass-line);border-radius:3px;
+    padding:5px 7px 4px;color:var(--brass);
+    transform:rotate(-2deg);
+  }
+  .stamp b{display:block;font-family:var(--num);font-weight:600;font-size:15px;line-height:1;letter-spacing:.06em}
+  .stamp span{display:block;margin-top:3px;font-size:8.5px;letter-spacing:.16em;opacity:.85}
+
+  /* 선반 머리 */
+  .rail{display:flex;align-items:center;gap:8px;margin:26px 2px 9px}
+  .rail-label{
+    font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--ink3);
+    display:flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .rail-label::before{content:"";width:5px;height:5px;background:var(--brass);transform:rotate(45deg)}
+  .rail-line{flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--brass-line),transparent)}
+  .rail-note{font-size:10.5px;color:var(--ink3);letter-spacing:.02em;white-space:nowrap}
+
+  /* 진열장 */
+  .plank{
+    position:relative;
+    background:linear-gradient(180deg,var(--plank),var(--plank2));
+    border:1px solid var(--plank-edge);
+    border-radius:16px;
+    padding:10px;
+    box-shadow:inset 0 1px 0 var(--sheen),0 18px 30px -26px var(--shadow);
+  }
+  .plank::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(114deg,transparent 34%,var(--sheen) 44%,transparent 55%);
+  }
+  .grid{display:grid;grid-template-columns:1fr;gap:9px;position:relative}
+
+  /* 카드 = 유리 앞에 놓인 물건 한 점 */
+  .item{
+    position:relative;
+    display:flex;gap:12px;align-items:flex-start;
+    padding:11px 12px 13px;
+    text-decoration:none;color:inherit;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));
+    border:1px solid var(--edge);border-radius:11px;
+    box-shadow:inset 0 1px 0 var(--sheen),0 8px 14px -12px var(--shadow);
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  .item::after{
+    content:"";position:absolute;left:-4px;right:-4px;bottom:1px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--brass-line) 18%,var(--brass-line) 82%,transparent);
+    opacity:.9;
+  }
+  .item:active{transform:translateY(1px)}
+  @media (hover:hover){.item:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--sheen),0 14px 20px -14px var(--shadow)}}
+  .item:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+  .cno{
+    position:absolute;top:8px;right:10px;
+    font-family:var(--num);font-weight:600;font-size:11px;line-height:1;
+    letter-spacing:.1em;color:var(--brass);opacity:.55;
+  }
+  .thumb{
+    flex:0 0 76px;width:76px;height:76px;border-radius:8px;
+    display:grid;place-items:center;
+    background:radial-gradient(120% 110% at 26% 0%,var(--glass) 0,var(--plank) 100%);
+    border:1px solid var(--edge);
+    box-shadow:inset 0 0 0 1px var(--sheen);
+    color:var(--ink);
+  }
+  .thumb svg{width:46px;height:46px;display:block}
+
+  .txt{flex:1 1 auto;min-width:0;padding-top:1px}
+  .role{
+    margin:0 0 3px;font-size:9.5px;font-weight:700;line-height:1;
+    letter-spacing:.12em;color:var(--brass);opacity:.9;
+  }
+  .txt h2{margin:0;font-size:16px;line-height:1.25;font-weight:700;letter-spacing:-.015em}
+  .one{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--ink2);letter-spacing:-.005em;word-break:keep-all}
+  .live{
+    display:flex;align-items:center;flex-wrap:wrap;gap:5px;
+    margin:8px 0 0;font-size:10.5px;font-weight:600;letter-spacing:.01em;color:var(--brass);
+  }
+  .live i{
+    width:6px;height:6px;border-radius:50%;background:var(--brass);
+    box-shadow:0 0 0 3px var(--brass-soft);flex:0 0 auto;
+  }
+  .arw{font-size:11px;line-height:1;opacity:.85;transform:translateY(-.5px)}
+
+  /* 카드는 앱으로 가지 않고 그 자리에서 답을 낸다 — '앱 열기'는 작게 옆에 */
+  .item{cursor:pointer}
+  .open{
+    margin-left:auto;padding-left:8px;flex:0 0 auto;
+    font-size:10.5px;font-weight:700;color:var(--brass);
+    text-decoration:none;white-space:nowrap;letter-spacing:.01em;
+  }
+  .open:active{opacity:.55}
+  .item[aria-expanded="true"]{
+    border-color:var(--brass-line);
+    box-shadow:inset 0 1px 0 var(--sheen),0 10px 18px -12px var(--shadow),0 0 0 2px var(--brass-soft);
+  }
+
+  /* 결과판 — 선반 아래에 놓이는 영수증 */
+  .tray{
+    position:relative;margin:10px 0 0;
+    background:linear-gradient(180deg,var(--glass),var(--glass-2));
+    border:1px solid var(--brass-line);border-radius:13px;
+    box-shadow:inset 0 1px 0 var(--sheen),0 14px 24px -20px var(--shadow);
+    animation:tray-in .18s ease both;
+  }
+  .tray[hidden]{display:none}
+  @keyframes tray-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .tray-h{display:flex;align-items:center;gap:7px;padding:12px 14px 0}
+  .tray-h .no{font-family:var(--num);font-weight:600;font-size:10.5px;letter-spacing:.1em;color:var(--brass);opacity:.8;flex:0 0 auto}
+  .tray-h h3{margin:0;font-size:13.5px;font-weight:700;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tray-h .acts{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .tray-h .acts a{font-size:10.5px;font-weight:700;color:var(--brass);text-decoration:none;white-space:nowrap}
+  .tray-h .acts button{
+    font:inherit;font-size:10.5px;font-weight:600;color:var(--ink3);
+    background:none;border:0;padding:3px 0;cursor:pointer;white-space:nowrap;
+  }
+  .tray-b{padding:8px 14px 0;font-size:12.5px;line-height:1.5}
+  .tray-f{margin:0;padding:9px 14px 11px;font-size:10px;line-height:1.6;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .krow{display:flex;align-items:baseline;gap:7px;padding:6px 0;border-top:1px solid var(--plank-edge);min-width:0}
+  .krow:first-child{border-top:0;padding-top:1px}
+  .krow .k{flex:0 0 auto;font-size:11.5px;color:var(--ink2)}
+  .krow .v{flex:0 0 auto;font-family:var(--num);font-weight:600;font-size:16px;line-height:1.1;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .krow .v .u{font-family:var(--sans);font-weight:600;font-size:10px;color:var(--ink3);margin-left:1px}
+  .krow .s{flex:0 0 auto;font-size:10px;color:var(--ink3)}
+  .krow .d{margin-left:auto;min-width:0;text-align:right;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .krow .d.sig{color:var(--brass);font-weight:600}
+  .lead{margin:7px 0 0;font-size:12.5px;font-weight:600;letter-spacing:-.005em}
+  .lead b{font-family:var(--num);font-weight:600;font-size:15px;color:var(--brass);letter-spacing:.02em}
+  .note{margin:5px 0 0;font-size:11px;line-height:1.55;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .q{margin:1px 0 0;padding:2px 0 2px 10px;border-left:2px solid var(--brass-line);font-size:12.5px;line-height:1.6;letter-spacing:-.005em;word-break:keep-all}
+  .ul{list-style:none;margin:1px 0 0;padding:0}
+  .ul li{display:flex;gap:8px;padding:4px 0;font-size:12px;line-height:1.45}
+  .ul li .t{flex:0 0 32px;padding-top:1px;font-size:10.5px;font-weight:700;color:var(--brass);font-variant-numeric:tabular-nums}
+  .ul li .ti{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .ul.todo li .t{flex-basis:10px;color:var(--ink3)}
+  .load,.fail{margin:2px 0 10px;font-size:12.5px;color:var(--ink2)}
+  .fail{color:var(--ink);font-weight:600}
+  .dots::after{content:"…";display:inline-block;width:12px;text-align:left;animation:dots 1.1s steps(3,end) infinite}
+  @keyframes dots{0%{opacity:.15}66%{opacity:1}100%{opacity:.15}}
+  .retry{
+    font:inherit;font-size:11.5px;font-weight:700;color:var(--brass);background:none;
+    border:1px solid var(--brass-line);border-radius:999px;padding:4px 12px;margin-bottom:10px;cursor:pointer;
+  }
+
+  /* 빈 자리 */
+  .item.empty{
+    background:transparent;border:1.5px dashed var(--brass-line);
+    box-shadow:none;align-items:center;
+  }
+  .item.empty::after{display:none}
+  .empty .thumb{
+    background:var(--brass-soft);border:1px dashed var(--brass-line);
+    box-shadow:none;color:var(--brass);
+  }
+  .empty .thumb svg{width:40px;height:40px}
+  .plaque{
+    display:inline-block;margin-bottom:6px;
+    font-size:8.5px;font-weight:600;letter-spacing:.14em;color:var(--brass);
+    border:1px solid var(--brass-line);border-radius:2px;padding:2px 5px;
+  }
+
+  /* 메뉴 탭 — 진열장 위 간판 */
+  .tabs{display:flex;gap:6px;margin:20px 2px 0;border-bottom:1px solid var(--edge);overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{
+    flex:0 0 auto;text-decoration:none;color:var(--ink3);
+    font-size:13px;font-weight:600;letter-spacing:-.005em;
+    padding:9px 12px 10px;border-bottom:2px solid transparent;white-space:nowrap;
+  }
+  .tabs a.on{color:var(--ink);border-bottom-color:var(--brass)}
+
+  .view[hidden]{display:none}
+
+  /* 사람 */
+  .person{align-items:center}
+  .avatar{
+    flex:0 0 52px;width:52px;height:52px;border-radius:50%;
+    display:grid;place-items:center;
+    font-family:var(--title);font-size:22px;color:var(--brass,var(--brass));
+    background:radial-gradient(120% 110% at 26% 0%,var(--glass) 0,var(--plank) 100%);
+    border:1px solid var(--brass-line);box-shadow:inset 0 0 0 1px var(--sheen);
+  }
+  .maker-head{display:flex;gap:13px;align-items:flex-start;padding:16px 4px 2px}
+  .maker-head .avatar{flex:0 0 64px;width:64px;height:64px;font-size:26px}
+  .maker-head h2{margin:0;font-family:var(--title);font-weight:400;font-size:23px;line-height:1.2}
+  .verified{display:flex;display:flex;align-items:center;gap:5px;margin:7px 0 0;font-size:10.5px;font-weight:600;color:var(--brass);letter-spacing:.01em}
+  .verified i{width:6px;height:6px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 3px var(--brass-soft)}
+  .back{display:inline-block;margin:16px 2px 0;font-size:12px;color:var(--ink3);text-decoration:none}
+  .back:active{color:var(--ink)}
+  .fine{margin:10px 3px 0;font-size:10.5px;line-height:1.7;color:var(--ink3)}
+  .mline{display:flex;gap:11px;align-items:center;padding:12px 13px;border-bottom:1px solid var(--plank-edge);text-decoration:none;color:inherit}
+  .mline:last-child{border-bottom:0}
+  .mline b{font-size:14.5px;font-weight:700;letter-spacing:-.01em}
+  .mline span.sm{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px;font-weight:400}
+  .mline .cno{position:static;opacity:.45}
+  .mline .cno:last-child{margin-left:auto}
+
+  /* 아래 작은 글 */
+  footer{margin:22px 3px 0;padding-top:12px;border-top:1px solid var(--edge)}
+  footer p{margin:0;font-size:11px;line-height:1.75;color:var(--ink3);letter-spacing:-.005em}
+  footer p:first-child{color:var(--ink2)}
+
+  @media (min-width:760px){
+    .wrap{padding:28px 24px 0}
+    h1{font-size:40px}
+    .tagline{font-size:14px}
+    .grid{grid-template-columns:1fr 1fr;gap:10px}
+    .empty{grid-column:1 / -1;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:16px 16px 18px}
+    .empty .txt{padding-top:0}
+    .thumb{flex-basis:84px;width:84px;height:84px}
+    .thumb svg{width:50px;height:50px}
+    .txt h2{font-size:17px}
+    .one{font-size:13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .item{transition:none}
+    .item:active,.item:hover{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>진열대</h1>
+      <p class="tagline">AI로 만든 것, 분야마다 에이전트 하나씩.</p>
+    </div>
+    <div class="stamp"><b id="stamp-date">2026.12.09</b><span id="stamp-dow">수요일</span></div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="메뉴">
+    <a href="#shelf" data-view="shelf">앱 진열</a>
+    <a href="#people" data-view="people">사람</a>
+  </nav>
+
+  <div class="view" id="view-shelf">
+  <div class="rail">
+    <span class="rail-label">분야별 에이전트</span>
+    <span class="rail-line"></span>
+    <span class="rail-note">4개 · 눌러 보기</span>
+  </div>
+
+  <section class="plank" aria-label="1호 진열">
+    <div class="grid">
+
+      <article class="item" data-agent="invest" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <span class="cno">NO.01</span>
+        <div class="thumb">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M12 52h42M12 52V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".4"/>
+            <path d="M12 40h42M12 28h42" stroke="currentColor" stroke-width="1" opacity=".14"/>
+            <path d="M16 45l11-11 10 4 14-19" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="27" cy="34" r="2.3" fill="currentColor"/>
+            <circle cx="37" cy="38" r="2.3" fill="currentColor"/>
+            <circle cx="51" cy="19" r="4.4" fill="var(--brass)"/>
+            <circle cx="51" cy="19" r="1.7" fill="var(--glass)"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <p class="role">투자 기록</p>
+          <h2>투자 에이전트</h2>
+          <p class="one">스톡 리밸런싱 · 예측을 적고 채점받는 투자 기록 앱</p>
+          <p class="live"><i></i>12-10 04:54 점수 갱신<a class="open" target="_blank" rel="noopener" href="https://daonwave323-dot.github.io/stock-rebalancing/">앱 열기 <span class="arw">↗</span></a></p>
+        </div>
+      </article>
+
+      <article class="item" data-agent="record" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <span class="cno">NO.02</span>
+        <div class="thumb">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="15" y="9" width="34" height="46" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M22 19h20M22 26h20M22 33h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
+            <path d="M33 44.5l3.2 3.2 6.8-7" stroke="var(--brass)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <p class="role">판단 기록</p>
+          <h2>기록 에이전트</h2>
+          <p class="one">버딕트 노트 · 매일의 판단을 적고 브리핑을 받는 기록장</p>
+          <p class="live"><i></i>12-10 05:26 브리핑 2건<a class="open" target="_blank" rel="noopener" href="https://sibssae101-glitch.github.io/vibe-note/">앱 열기 <span class="arw">↗</span></a></p>
+        </div>
+      </article>
+
+      <article class="item" data-agent="fortune" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <span class="cno">NO.03</span>
+        <div class="thumb">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <path d="M15 52V31a17 17 0 0 1 34 0v21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M11 52h42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M35 22a8.5 8.5 0 1 0 0 15.2 7 7 0 1 1 0-15.2z" fill="var(--brass)"/>
+            <path d="M24.5 20.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="var(--brass)" opacity=".75"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <p class="role">점성술 · 타로</p>
+          <h2>운세 에이전트</h2>
+          <p class="one">별빛 서재 · 점성술과 타로로 오늘을 읽는 곳</p>
+          <p class="live"><i></i>최근 갱신 12-08<a class="open" target="_blank" rel="noopener" href="https://daonwave323-dot.github.io/starlit-room/">앱 열기 <span class="arw">↗</span></a></p>
+        </div>
+      </article>
+
+      <article class="item" data-agent="cafe" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <span class="cno">NO.04</span>
+        <div class="thumb">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="8" y="12" width="36" height="22" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M17 34v8l9-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 20h22M15 27h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>
+            <rect x="26" y="40" width="30" height="15" rx="5" stroke="var(--brass)" stroke-width="2"/>
+            <path d="M33 46h15" stroke="var(--brass)" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <p class="role">투자 커뮤니티</p>
+          <h2>커뮤니티 에이전트</h2>
+          <p class="one">주식 작업소 · 투자 기록을 나누는 카페</p>
+          <p class="live"><i></i>최근 글 12-05 · 멤버 4명<a class="open" target="_blank" rel="noopener" href="https://cafe.naver.com/stockrebalancing">카페 열기 <span class="arw">↗</span></a></p>
+        </div>
+      </article>
+
+      <div class="item empty">
+        <div class="thumb">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="14" y="14" width="36" height="36" rx="7" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5" opacity=".65"/>
+            <path d="M32 24v16M24 32h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="txt">
+          <span class="plaque">빈 자리</span>
+          <h2>다음 에이전트 자리</h2>
+          <p class="one">새 분야가 생기면 여기 섭니다.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="tray" id="tray" hidden aria-live="polite" aria-label="에이전트 답">
+    <div class="tray-h">
+      <span class="no" id="tray-no">NO.01</span>
+      <h3 id="tray-title">투자 에이전트의 답</h3>
+      <span class="acts">
+        <a id="tray-open" href="https://daonwave323-dot.github.io/stock-rebalancing/">앱 열기 ↗</a>
+        <button type="button" id="tray-close">닫기</button>
+      </span>
+    </div>
+    <div class="tray-b" id="tray-body"></div>
+    <p class="tray-f" id="tray-foot"></p>
+  </section>
+  </div>
+
+  <div class="view" id="view-people" hidden>
+    <div class="rail">
+      <span class="rail-label">사람</span>
+      <span class="rail-line"></span>
+      <span class="rail-note">1명 · 확인 표시</span>
+    </div>
+    <section class="plank" aria-label="사람">
+      <div class="grid">
+        <a class="item person" href="#p/verdictjang">
+          <span class="cno">01</span>
+          <div class="avatar">버</div>
+          <div class="txt">
+            <h2>버딕트장</h2>
+            <p class="one">분야마다 에이전트를 하나씩 만드는 사람</p>
+            <p class="live"><i></i>확인됨 · 링크 4개 오늘 열림 <span class="arw">↗</span></p>
+          </div>
+        </a>
+        <div class="item empty">
+          <div class="thumb">
+            <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="25" r="9" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5" opacity=".7"/>
+              <path d="M16 51c0-8.8 7.2-16 16-16s16 7.2 16 16" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5" opacity=".7"/>
+            </svg>
+          </div>
+          <div class="txt">
+            <span class="plaque">빈 자리</span>
+            <h2>내 페이지는 여기</h2>
+            <p class="one">에이전트를 하나 만들면 사람 페이지가 따라 섭니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="fine">확인됨 = 링크가 실제로 열리고, 만든 날짜가 적혀 있음. 숫자 맞추기는 안 한다.</p>
+  </div>
+
+  <div class="view" id="view-maker" hidden>
+    <a class="back" href="#people">← 사람</a>
+    <div class="maker-head">
+      <div class="avatar">버</div>
+      <div>
+        <h2>버딕트장</h2>
+        <p class="one">분야마다 에이전트를 하나씩 만드는 사람</p>
+        <p class="verified"><i></i>확인됨 · 링크 4개 실제로 열림 · 2026.11부터</p>
+      </div>
+    </div>
+    <div class="rail">
+      <span class="rail-label">이 사람의 진열</span>
+      <span class="rail-line"></span>
+      <span class="rail-note">4점</span>
+    </div>
+    <section class="plank" aria-label="버딕트장의 앱">
+      <a class="mline" href="https://daonwave323-dot.github.io/stock-rebalancing/"><span class="cno">01</span><b>투자 에이전트<span class="sm">스톡 리밸런싱 · 12-10 04:54 갱신</span></b><span class="cno">↗</span></a>
+      <a class="mline" href="https://sibssae101-glitch.github.io/vibe-note/"><span class="cno">02</span><b>기록 에이전트<span class="sm">버딕트 노트 · 12-10 05:26 브리핑 2건</span></b><span class="cno">↗</span></a>
+      <a class="mline" href="https://daonwave323-dot.github.io/starlit-room/"><span class="cno">03</span><b>운세 에이전트<span class="sm">별빛 서재 · 최근 갱신 12-08</span></b><span class="cno">↗</span></a>
+      <a class="mline" href="https://cafe.naver.com/stockrebalancing"><span class="cno">04</span><b>커뮤니티 에이전트<span class="sm">주식 작업소 · 최근 글 12-05</span></b><span class="cno">↗</span></a>
+    </section>
+  </div>
+
+  <footer>
+    <p>카드를 누르면 앱으로 가지 않고, 그 자리에서 답이 나온다.</p>
+    <p>심사 없음 — 링크만 있으면 서고, 주간 추천은 나중에.</p>
+    <p>상태 줄은 각 에이전트가 마지막으로 갱신된 기록에서 읽어 적는다.</p>
+    <p>반응·순위는 10건이 넘으면 붙인다.</p>
+  </footer>
+
+</div>
+<script>
+(function(){
+  var views = {
+    shelf: document.getElementById('view-shelf'),
+    people: document.getElementById('view-people'),
+    maker: document.getElementById('view-maker')
+  };
+  var tabs = document.querySelectorAll('#tabs a');
+  function route(){
+    var h = location.hash.replace(/^#/, '');
+    var v = h === 'people' ? 'people' : (h.indexOf('p/') === 0 ? 'maker' : 'shelf');
+    for (var k in views) { if (k === v) { views[k].removeAttribute('hidden'); } else { views[k].setAttribute('hidden', ''); } }
+    Array.prototype.forEach.call(tabs, function(a){
+      var on = (a.getAttribute('data-view') === (v === 'maker' ? 'people' : v));
+      a.className = on ? 'on' : '';
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  route();
+
+  // 간판의 날짜 — 형식은 그대로 두고 오늘로 맞춘다
+  var n = new Date();
+  function two(v){ return (v < 10 ? '0' : '') + v; }
+  document.getElementById('stamp-date').textContent = n.getFullYear() + '.' + two(n.getMonth() + 1) + '.' + two(n.getDate());
+  document.getElementById('stamp-dow').textContent = '일월화수목금토'.charAt(n.getDay()) + '요일';
+
+  /* ------------------------------------------------------------------
+     카드를 누르면 앱으로 가지 않고, 그 자리에서 답을 낸다.
+     답은 각 앱이 공개해 둔 JSON에서 받아 계산한다. 값이 없으면 없는 대로 적는다.
+  ------------------------------------------------------------------ */
+  var SR = 'https://daonwave323-dot.github.io/stock-rebalancing/';
+  var VN = 'https://sibssae101-glitch.github.io/vibe-note/';
+  var SL = 'https://daonwave323-dot.github.io/starlit-room/';
+
+  var tray = document.getElementById('tray');
+  var trayNo = document.getElementById('tray-no');
+  var trayTitle = document.getElementById('tray-title');
+  var trayBody = document.getElementById('tray-body');
+  var trayFoot = document.getElementById('tray-foot');
+  var trayOpen = document.getElementById('tray-open');
+  var cards = [].slice.call(document.querySelectorAll('.item[data-agent]'));
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+    });
+  }
+  function kstNow(){ return new Date(Date.now() + 9 * 3600 * 1000); }
+  function kstDate(){ return kstNow().toISOString().slice(0, 10); }
+  function fmt1(v){ return (v == null || isNaN(v)) ? '—' : Number(v).toFixed(1); }
+  function usd(v){ return (v == null || isNaN(v)) ? '—' : '$' + Number(v).toFixed(2); }
+  function pct(v){
+    if (v == null || isNaN(v)) return '';
+    return (v < 0 ? '−' : '+') + Math.abs(Number(v)).toFixed(2) + '%';
+  }
+
+  // 8초를 넘기거나 응답이 없으면 실패로 끝낸다
+  function getJSON(url){
+    return new Promise(function(resolve, reject){
+      var done = false;
+      var ctl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function(){
+        if (done) return;
+        done = true;
+        if (ctl) { try { ctl.abort(); } catch(e){} }
+        reject(new Error('timeout'));
+      }, 8000);
+      fetch(url, ctl ? { signal: ctl.signal, cache: 'no-store' } : { cache: 'no-store' }).then(function(r){
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function(j){
+        if (done) return;
+        done = true; clearTimeout(timer); resolve(j);
+      }).catch(function(e){
+        if (done) return;
+        done = true; clearTimeout(timer); reject(e);
+      });
+    });
+  }
+
+  function scoreRow(x, label){
+    var live = (x.scoreLive != null) ? x.scoreLive : x.score;
+    var fixed = (x.score != null) ? x.score : null;
+    var sub = (fixed != null && live !== fixed) ? '확정 ' + fmt1(fixed) : '';
+    return '<div class="krow"><span class="k">' + label + '</span>'
+      + '<span class="v">' + fmt1(live) + '<span class="u">점</span></span>'
+      + (sub ? '<span class="s">' + sub + '</span>' : '')
+      + '<span class="d">' + usd(x.last) + ' ' + pct(x.changePct) + '</span></div>';
+  }
+
+  var AGENTS = {
+
+    /* ① 투자 — 특이점 점수와 90점 기준까지의 거리 */
+    invest: {
+      no: 'NO.01', name: '투자 에이전트', open: '앱 열기', url: SR,
+      run: function(){
+        return getJSON(SR + 'data/live.json').then(function(d){
+          var t = d.symbols && d.symbols.TQQQ, s = d.symbols && d.symbols.SOXL;
+          if (!t || !s) throw new Error('no score');
+          var st = (t.scoreLive != null) ? t.scoreLive : t.score;
+          var ss = (s.scoreLive != null) ? s.scoreLive : s.score;
+          var html = scoreRow(t, '나스닥 TQQQ') + scoreRow(s, '반도체 SOXL')
+            + '<p class="lead">90점까지 — TQQQ <b>' + fmt1(90 - st) + '</b>점 · SOXL <b>' + fmt1(90 - ss) + '</b>점 남음</p>'
+            + '<p class="note">목표 비중과 보유 수량은 앱 안(내 기기)에만 저장돼 공개 파일에 없어요. 비중 계산은 앱에서 해요.</p>';
+          return {
+            html: html,
+            foot: '파일 갱신 ' + (d.updatedAtKst || '—') + ' · live.json · 점수는 확정 종가와 장중 기준'
+          };
+        });
+      }
+    },
+
+    /* ② 기록 — 오늘 브리핑과 안 끝난 일 */
+    record: {
+      no: 'NO.02', name: '기록 에이전트', open: '앱 열기', url: VN,
+      run: function(){
+        var day = kstDate();
+        return getJSON(VN + 'data/briefings/index.json').then(function(idx){
+          var hit = (idx.days || []).filter(function(x){ return x.date === day; })[0];
+          var one = hit ? getJSON(VN + 'data/briefings/' + day + '.json').catch(function(){ return null; }) : Promise.resolve(null);
+          return one.then(function(f){
+            var kb = getJSON(VN + 'data/kanban/remote.json').catch(function(){ return null; });
+            return kb.then(function(board){
+              var es = (f && f.entries) || [];
+              var html = '<div class="krow"><span class="k">오늘 브리핑</span>'
+                + '<span class="v">' + es.length + '<span class="u">건</span></span>'
+                + '<span class="d' + (es.length ? ' sig' : '') + '">'
+                + (hit ? '마지막 ' + esc(hit.t) : '오늘 없음') + '</span></div>';
+              if (es.length){
+                html += '<ul class="ul">' + es.slice().reverse().map(function(e){
+                  return '<li><span class="t">' + esc(e.time) + '</span><span class="ti">' + esc(e.title) + '</span></li>';
+                }).join('') + '</ul>';
+              }
+              var todos = ((board && board.cards) || []).filter(function(c){ return c.col === 'todo'; });
+              if (todos.length){
+                html += '<p class="lead" style="margin-top:9px">안 끝난 일 ' + todos.length + '건</p>'
+                  + '<ul class="ul todo">' + todos.slice(0, 3).map(function(c){
+                    return '<li><span class="t">☐</span><span class="ti">' + esc(c.title)
+                      + (c.due ? ' <span class="s" style="font-size:10px;color:var(--ink3)">(마감 ' + esc(String(c.due).slice(5)) + ')</span>' : '') + '</span></li>';
+                  }).join('') + '</ul>';
+              }
+              var foot = 'briefings/' + day + '.json'
+                + (f && f.updated ? ' ' + esc(String(f.updated).slice(11, 16)) + ' 갱신' : '')
+                + (board && board.updated ? ' · 칸반 마지막 갱신 ' + esc(String(board.updated).slice(5, 10)) : '');
+              return { html: html, foot: foot };
+            });
+          });
+        });
+      }
+    },
+
+    /* ③ 운세 — 오늘의 결 한 줄 (지어내지 않고 공개된 문장만) */
+    fortune: {
+      no: 'NO.03', name: '운세 에이전트', open: '앱 열기', url: SL,
+      run: function(){
+        return getJSON(SL + 'data/content/readings-daily.json').then(function(d){
+          var k = ['sun','mon','tue','wed','thu','fri','sat'][kstNow().getUTCDay()];
+          var line = (d.weekday_tone || {})[k];
+          if (!line) throw new Error('no line');
+          return {
+            html: '<p class="q">' + esc(line) + '</p>'
+              + '<p class="note">오늘의 한 줄만 보여 줘요. 별자리별 풀이와 카드는 앱에서 봐요.</p>',
+            foot: 'readings-daily.json (2026-12-02 작성) · 12-10 목요일의 결'
+          };
+        });
+      }
+    },
+
+    /* ④ 커뮤니티 — 카페는 RSS·공개 JSON이 없어 확인한 값만 적는다 */
+    cafe: {
+      no: 'NO.04', name: '커뮤니티 에이전트', open: '카페 열기', url: 'https://cafe.naver.com/stockrebalancing',
+      run: function(){
+        return Promise.resolve({
+          html: '<div class="krow"><span class="k">최근 글</span><span class="v">12-05</span>'
+            + '<span class="d">AI 사이클과 닷컴 버블 비교 분석</span></div>'
+            + '<div class="krow"><span class="k">카페 글</span><span class="v">17<span class="u">개</span></span>'
+            + '<span class="d">멤버 4명</span></div>'
+            + '<p class="note">카페는 로그인 없이 글 목록을 받아올 길이 없어 자동 갱신을 못 붙였어요. 위 값은 12-10에 직접 열어 확인한 값이에요.</p>',
+          foot: '주식 작업소 · cafe.naver.com/stockrebalancing · 12-10 확인'
+        });
+      }
+    }
+  };
+
+  var active = null;
+
+  function closeTray(){
+    tray.hidden = true;
+    trayBody.innerHTML = '';
+    trayFoot.textContent = '';
+    active = null;
+    cards.forEach(function(c){ c.setAttribute('aria-expanded', 'false'); });
+  }
+
+  function revealTray(){
+    var r = tray.getBoundingClientRect();
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    if (r.bottom > vh - 12){
+      var want = Math.min(r.bottom - vh + 16, r.top - 12);
+      if (want > 0) window.scrollBy({ top: want, behavior: 'smooth' });
+    }
+  }
+
+  function openCard(card, again){
+    var key = card.getAttribute('data-agent');
+    var a = AGENTS[key];
+    if (!a) return;
+    if (!again && active === key && !tray.hidden){ closeTray(); return; }
+    active = key;
+    cards.forEach(function(c){ c.setAttribute('aria-expanded', c === card ? 'true' : 'false'); });
+    trayNo.textContent = a.no;
+    trayTitle.textContent = a.name + '의 답';
+    trayOpen.href = a.url;
+    trayOpen.textContent = (a.open || '앱 열기') + ' ↗';
+    trayBody.innerHTML = '<p class="load">불러오는 중<span class="dots"></span></p>';
+    trayFoot.textContent = '';
+    tray.hidden = false;
+    if (tray.scrollIntoView) tray.scrollIntoView({ block: 'nearest' });
+
+    a.run().then(function(r){
+      if (active !== key) return;
+      trayBody.innerHTML = r.html;
+      trayFoot.textContent = r.foot || '';
+      revealTray();
+    }).catch(function(){
+      if (active !== key) return;
+      trayBody.innerHTML = '<p class="fail">지금은 못 받았어요.</p>'
+        + '<button type="button" class="retry" id="tray-retry">다시</button>';
+      trayFoot.textContent = '8초 안에 답을 못 받았어요 · ' + a.name;
+      revealTray();
+      var btn = document.getElementById('tray-retry');
+      if (btn) btn.addEventListener('click', function(){ openCard(card, true); });
+    });
+  }
+
+  cards.forEach(function(card){
+    card.addEventListener('click', function(ev){
+      if (ev.target && ev.target.closest && ev.target.closest('a')) return;
+      openCard(card);
+    });
+    card.addEventListener('keydown', function(ev){
+      if (ev.target !== card) return;
+      if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Spacebar'){
+        ev.preventDefault();
+        openCard(card);
+      }
+    });
+  });
+  document.getElementById('tray-close').addEventListener('click', closeTray);
+})();
+</script>
+</body>
+</html>
