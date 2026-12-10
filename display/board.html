@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f0f1ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1112" media="(prefers-color-scheme: dark)">
+<meta name="description" content="이력을 놓고, 결이 맞으면 서로 돕는 게시판.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="게시판 · Nameplate">
+<meta property="og:description" content="이력을 놓고, 결이 맞으면 서로 돕는 게시판.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%23f0f1ee' stroke='%23a1712a' stroke-width='2'/%3E%3Cpath d='M16 6v20M4 16h24' stroke='%23a1712a' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Jua-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<title>게시판 · Nameplate</title>
+<style>
+  @font-face{
+    font-family:"Pretendard";font-weight:100 900;font-style:normal;font-display:swap;
+    src:url("fonts/PretendardVariable.woff2") format("woff2");
+  }
+  @font-face{
+    font-family:"Jua";font-weight:400;font-style:normal;font-display:swap;
+    src:url("fonts/Jua-Regular.woff2") format("woff2");
+  }
+  :root{
+    --wall:#eff1ed;--wall-top:#fafaf6;--plank:#e5e8e1;--plank2:#dbdfd6;--plank-edge:#d3d7cd;
+    --tag-bg:#eef0e9;--glass:#fdfdf9;--glass-2:#f4f5f0;--edge:#d6d9d0;
+    --ink:#1a1c18;--ink2:#555a52;--ink3:#8a8f86;
+    --brass:#a1712a;--brass-soft:rgba(161,113,42,.10);--brass-line:rgba(161,113,42,.42);
+    --sheen:rgba(255,255,255,.75);--shadow:rgba(28,32,26,.12);
+    --title:"Jua","Pretendard",-apple-system,"Apple SD Gothic Neo",sans-serif;
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --wall:#0e1112;--wall-top:#161b1c;--plank:#1c2020;--plank2:#151919;--plank-edge:#2a2f2e;
+      --tag-bg:#242828;--glass:#1c2021;--glass-2:#151919;--edge:#2c3230;
+      --ink:#eceee7;--ink2:#a7aca3;--ink3:#767c74;
+      --brass:#dfab5f;--brass-soft:rgba(223,171,95,.13);--brass-line:rgba(223,171,95,.38);
+      --sheen:rgba(255,255,255,.09);--shadow:rgba(0,0,0,.55);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html{-webkit-text-size-adjust:100%;background:var(--wall)}
+  body{
+    margin:0;min-height:100vh;min-height:100dvh;
+    background:linear-gradient(180deg,var(--wall-top) 0,var(--wall) 300px,var(--wall) 100%);
+    color:var(--ink);font-family:var(--sans);line-height:1.5;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 0}
+
+  header{padding:2px 2px 0}
+  .back{
+    display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink3);
+    text-decoration:none;letter-spacing:.01em;
+  }
+  .back b{color:var(--brass);font-weight:600}
+  h1{font-family:var(--title);font-weight:400;font-size:30px;line-height:1.1;margin:8px 0 0}
+  .tagline{margin:8px 0 0;font-size:13px;color:var(--ink2);letter-spacing:-.005em;word-break:keep-all}
+  .tagline span{display:block}
+
+  .rail{display:flex;align-items:center;gap:8px;margin:24px 2px 9px}
+  .rail-label{
+    font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--ink3);
+    display:flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .rail-label::before{content:"";width:5px;height:5px;background:var(--brass);transform:rotate(45deg)}
+  .rail-line{flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--brass-line),transparent)}
+  .rail-note{font-size:10.5px;color:var(--ink3);letter-spacing:.02em;white-space:nowrap}
+
+  .plank{
+    background:linear-gradient(180deg,var(--plank),var(--plank2));
+    border:1px solid var(--plank-edge);border-radius:16px;padding:10px;
+    box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .grid{display:grid;grid-template-columns:1fr;gap:9px}
+
+  .post{
+    position:relative;padding:12px 13px 11px;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));
+    border:1px solid var(--edge);border-radius:11px;
+    box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .post::after{
+    content:"";position:absolute;left:-4px;right:-4px;bottom:1px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--brass-line) 18%,var(--brass-line) 82%,transparent);
+    opacity:.8;
+  }
+  .ph{display:flex;align-items:baseline;gap:8px}
+  .ph b{font-size:12.5px;font-weight:700;color:var(--brass);letter-spacing:-.005em}
+  .ph .d{margin-left:auto;font-size:10px;color:var(--ink3);white-space:nowrap}
+  .pline{margin:3px 0 0;font-size:13.5px;font-weight:600;line-height:1.45;color:var(--ink);word-break:keep-all}
+  .pbody{margin:7px 0 0;font-size:12.5px;line-height:1.7;color:var(--ink2);white-space:pre-wrap;word-break:keep-all}
+
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 0}
+  .chip{
+    font-size:10px;line-height:1.5;padding:2px 6px;border-radius:3px;
+    background:var(--tag-bg);border:1px solid var(--edge);color:var(--ink2);
+  }
+  .chip b{font-weight:700;color:var(--brass);letter-spacing:.02em;margin-right:4px}
+  .chip.none{color:var(--ink3);border-style:dashed}
+
+  .lcard{
+    display:block;margin:10px 0 0;padding:0;overflow:hidden;text-decoration:none;color:inherit;
+    border:1px solid var(--brass-line);border-radius:9px;background:var(--glass);
+  }
+  .lcard img{display:block;width:100%;max-height:150px;object-fit:cover;border-bottom:1px solid var(--edge)}
+  .lcard .lb{display:block;padding:8px 10px 9px}
+  .lcard .lt{display:block;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--ink);word-break:keep-all}
+  .lcard .ld{display:-webkit-box;margin:3px 0 0;font-size:11px;line-height:1.55;color:var(--ink2);word-break:keep-all;
+    -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .lcard .lu{display:block;margin:5px 0 0;font-size:10.5px;color:var(--brass);letter-spacing:.01em;word-break:break-all}
+
+  .foot{display:flex;align-items:center;gap:7px;margin:10px 0 0}
+  .like,.help{
+    font-family:inherit;font-size:11.5px;line-height:1;padding:7px 10px;border-radius:7px;
+    border:1px solid var(--edge);background:var(--glass-2);color:var(--ink2);cursor:pointer;
+  }
+  .like[data-on="1"]{border-color:var(--brass-line);color:var(--brass);background:var(--brass-soft)}
+  .help{border-color:var(--brass-line);color:var(--brass);background:var(--brass-soft);font-weight:600}
+  .like:active,.help:active{transform:translateY(1px)}
+  .foot .sp{margin-left:auto;font-size:10px;color:var(--ink3)}
+
+  .replies{margin:9px 0 0;border-top:1px solid var(--edge);padding-top:7px}
+  .rp{margin:0;padding:3px 0;font-size:11.5px;line-height:1.55;color:var(--ink2);word-break:keep-all}
+  .rp b{font-weight:700;color:var(--ink);margin-right:5px}
+  .rform{display:flex;gap:6px;margin:6px 0 0;flex-wrap:wrap}
+  .rform input[type=text]{
+    flex:1 1 90px;min-width:0;font-family:inherit;font-size:12px;padding:7px 8px;
+    border:1px solid var(--edge);border-radius:7px;background:var(--glass);color:var(--ink);
+  }
+  .rform .rgo{
+    flex:0 0 auto;font-family:inherit;font-size:11.5px;padding:7px 10px;border-radius:7px;cursor:pointer;
+    border:1px solid var(--brass-line);background:var(--brass-soft);color:var(--brass);font-weight:600;
+  }
+  .slots{margin:5px 0 0;font-size:10.5px;color:var(--ink3)}
+
+  /* 글쓰기 */
+  .wform{margin:0}
+  .frow{margin:0 0 8px}
+  .frow label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.1em;color:var(--ink3);margin:0 0 4px}
+  .frow input[type=text],.frow input[type=url],.frow textarea,.frow select{
+    width:100%;font-family:inherit;font-size:13px;line-height:1.5;padding:9px 10px;
+    border:1px solid var(--edge);border-radius:8px;background:var(--glass);color:var(--ink);
+  }
+  .frow textarea{min-height:88px;resize:vertical}
+  .frow .hint{margin:4px 0 0;font-size:10.5px;color:var(--ink3)}
+  .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media (max-width:430px){.f2{grid-template-columns:1fr}}
+  .submit{
+    width:100%;font-family:inherit;font-size:14px;font-weight:700;padding:12px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--brass-line);background:var(--brass-soft);color:var(--brass);
+  }
+  .submit[disabled]{opacity:.5;cursor:default}
+  .msg{margin:8px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink2)}
+  .msg.bad{color:#b4442f;font-weight:600}
+  @media (prefers-color-scheme: dark){.msg.bad{color:#f0a08c}}
+
+  .empty{padding:22px 12px;text-align:center;color:var(--ink2);font-size:12.5px;line-height:1.7}
+  .empty b{display:block;font-size:13.5px;color:var(--ink);font-weight:600;margin-bottom:4px}
+
+  .fine{margin:16px 2px 0;font-size:10.5px;line-height:1.7;color:var(--ink3);word-break:keep-all}
+
+  /* 하단 고정 — 두 개만 */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    padding:9px 16px calc(9px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(239,241,237,0),var(--wall) 40%);
+    display:flex;gap:8px;justify-content:center;
+  }
+  @media (prefers-color-scheme: dark){.bar{background:linear-gradient(180deg,rgba(14,17,18,0),var(--wall) 40%)}}
+  .bar .in{display:flex;gap:8px;width:100%;max-width:880px}
+  .bar button{
+    flex:1 1 0;font-family:inherit;font-size:13.5px;font-weight:700;padding:12px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--edge);background:var(--glass);color:var(--ink2);
+  }
+  .bar button.pri{border-color:var(--brass-line);background:var(--brass-soft);color:var(--brass)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="back" href="./"><b>←</b> 진열대</a>
+    <h1>게시판</h1>
+    <p class="tagline">
+      <span>모두가 창작자가 되고, 모두가 투자자가 되는 시대.</span>
+      <span>이력을 놓고, 결이 맞으면 서로 돕습니다.</span>
+    </p>
+  </header>
+
+  <div class="rail">
+    <span class="rail-label">사람</span>
+    <span class="rail-line"></span>
+    <span class="rail-note" id="count">불러오는 중</span>
+  </div>
+
+  <section class="plank" aria-label="게시판 글">
+    <div class="grid" id="list">
+      <p class="empty"><b>불러오는 중</b>잠시만요.</p>
+    </div>
+  </section>
+
+  <div class="rail" id="write-rail">
+    <span class="rail-label">내 글</span>
+    <span class="rail-line"></span>
+    <span class="rail-note">로그인 없이 핸들만</span>
+  </div>
+
+  <section class="plank" aria-label="글쓰기">
+    <form class="wform" id="form" novalidate>
+      <div class="frow">
+        <label for="f-handle">누구</label>
+        <input type="text" id="f-handle" maxlength="40" placeholder="핸들 (@ 없이 적어도 됩니다)" autocomplete="nickname">
+      </div>
+      <div class="frow">
+        <label for="f-line">한 줄</label>
+        <input type="text" id="f-line" maxlength="120" placeholder="무엇을 하는 사람인지 한 줄 (앱이 아니어도 됩니다)">
+      </div>
+      <div class="f2">
+        <div class="frow">
+          <label for="f-need">필요한 도움</label>
+          <select id="f-need">
+            <option value="">고르지 않음</option>
+            <option>피드백</option>
+            <option>사람 소개</option>
+            <option>함께할 사람</option>
+            <option>도구·기술</option>
+            <option>그 밖에</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label for="f-give">줄 수 있는 것</label>
+          <select id="f-give">
+            <option value="">고르지 않음</option>
+            <option>내 경험</option>
+            <option>내 작업물</option>
+            <option>시간</option>
+            <option>소개</option>
+            <option>그 밖에</option>
+          </select>
+        </div>
+      </div>
+      <div class="frow">
+        <label for="f-body">적을 것</label>
+        <textarea id="f-body" maxlength="2000" placeholder="요즘 하는 일, 이력, 그리고 지금 필요한 것. 짧아도 됩니다."></textarea>
+      </div>
+      <div class="frow">
+        <label for="f-link">링크 (선택)</label>
+        <input type="url" id="f-link" maxlength="500" placeholder="https:// — 만든 것·판매 페이지·글 주소" inputmode="url">
+        <p class="hint">주소는 새 창으로 열립니다. 결제는 그 사람 사이트에서 하고, 우리는 중개하지 않습니다.</p>
+      </div>
+      <button class="submit" type="submit" id="send">올리기</button>
+      <p class="msg" id="msg"></p>
+    </form>
+  </section>
+
+  <p class="fine">
+    좋아요는 글마다 하나, 누르면 취소되지 않습니다(한 번만). 순위·팔로워·평점은 만들지 않습니다 — 결이 맞는 사람끼리 돕는 것이 이 자리의 목적입니다.<br>
+    올린 글은 고치거나 지울 수 없습니다. 잘못 올렸으면 같은 핸들로 다시 적고, 지울 글은 진열대 주인에게 알려 주세요.
+  </p>
+</div>
+
+<div class="bar">
+  <div class="in">
+    <button type="button" id="refresh">새로고침</button>
+    <button type="button" class="pri" id="gotowrite">글쓰기</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SB_URL = 'https://xnkklmhpuythjhomvdmq.supabase.co';
+  var SB_KEY = 'sb_publishable_4eLKE9F8l0spMfkXy3xa_g_aWbFflCX';
+  var LS_HANDLE = 'board.handle.v1';
+  var LS_LIKED  = 'board.liked.v1';
+
+  var $ = function(id){ return document.getElementById(id); };
+  var listEl = $('list'), countEl = $('count'), msgEl = $('msg');
+
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function normHandle(h){
+    h = String(h || '').trim().replace(/^@+/, '');
+    return h.slice(0, 40);
+  }
+  function at(h){ return '@' + h; }
+  function kst(iso){
+    try{
+      var d = new Date(iso);
+      var p = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(d);
+      var g = function(t){ var x = p.filter(function(v){return v.type===t;})[0]; return x ? x.value : ''; };
+      return g('month') + '-' + g('day') + ' ' + g('hour') + ':' + g('minute');
+    }catch(e){ return String(iso || '').slice(0,10); }
+  }
+  function domainOf(u){
+    try{ return new URL(u).hostname.replace(/^www\./, ''); }catch(e){ return u; }
+  }
+
+  function api(path, opts){
+    opts = opts || {};
+    var h = {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json'
+    };
+    for (var k in (opts.headers || {})) h[k] = opts.headers[k];
+    return fetch(SB_URL + '/rest/v1/' + path, {
+      method: opts.method || 'GET',
+      headers: h,
+      body: opts.body
+    }).then(function(r){
+      var ct = r.headers.get('content-type') || '';
+      var read = ct.indexOf('json') >= 0 ? r.json() : r.text();
+      return read.then(function(data){
+        if (!r.ok){
+          var err = new Error((data && data.message) || ('HTTP ' + r.status));
+          err.status = r.status; err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  var liked = {};
+  try{
+    liked = JSON.parse(localStorage.getItem(LS_LIKED) || '{}') || {};
+  }catch(e){ liked = {}; }
+  function saveLiked(){ try{ localStorage.setItem(LS_LIKED, JSON.stringify(liked)); }catch(e){} }
+
+  /* ---- 링크 카드: og를 읽어 채운다. 못 읽으면 주소만 남기고 실패를 숨기지 않는다 ---- */
+  function readLinkMeta(url){
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 9000);
+    return fetch('https://r.jina.ai/' + url, {
+      headers: { 'x-respond-with': 'html' },
+      signal: ctl ? ctl.signal : undefined
+    }).then(function(r){
+      if (!r.ok) throw new Error('proxy ' + r.status);
+      return r.text();
+    }).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var pick = function(sel){
+        var m = doc.querySelector(sel);
+        return m ? String(m.getAttribute('content') || '').trim() : '';
+      };
+      var title = pick('meta[property="og:title"]') || pick('meta[name="twitter:title"]') || (doc.title || '').trim();
+      var desc = pick('meta[property="og:description"]') || pick('meta[name="description"]') || pick('meta[name="twitter:description"]');
+      var image = pick('meta[property="og:image"]') || pick('meta[name="twitter:image"]');
+      return { title: title.slice(0, 200), desc: desc.slice(0, 400), image: image.slice(0, 500) };
+    }).catch(function(){ return null; }).then(function(v){
+      clearTimeout(timer);
+      return v;
+    });
+  }
+
+  var posts = [], replies = [], likes = {};
+
+  function render(){
+    var byPost = {};
+    replies.forEach(function(r){ (byPost[r.post] = byPost[r.post] || []).push(r); });
+    var likeCount = {};
+    Object.keys(likes).forEach(function(pid){ likeCount[pid] = likes[pid].length; });
+
+    if (!posts.length){
+      listEl.innerHTML = '<div class="empty"><b>아직 글이 없어요.</b>첫 글을 남겨 보세요 — 무엇을 하는 사람인지 한 줄이면 됩니다.</div>';
+      countEl.textContent = '0명';
+      return;
+    }
+
+    listEl.innerHTML = posts.map(function(p){
+      var id = p.id;
+      var rs = byPost[id] || [];
+      var n = likeCount[id] || 0;
+      var on = liked[id] ? '1' : '0';
+      var m = p.link_meta || null;
+      var linkHTML = '';
+      if (p.link){
+        var uri = /^https?:\/\//i.test(p.link) ? p.link : ('https://' + p.link);
+        linkHTML = '<a class="lcard" href="' + esc(uri) + '" target="_blank" rel="noopener noreferrer">'
+          + (m && m.image ? '<img src="' + esc(m.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '')
+          + '<span class="lb">'
+          +   '<span class="lt">' + esc((m && m.title) || domainOf(uri)) + '</span>'
+          +   (m && m.desc ? '<span class="ld">' + esc(m.desc) + '</span>' : '')
+          +   '<span class="lu">' + esc(domainOf(uri)) + (m && m.title ? '' : ' · 링크 설명은 못 읽었어요') + ' ↗</span>'
+          + '</span></a>';
+      }
+      var chips = '';
+      if (p.need) chips += '<span class="chip"><b>필요</b>' + esc(p.need) + '</span>';
+      if (p.give) chips += '<span class="chip"><b>줄 수 있음</b>' + esc(p.give) + '</span>';
+      if (!chips) chips = '<span class="chip none">도움 이야기는 아직 없음</span>';
+
+      var rsHTML = rs.map(function(r){
+        return '<p class="rp"><b>' + esc(at(r.handle)) + '</b>' + esc(r.body) + '</p>';
+      }).join('');
+
+      return '<article class="post" data-id="' + esc(id) + '">'
+        + '<div class="ph"><b>' + esc(at(p.handle)) + '</b><span class="d">' + esc(kst(p.created_at)) + '</span></div>'
+        + (p.line ? '<p class="pline">' + esc(p.line) + '</p>' : '')
+        + (p.body ? '<p class="pbody">' + esc(p.body) + '</p>' : '')
+        + '<div class="chips">' + chips + '</div>'
+        + linkHTML
+        + '<div class="foot">'
+        +   '<button type="button" class="like" data-like="' + esc(id) + '" data-on="' + on + '">♡ 좋아요' + (n ? ' ' + n : '') + '</button>'
+        +   '<button type="button" class="help" data-help="' + esc(id) + '">도와줄 수 있어요</button>'
+        +   '<span class="sp">' + (rs.length ? '답 ' + rs.length : '답 없음') + '</span>'
+        + '</div>'
+        + '<div class="replies">' + rsHTML
+        +   '<div class="rform" id="rf-' + esc(id) + '" hidden>'
+        +     '<input type="text" id="rh-' + esc(id) + '" maxlength="40" placeholder="핸들">'
+        +     '<input type="text" id="rb-' + esc(id) + '" maxlength="300" placeholder="한 줄로 답하기">'
+        +     '<button type="button" class="rgo" data-send="' + esc(id) + '">보내기</button>'
+        +   '</div>'
+        + '</div>'
+        + '</article>';
+    }).join('');
+
+    countEl.textContent = posts.length + '명 · 최근 순';
+  }
+
+  function load(){
+    countEl.textContent = '불러오는 중';
+    return Promise.all([
+      api('display_posts?select=id,created_at,handle,line,need,give,body,link,link_meta&hidden=eq.false&order=created_at.desc&limit=60'),
+      api('display_replies?select=id,post,handle,body,created_at&order=created_at.asc&limit=400'),
+      api('display_likes?select=post,handle&limit=2000')
+    ]).then(function(res){
+      posts = res[0] || [];
+      replies = res[1] || [];
+      likes = {};
+      (res[2] || []).forEach(function(l){ (likes[l.post] = likes[l.post] || []).push(l.handle); });
+      render();
+    }).catch(function(e){
+      listEl.innerHTML = '<div class="empty"><b>글을 못 불러왔어요.</b>' + esc(e.message) + '<br>잠시 뒤 새로고침을 눌러 보세요.</div>';
+      countEl.textContent = '연결 실패';
+    });
+  }
+
+  /* ---- 글쓰기 ---- */
+  var form = $('form'), send = $('send');
+  var handleIn = $('f-handle');
+  try{ handleIn.value = localStorage.getItem(LS_HANDLE) || ''; }catch(e){}
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    msgEl.className = 'msg';
+    msgEl.textContent = '';
+
+    var handle = normHandle(handleIn.value);
+    var line = $('f-line').value.trim().slice(0, 120);
+    var need = $('f-need').value;
+    var give = $('f-give').value;
+    var body = $('f-body').value.trim().slice(0, 2000);
+    var linkRaw = $('f-link').value.trim();
+
+    if (!handle){ msgEl.className = 'msg bad'; msgEl.textContent = '핸들을 적어 주세요.'; handleIn.focus(); return; }
+    if (!body && !line){ msgEl.className = 'msg bad'; msgEl.textContent = '한 줄이나 적을 것 중 하나는 있어야 합니다.'; return; }
+    var link = '';
+    if (linkRaw){
+      link = /^https?:\/\//i.test(linkRaw) ? linkRaw : ('https://' + linkRaw);
+      try{ new URL(link); }catch(e){ msgEl.className = 'msg bad'; msgEl.textContent = '링크 주소를 다시 확인해 주세요.'; return; }
+    }
+
+    send.disabled = true;
+    msgEl.textContent = link ? '링크를 읽는 중…' : '올리는 중…';
+
+    var meta = link ? readLinkMeta(link) : Promise.resolve(null);
+
+    meta.then(function(m){
+      var row = { handle: handle, line: line, need: need, give: give, body: body || line, link: link, hidden: false };
+      if (m && (m.title || m.desc || m.image)) row.link_meta = m;
+      return api('display_posts', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify(row)
+      });
+    }).then(function(rows){
+      try{ localStorage.setItem(LS_HANDLE, handle); }catch(e){}
+      form.reset();
+      handleIn.value = handle;
+      msgEl.textContent = '올렸습니다.';
+      return load().then(function(){ $('write-rail').scrollIntoView({behavior:'smooth', block:'start'}); });
+    }).catch(function(e){
+      msgEl.className = 'msg bad';
+      msgEl.textContent = '못 올렸어요: ' + (e.message || '알 수 없는 오류') + ' — 잠시 뒤 다시 시도해 주세요.';
+    }).then(function(){ send.disabled = false; });
+  });
+
+  /* ---- 목록 안 상호작용 ---- */
+  listEl.addEventListener('click', function(ev){
+    var t = ev.target;
+    var likeBtn = t.closest ? t.closest('[data-like]') : null;
+    if (likeBtn){
+      var pid = likeBtn.getAttribute('data-like');
+      if (liked[pid]) return;
+      var handle = normHandle(handleIn.value) || normHandle(localStorage.getItem(LS_HANDLE) || '') || '익명';
+      var n = (likes[pid] || []).length;
+      likeBtn.disabled = true;
+      api('display_likes', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify({ post: pid, handle: handle })
+      }).then(function(){
+        liked[pid] = 1; saveLiked();
+        likes[pid] = (likes[pid] || []).concat([handle]);
+        likeBtn.setAttribute('data-on','1');
+        likeBtn.textContent = '♥ 좋아요 ' + (n + 1);
+      }).catch(function(e){
+        if (e.status === 409){
+          liked[pid] = 1; saveLiked();
+          likeBtn.setAttribute('data-on','1');
+          likeBtn.textContent = '♥ 좋아요 ' + n;
+        } else {
+          likeBtn.disabled = false;
+          likeBtn.textContent = '좋아요 실패 — 다시';
+        }
+      });
+      return;
+    }
+
+    var helpBtn = t.closest ? t.closest('[data-help]') : null;
+    if (helpBtn){
+      var id = helpBtn.getAttribute('data-help');
+      var box = $('rf-' + id);
+      if (!box) return;
+      box.hidden = !box.hidden;
+      if (!box.hidden){
+        var rh = $('rh-' + id);
+        rh.value = normHandle(handleIn.value) || normHandle(localStorage.getItem(LS_HANDLE) || '') || '';
+        rh.focus();
+      }
+      return;
+    }
+
+    var goBtn = t.closest ? t.closest('[data-send]') : null;
+    if (goBtn){
+      var pid2 = goBtn.getAttribute('data-send');
+      var hEl = $('rh-' + pid2), bEl = $('rb-' + pid2);
+      var h = normHandle(hEl.value), b = (bEl.value || '').trim().slice(0, 300);
+      if (!h){ hEl.focus(); return; }
+      if (!b){ bEl.focus(); return; }
+      goBtn.disabled = true;
+      api('display_replies', {
+        method: 'POST',
+        headers: { 'Prefer': 'return=representation' },
+        body: JSON.stringify({ post: pid2, handle: h, body: b })
+      }).then(function(){
+        try{ localStorage.setItem(LS_HANDLE, h); }catch(e){}
+        return load();
+      }).catch(function(e){
+        goBtn.disabled = false;
+        goBtn.textContent = '실패';
+        setTimeout(function(){ goBtn.textContent = '보내기'; }, 1600);
+      });
+      return;
+    }
+  });
+
+  $('refresh').addEventListener('click', function(){ load(); });
+  $('gotowrite').addEventListener('click', function(){
+    $('write-rail').scrollIntoView({behavior:'smooth', block:'start'});
+    setTimeout(function(){ $('f-handle').focus(); }, 320);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
