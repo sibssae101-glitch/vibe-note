@@ -285,6 +285,22 @@
 
   .view[hidden]{display:none}
 
+  /* 폰: 메뉴는 화면 아래 고정 */
+  @media (max-width:600px){
+    .wrap{padding-bottom:82px}
+    .tabs{
+      position:fixed;left:0;right:0;bottom:0;z-index:40;
+      margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+      gap:4px;justify-content:space-around;overflow:visible;
+      background:var(--wall);border-top:1px solid var(--edge);border-bottom:none;
+    }
+    .tabs a{
+      flex:1 1 0;text-align:center;padding:9px 4px;border-bottom:none;border-radius:9px;
+      font-size:13px;
+    }
+    .tabs a.on{background:var(--brass-soft);border-bottom-color:transparent}
+  }
+
   /* 사람 */
   .person{align-items:center}
   .avatar{
