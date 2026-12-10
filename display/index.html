@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f0f1ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1112" media="(prefers-color-scheme: dark)">
-<meta name="description" content="AI로 만든 것, 분야마다 하나씩.">
+<meta name="description" content="모두가 창작자가 되는 시대. 이력을 놓고, 결이 맞으면 서로 돕는 선반.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Nameplate">
-<meta property="og:description" content="AI로 만든 것, 분야마다 하나씩.">
+<meta property="og:title" content="Nameplate — 혼자 만드는 사람들의 명패">
+<meta property="og:description" content="모두가 창작자가 되는 시대. 이력을 놓고, 결이 맞으면 서로 돕는 선반.">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%23f0f1ee' stroke='%23a1712a' stroke-width='2'/%3E%3Cpath d='M16 6v20M4 16h24' stroke='%23a1712a' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/Jua-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<title>Nameplate</title>
+<title>Nameplate — 혼자 만드는 사람들의 명패</title>
 <style>
   /* 글꼴은 앱이 넣어 주던 것을 이 폴더 안 파일로 직접 물린다 */
   @font-face{
@@ -804,7 +804,7 @@
   <header>
     <div>
       <h1>Nameplate</h1>
-      <p class="tagline">AI로 만든 앱, 만든 사람까지.</p>
+      <p class="tagline">모두가 창작자가 되고, 모두가 투자자가 되는 시대.<br>이력을 놓고, 결이 맞으면 서로 돕습니다.</p>
     </div>
     <div class="stamp"><b id="stamp-date">2026.12.09</b><span id="stamp-dow">수요일</span></div>
   </header>
@@ -907,7 +907,7 @@
   <div class="rail" style="margin-top:18px">
     <span class="rail-label">이번 주 전시</span>
     <span class="rail-line"></span>
-    <span class="rail-note">12-10~12-16 · 기록하는 앱</span>
+    <span class="rail-note">12-10~12-16 · 기록하는 사람</span>
   </div>
   <section class="plank" aria-label="이번 주 전시">
     <div class="exh">
@@ -974,7 +974,7 @@
         <div class="item cafe-block">
           <div class="txt">
             <p class="role">확인한 최근 글</p>
-            <div class="crow"><span class="cd">12-05</span><span class="ct">AI 사이클과 닷컴 버블 비교 분석</span></div>
+            <div class="crow"><span class="cd">12-05</span><span class="ct">닷컴 버블과 지금 사이클 비교 분석</span></div>
             <p class="role" style="margin-top:12px">게시판 7개</p>
             <div class="chips">
               <span>공지·작업규칙</span><span>처음 오신 분</span><span>리밸런싱 기준</span>
@@ -983,13 +983,14 @@
           </div>
         </div>
 
-        <div class="item board-wrap">
+        <a class="item board-wrap" href="board.html" style="text-decoration:none;width:100%">
           <div class="txt" style="width:100%">
             <p class="role">게시판</p>
-            <h2 style="font-size:15px;margin:2px 0 8px">작업소 게시판</h2>
-            <div id="board"></div>
+            <h2 style="font-size:15px;margin:2px 0 8px">이력과 아이디어를 놓는 자리</h2>
+            <p class="one">필요한 도움과 줄 수 있는 것을 적어 두면, 결이 맞는 사람이 답합니다.</p>
+            <p class="live"><i></i>게시판 열기 <span class="arw">→</span></p>
           </div>
-        </div>
+        </a>
 
       </div>
       <a class="gobtn" href="https://cafe.naver.com/stockrebalancing" target="_blank" rel="noopener">카페 열기 <span class="arw">↗</span></a>
@@ -1086,7 +1087,7 @@
         '돈이 되는 것보다 오래 쓰는 것을 먼저 봅니다. 만든 앱은 직접 쓰고, 안 쓰게 되면 내놓습니다.'
       ],
       history: [
-        { y: '2026', t: 'AI로 첫 앱을 만듦', s: '스톡 리밸런싱(주식 비중 계산·기록)' },
+        { y: '2026', t: '첫 앱을 만듦', s: '스톡 리밸런싱(주식 비중 계산·기록)' },
         { y: '2026', t: '매일 쓰는 기록 앱', s: '버딕트(판단을 미리 적고 채점)' },
         { y: '2026', t: "카페 '주식 작업소' 운영", s: '투자 기록과 브리핑' },
         { y: '2026', t: '진열대를 열다', s: '만든 것 4개를 한 선반에' }
@@ -1101,44 +1102,6 @@
     person: document.getElementById('view-person')
   };
   var tabs = [].slice.call(document.querySelectorAll('#tabs a'));
-
-  /* 게시판 — 진열대 안 작은 게시판. 지금은 읽기만, 쓰기는 사람 확인 뒤에 */
-  var POSTS = [
-    { d: '12-10', t: '진열대를 열었습니다', w: '@verdictjang',
-      b: ['만든 것을 한 선반에 놓는 곳을 열었습니다.', '카드를 누르면 앱을 열지 않고 그 자리에서 결과판이 올라옵니다. 순위는 만들지 않습니다.'] },
-    { d: '12-10', t: '사람 페이지는 이력부터 봅니다', w: '@verdictjang',
-      b: ['이름·한 줄 다음에 한눈에 표와 소개가 옵니다.', '수익·팔로워 같은 숫자는 넣지 않았습니다. 사람을 돈으로 재는 자리는 두지 않습니다.'] },
-    { d: '12-09', t: '주간 브리핑은 어떻게 올리나', w: '@verdictjang',
-      b: ['주식 작업소 카페에 미장·국장 마감 브리핑을 글과 차트로 올립니다.', '숫자는 공개된 값만 옮겨 적고, 추정은 적지 않습니다.'] },
-    { d: '12-05', t: 'AI 사이클과 닷컴 버블 비교 분석', w: '@verdictjang',
-      b: ['카페에 올린 글입니다. 지금 사이클의 자금 흐름을 1999년과 나란히 놓고 봤습니다.'] },
-    { d: '12-03', t: '처음 오신 분께 — 읽는 순서', w: '@verdictjang',
-      b: ['1. 선반에서 사람을 고릅니다. 2. 그 사람의 이력과 만든 것을 봅니다. 3. 카드를 눌러 결과판을 봅니다.'] }
-  ];
-
-  function renderBoard(){
-    var box = document.getElementById('board');
-    if (!box) return;
-    box.innerHTML = POSTS.map(function(p, i){
-      var id = 'bp' + i;
-      return '<button type="button" class="brow" data-post="' + i + '">'
-        + '<span class="bd">' + esc(p.d) + '</span>'
-        + '<span class="bt">' + esc(p.t) + '</span>'
-        + '<span class="bs">' + esc(p.w) + '</span></button>'
-        + '<div class="bbody" id="' + id + '">' + p.b.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>';
-    }).join('')
-    + '<p class="bnote">쓰기는 아직 막아 뒀습니다 — 사람 확인 뒤에 엽니다. 지금은 읽기만 됩니다.</p>';
-
-    [].forEach.call(box.querySelectorAll('.brow'), function(b){
-      b.addEventListener('click', function(){
-        var body = document.getElementById('bp' + b.getAttribute('data-post'));
-        var on = body.classList.contains('on');
-        [].forEach.call(box.querySelectorAll('.bbody'), function(x){ x.classList.remove('on'); });
-        [].forEach.call(box.querySelectorAll('.brow'), function(x){ x.classList.remove('on'); });
-        if (!on) { body.classList.add('on'); b.classList.add('on'); }
-      });
-    });
-  }
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
@@ -1191,7 +1154,7 @@
   var TPLS = {
     full:  { name: '기록까지', what: '소개·이력·품앗이·후기·예측·공유 카드' },
     maker: { name: '만든 사람', what: '소개·이력·만든 카드·링크·공유 카드' },
-    min:   { name: '앱 하나', what: '소개·대표 카드·링크·명함' }
+    min:   { name: '한 점',   what: '소개·대표 카드·링크·명함' }
   };
   var tplNow = lsGet('np.tpl') || 'full';
 
@@ -1497,7 +1460,7 @@
       'BEGIN:VCARD','VERSION:3.0',
       'N:;' + p.name + ';;;',
       'FN:' + p.name + ' (@' + p.handle + ')',
-      'TITLE:앱을 만드는 사람',
+      'TITLE:만들면서 사는 사람',
       'NOTE:' + oneLineOf(p),
       'URL:' + personURL(p.handle),
       'END:VCARD',''
@@ -1588,7 +1551,7 @@
       +   '<div class="oedit" id="oneline-box">'
       +     '<textarea id="oneline-input" maxlength="40" rows="2" placeholder="무엇을 만드는 사람인지, 공백 포함 40자">' + esc(cur) + '</textarea>'
       +     '<button type="button" class="ok" id="oneline-save">저장</button>'
-      +     '<p class="ppnote">자기소개는 사람이 직접 씁니다 — AI가 대신 쓰지 않아요. 저장은 이 기기에만 됩니다.</p>'
+      +     '<p class="ppnote">자기소개는 사람이 직접 씁니다 — 대신 쓰지 않아요. 저장은 이 기기에만 됩니다.</p>'
       +   '</div>'
       + '</div>'
       + '<div class="meta"><span>카드 ' + p.cards.length + '장</span><span>마지막 확인 2026-12-10</span>'
@@ -1639,7 +1602,7 @@
       + '<a class="shelf-btn" href="#/shelf">이 사람의 선반 보기 <i>›</i></a>'
       + '<div class="share-row"><button type="button" class="share-link" id="share-btn">이 페이지 공유</button></div>'
       + '<p class="share-note" id="share-note"></p>'
-      + '<p class="fine">카드를 누르면 선반에서 결과가 열립니다. 값은 각 앱이 공개한 파일에서 그때그때 받아 적습니다.</p>';
+      + '<p class="fine">카드를 누르면 선반에서 결과가 열립니다. 값은 각자 공개한 파일에서 그때그때 받아 적습니다.</p>';
   }
 
   /* 사람 페이지를 그린 뒤 — 템플릿 적용·공유 카드 그리기 */
@@ -1769,7 +1732,7 @@
     html += '<div class="pc empty"><span class="pe">아직 비어 있어요</span>'
       + '<span class="one">카드를 걸 사람이 서면 이 자리에 섭니다.</span></div>'
       + '<div class="pc empty"><span class="pe">아직 비어 있어요</span>'
-      + '<span class="one">AI로 만든 것이 있으면 카드 한 장부터.</span></div>'
+      + '<span class="one">무엇을 만드는 사람이든, 카드 한 장부터.</span></div>'
       + '</div></section>'
       + '<p class="fine">사람 한 명에 선반 하나 — 이름을 누르면 소개·이력·품앗이가 한 화면에 나옵니다.</p>';
 
@@ -2016,7 +1979,7 @@
       run: function(){
         return Promise.resolve({
           html: '<div class="krow"><span class="k">최근 글</span><span class="v">12-05</span>'
-            + '<span class="d">AI 사이클과 닷컴 버블 비교 분석</span></div>'
+            + '<span class="d">닷컴 버블과 지금 사이클 비교 분석</span></div>'
             + '<div class="krow"><span class="k">카페 글</span><span class="v">17<span class="u">개</span></span>'
             + '<span class="d">멤버 4명</span></div>'
             + '<p class="note">카페는 로그인 없이 글 목록을 받아올 길이 없어 자동 갱신을 못 붙였어요. 위 값은 12-10에 직접 열어 확인한 값이에요.</p>',
@@ -2459,7 +2422,6 @@
     }).catch(function(){});
   }
 
-  renderBoard();
   route();
   paintInvest();
   paintRecord();
