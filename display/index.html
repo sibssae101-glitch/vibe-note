@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f0f1ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e1112" media="(prefers-color-scheme: dark)">
-<meta name="description" content="AI로 만든 것, 분야마다 에이전트 하나씩.">
+<meta name="description" content="AI로 만든 것, 분야마다 하나씩.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Nameplate">
-<meta property="og:description" content="AI로 만든 것, 분야마다 에이전트 하나씩.">
+<meta property="og:description" content="AI로 만든 것, 분야마다 하나씩.">
 <meta property="og:locale" content="ko_KR">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='6' width='24' height='20' rx='4' fill='%23f0f1ee' stroke='%23a1712a' stroke-width='2'/%3E%3Cpath d='M16 6v20M4 16h24' stroke='%23a1712a' stroke-width='1.6'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/Jua-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -832,7 +832,7 @@
     <div class="sgrid" id="sgrid">
 
       <article class="card" data-agent="invest" data-cat="금융" data-ts="202612100557" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <h3>투자 에이전트</h3>
+        <h3>투자</h3>
         <p class="one">TQQQ·SOXL 특이점 점수</p>
         <p class="val" id="val-invest">TQQQ · SOXL 점수</p>
         <p class="st" id="st-invest">눌러서 확인</p>
@@ -840,7 +840,7 @@
       </article>
 
       <article class="card" data-agent="record" data-cat="생산성" data-ts="202612100526" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <h3>기록 에이전트</h3>
+        <h3>기록</h3>
         <p class="one">매일의 판단을 적고 브리핑</p>
         <p class="val">오늘 브리핑 <b>2건</b></p>
         <p class="st">12-10 05:26 기준</p>
@@ -848,7 +848,7 @@
       </article>
 
       <article class="card" data-agent="fortune" data-cat="운세" data-ts="202612020000" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <h3>운세 에이전트</h3>
+        <h3>운세</h3>
         <p class="one">오늘의 별자리와 타로</p>
         <p class="val">목요일의 결 <b>넓히기</b></p>
         <p class="st">12-02 작성</p>
@@ -856,7 +856,7 @@
       </article>
 
       <article class="card" data-agent="cafe" data-cat="기타" data-ts="202612100000" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <h3>커뮤니티 에이전트</h3>
+        <h3>커뮤니티</h3>
         <p class="one">투자 기록을 나누는 카페</p>
         <p class="val">글 <b>17</b> · 멤버 4명</p>
         <p class="st">12-10 확인</p>
@@ -887,9 +887,9 @@
         <span class="arw">→</span>
       </a>
       <div class="exh-mini">
-        <button type="button" data-open="invest"><b>투자 에이전트</b><span id="exh-invest">TQQQ·SOXL</span></button>
-        <button type="button" data-open="record"><b>기록 에이전트</b><span id="exh-record">브리핑 2건</span></button>
-        <button type="button" data-open="fortune"><b>운세 에이전트</b><span id="exh-fortune">넓히기</span></button>
+        <button type="button" data-open="invest"><b>투자</b><span id="exh-invest">TQQQ·SOXL</span></button>
+        <button type="button" data-open="record"><b>기록</b><span id="exh-record">브리핑 2건</span></button>
+        <button type="button" data-open="fortune"><b>운세</b><span id="exh-fortune">넓히기</span></button>
       </div>
       <p class="exh-empty">다음 전시 자리 2 — 아직 신청 0명. 전시는 사람 단위로 서고, 순위·투표는 없습니다.</p>
     </div>
@@ -966,7 +966,7 @@
     <p>카드를 누르면 앱을 열지 않고 그 자리에서 결과가 나온다.</p>
     <p>값은 마지막 갱신 시각 그대로. 사람 이름을 누르면 그 사람 페이지로.</p>
     <p>심사 없음 — 링크만 있으면 서고, 주간 추천은 나중에.</p>
-    <p>상태 줄은 각 에이전트가 마지막으로 갱신된 기록에서 읽어 적는다.</p>
+    <p>상태 줄은 각 화면이 마지막으로 갱신된 기록에서 읽어 적는다.</p>
     <p>반응은 10건이 넘으면 붙인다. 순위는 안 만든다.</p>
   </footer>
 
@@ -978,7 +978,7 @@
   <div class="grab" aria-hidden="true"></div>
   <div class="sheet-h">
     <span class="cat" id="tray-cat">금융</span>
-    <h3 id="tray-title">투자 에이전트</h3>
+    <h3 id="tray-title">투자</h3>
     <a class="open" id="tray-open" href="https://daonwave323-dot.github.io/stock-rebalancing/" target="_blank" rel="noopener">앱 열기 ↗</a>
     <button type="button" class="x" id="tray-close" aria-label="결과판 닫기">닫기</button>
   </div>
@@ -1823,7 +1823,7 @@
 
     /* ① 투자 — 특이점 점수와 90점 기준까지의 거리 */
     invest: {
-      name: '투자 에이전트',
+      name: '투자',
       cat: '금융', intro: 'TQQQ·SOXL 특이점 점수', why: null,
       open: '앱 열기', url: SR, maker: 'verdictjang',
       run: function(){
@@ -1856,7 +1856,7 @@
 
     /* ② 기록 — 오늘 브리핑과 안 끝난 일 */
     record: {
-      name: '기록 에이전트',
+      name: '기록',
       cat: '생산성', intro: '매일의 판단을 적고 브리핑', why: null,
       open: '앱 열기', url: VN, maker: 'verdictjang',
       run: function(){
@@ -1897,7 +1897,7 @@
 
     /* ③ 운세 — 오늘의 결 한 줄 (지어내지 않고 공개된 문장만) */
     fortune: {
-      name: '운세 에이전트',
+      name: '운세',
       cat: '운세', intro: '오늘의 별자리와 타로', why: null,
       open: '앱 열기', url: SL, maker: 'verdictjang',
       run: function(){
@@ -1916,7 +1916,7 @@
 
     /* ④ 커뮤니티 — 카페는 RSS·공개 JSON이 없어 확인한 값만 적는다 */
     cafe: {
-      name: '커뮤니티 에이전트',
+      name: '커뮤니티',
       cat: '기타', intro: '투자 기록을 나누는 카페', why: null,
       open: '카페 열기', url: 'https://cafe.naver.com/stockrebalancing', maker: 'verdictjang',
       run: function(){
