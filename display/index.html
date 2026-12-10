@@ -67,6 +67,7 @@
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
   html{-webkit-text-size-adjust:100%;background:var(--wall)}
   body{
     margin:0;min-height:100vh;min-height:100dvh;
@@ -184,27 +185,55 @@
     box-shadow:inset 0 1px 0 var(--sheen),0 10px 18px -12px var(--shadow),0 0 0 2px var(--brass-soft);
   }
 
-  /* 결과판 — 선반 아래에 놓이는 영수증 */
-  .tray{
-    position:relative;margin:10px 0 0;
+  /* 결과판 — 화면 아래에서 올라온다. 목록은 밀리지 않는다 */
+  .scrim{
+    position:fixed;inset:0;z-index:5;background:rgba(26,28,24,.13);
+    opacity:0;transition:opacity .18s ease;
+    pointer-events:none; /* 카드는 그대로 눌린다 — 같은 카드를 다시 누르면 닫힌다 */
+  }
+  .scrim.on{opacity:1}
+  .scrim[hidden]{display:none}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:6;
+    max-height:84vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    padding:9px 15px calc(14px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,var(--glass),var(--glass-2));
-    border:1px solid var(--brass-line);border-radius:13px;
-    box-shadow:inset 0 1px 0 var(--sheen),0 14px 24px -20px var(--shadow);
-    animation:tray-in .18s ease both;
+    border-top:1px solid var(--brass-line);border-radius:18px 18px 0 0;
+    box-shadow:0 -16px 34px -20px rgba(28,32,26,.4),inset 0 1px 0 var(--sheen);
+    transform:translateY(102%);
+    transition:transform .22s cubic-bezier(.32,.72,.28,1);
   }
-  .tray[hidden]{display:none}
-  @keyframes tray-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-  .tray-h{display:flex;align-items:center;gap:7px;padding:12px 14px 0}
-  .tray-h .no{font-family:var(--num);font-weight:600;font-size:10.5px;letter-spacing:.1em;color:var(--brass);opacity:.8;flex:0 0 auto}
-  .tray-h h3{margin:0;font-size:13.5px;font-weight:700;letter-spacing:-.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tray-h .acts{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
-  .tray-h .acts a{font-size:10.5px;font-weight:700;color:var(--brass);text-decoration:none;white-space:nowrap}
-  .tray-h .acts button{
-    font:inherit;font-size:10.5px;font-weight:600;color:var(--ink3);
-    background:none;border:0;padding:3px 0;cursor:pointer;white-space:nowrap;
+  .sheet.on{transform:none}
+  .sheet[hidden]{display:none}
+  body.locked{overflow:hidden}
+  .grab{width:36px;height:3px;border-radius:2px;background:var(--plank-edge);margin:0 auto 9px}
+  .sheet-h{display:flex;align-items:baseline;gap:7px}
+  .sheet-h h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sheet-h .open{margin-left:auto;flex:0 0 auto;font-size:10px}
+  .sheet-h .x{
+    flex:0 0 auto;font:inherit;font-size:10px;font-weight:600;color:var(--ink3);
+    background:none;border:0;padding:2px 0 2px 3px;cursor:pointer;
   }
-  .tray-b{padding:8px 14px 0;font-size:12.5px;line-height:1.5}
-  .tray-f{margin:0;padding:9px 14px 11px;font-size:10px;line-height:1.6;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .tbl{margin:10px 0 0}
+  .tr{
+    display:grid;grid-template-columns:1fr 52px 78px 58px;align-items:baseline;gap:6px;
+    padding:7px 0;border-top:1px solid var(--plank-edge);
+  }
+  .tr:first-child{border-top:0}
+  .tr.th{padding:0 0 5px;border-top:0}
+  .tr.th span{font-size:9px;font-weight:600;letter-spacing:.02em;color:var(--ink3)}
+  .tr .nm{font-size:12px;font-weight:700;letter-spacing:-.01em}
+  .tr .sc,.tr .px,.tr .ch{text-align:right;font-variant-numeric:tabular-nums}
+  .tr .sc{font-size:14px;font-weight:700;letter-spacing:-.02em}
+  .tr .sc em{font-style:normal;font-size:9px;color:var(--ink3);font-weight:600;margin-left:1px}
+  .tr .px{font-size:12px;color:var(--ink2)}
+  .tr .ch{font-size:11.5px;font-weight:700;color:var(--brass)}
+  .tr .ch.dn{color:var(--ink2)}
+  .tf{
+    margin:6px 0 0;padding-top:7px;border-top:1px solid var(--plank-edge);
+    font-size:9px;color:var(--ink3);letter-spacing:.01em;word-spacing:.22em;word-break:keep-all;
+  }
+
   .krow{display:flex;align-items:baseline;gap:7px;padding:6px 0;border-top:1px solid var(--plank-edge);min-width:0}
   .krow:first-child{border-top:0;padding-top:1px}
   .krow .k{flex:0 0 auto;font-size:11.5px;color:var(--ink2)}
@@ -284,6 +313,266 @@
   .mline .cno{position:static;opacity:.45}
   .mline .cno:last-child{margin-left:auto}
 
+  /* 선반 카드 — 두 열, 이름 14.5px */
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;position:relative}
+  .card{
+    position:relative;display:flex;flex-direction:column;min-width:0;
+    padding:9px 9px 10px;min-height:134px;
+    font:inherit;color:inherit;text-align:left;cursor:pointer;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));
+    border:1px solid var(--edge);border-radius:11px;
+    box-shadow:inset 0 1px 0 var(--sheen),0 8px 14px -12px var(--shadow);
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  .card::after{
+    content:"";position:absolute;left:-3px;right:-3px;bottom:1px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,transparent,var(--brass-line) 18%,var(--brass-line) 82%,transparent);
+    opacity:.85;
+  }
+  .card:active{transform:translateY(1px)}
+  .card:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+  .card[aria-expanded="true"]{
+    border-color:var(--brass-line);
+    box-shadow:inset 0 1px 0 var(--sheen),0 10px 18px -12px var(--shadow),0 0 0 2px var(--brass-soft);
+  }
+  .maker{
+    display:inline-flex;align-items:baseline;gap:2px;
+    font-size:9.5px;font-weight:700;color:var(--brass);letter-spacing:-.005em;
+    text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2.5px;
+    text-decoration-color:var(--brass-line);
+  }
+  .maker:active{opacity:.6}
+  .maker i{font-style:normal;font-size:9px;opacity:.7;transform:translateY(-.5px)}
+  .card h3{margin:0;font-size:14.5px;line-height:1.28;font-weight:700;letter-spacing:-.02em;word-break:keep-all}
+  .card .one{
+    margin:4px 0 0;font-size:10.5px;line-height:1.45;color:var(--ink2);letter-spacing:-.005em;
+    word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .card .val{margin:7px 0 0;font-size:11.5px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .card .val b{color:var(--brass);font-weight:700}
+  .card .st{margin:2px 0 0;font-size:8.5px;color:var(--ink3);letter-spacing:.005em;word-spacing:.2em;font-variant-numeric:tabular-nums}
+  .card .fit{display:flex;align-items:center;gap:5px;margin:auto 0 0;padding-top:8px}
+  .cat{
+    flex:0 0 auto;font-size:8px;font-weight:700;letter-spacing:.04em;line-height:1;
+    color:var(--ink3);background:var(--tag-bg);border:1px solid var(--plank-edge);
+    border-radius:3px;padding:3px 5px;
+  }
+  .fit .maker{margin-left:auto}
+  .card[hidden]{display:none}
+  .card.empty{
+    grid-column:auto;text-align:left;align-items:flex-start;padding:9px 9px 10px;
+    background:transparent;border:1.5px dashed var(--brass-line);box-shadow:none;cursor:default;
+  }
+  .card.empty::after{display:none}
+  .card.empty .maker{color:var(--brass);text-decoration:none;opacity:.85;cursor:default}
+
+  /* 사람 목록 */
+  .street{display:grid;grid-template-columns:1fr;gap:9px}
+  .pc{
+    display:flex;gap:12px;align-items:flex-start;padding:12px 13px;border-radius:11px;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));border:1px solid var(--edge);
+    box-shadow:inset 0 1px 0 var(--sheen),0 8px 14px -12px var(--shadow);
+    text-decoration:none;color:inherit;transition:transform .16s ease;
+  }
+  .pc:active{transform:translateY(1px)}
+  .pc:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+  .pc-t{flex:1 1 auto;min-width:0}
+  .pc b{display:block;font-family:var(--title);font-weight:400;font-size:19px;line-height:1.15}
+  .pc .pc-h{display:block;margin-top:2px;font-size:10.5px;font-weight:600;letter-spacing:.04em;color:var(--brass)}
+  .pc .one{display:block;margin-top:6px}
+  .pc .live{margin-top:8px}
+  .pc .arw{margin-left:auto}
+  .pc.empty{
+    grid-column:auto;text-align:left;flex-direction:column;align-items:flex-start;gap:3px;
+    padding:12px 13px;background:transparent;border:1.5px dashed var(--brass-line);box-shadow:none;color:var(--ink3);
+  }
+  .pc.empty .pe{font-size:12.5px;font-weight:700;letter-spacing:-.005em;color:var(--ink3)}
+
+  /* 사람 페이지 — 한 사람 */
+  .prof{display:flex;align-items:center;gap:12px;margin:16px 1px 0}
+  .prof .avatar{flex:0 0 62px;width:62px;height:62px;font-size:25px}
+  .prof h2{margin:0;font-family:var(--title);font-weight:400;font-size:26px;line-height:1.15;letter-spacing:.005em}
+  .handle{margin:4px 0 0;font-size:11px;font-weight:700;color:var(--brass);letter-spacing:.01em}
+  .intro{margin:9px 1px 0;font-size:12.5px;line-height:1.62;color:var(--ink2);letter-spacing:-.01em;word-break:keep-all}
+  .meta{display:flex;flex-wrap:wrap;gap:4px 9px;margin:7px 1px 0;font-size:9.5px;color:var(--ink3);letter-spacing:.01em}
+  .meta span{display:inline-flex;align-items:center;gap:5px}
+  .meta span + span::before{content:"";width:3px;height:3px;border-radius:50%;background:var(--brass);opacity:.5}
+  .sec{display:flex;align-items:center;gap:7px;margin:14px 1px 6px}
+  .sec .lbl{
+    font-size:10px;font-weight:700;letter-spacing:.15em;color:var(--ink3);white-space:nowrap;
+    display:flex;align-items:center;gap:6px;
+  }
+  .sec .lbl::before{content:"";width:5px;height:5px;background:var(--brass);transform:rotate(45deg)}
+  .sec .line{flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--brass-line),transparent)}
+  .sec .note{font-size:9.5px;color:var(--ink3);white-space:nowrap;letter-spacing:.01em}
+  .tl{list-style:none;margin:0;padding:2px 0 0;position:relative}
+  .tl li{position:relative;padding:0 0 8px 18px;font-size:12px;line-height:1.45;letter-spacing:-.01em;color:var(--ink);word-break:keep-all}
+  .tl li:last-child{padding-bottom:0}
+  .tl li::before{
+    content:"";position:absolute;left:3px;top:5px;width:6px;height:6px;border-radius:50%;
+    background:var(--brass);box-shadow:0 0 0 3px var(--brass-soft);
+  }
+  .tl li::after{content:"";position:absolute;left:5.5px;top:14px;bottom:1px;width:1px;background:var(--brass-line);opacity:.45}
+  .tl li:last-child::after{display:none}
+  .tl .yr{display:block;margin-bottom:1px;font-size:9px;font-weight:700;letter-spacing:.07em;color:var(--brass);font-variant-numeric:tabular-nums}
+  .tl small{display:block;margin-top:1px;font-size:10px;color:var(--ink3);letter-spacing:-.005em}
+  .mini{
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));border:1px solid var(--edge);
+    border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .mini a,.mini button{
+    display:flex;align-items:center;gap:8px;width:100%;padding:7px 11px;
+    border:0;border-bottom:1px solid var(--plank-edge);background:none;
+    text-decoration:none;color:inherit;font:inherit;text-align:left;cursor:pointer;
+  }
+  .mini a:last-child,.mini button:last-child{border-bottom:0}
+  .mini button[hidden]{display:none}
+  .mini a:active,.mini button:active{background:var(--brass-soft)}
+  .mini .mno{flex:0 0 34px;font-size:8.5px;font-weight:700;letter-spacing:.08em;color:var(--brass);opacity:.6}
+  .mini .mnm{min-width:0;font-size:12px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini .mvl{margin-left:auto;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .links{display:flex;gap:6px;margin:0}
+  .links a,.links .off{
+    flex:1 1 0;text-align:center;padding:8px 0;border-radius:999px;
+    font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:-.005em;
+    background:var(--glass);border:1px solid var(--edge);text-decoration:none;
+    box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .links a i{font-style:normal;color:var(--brass);margin-left:2px;font-size:10px}
+  .links .off{color:var(--ink3);border-style:dashed;box-shadow:none;background:transparent}
+  .shelf-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin:10px 0 0;padding:11px 0;border-radius:12px;text-decoration:none;
+    background:var(--brass);color:var(--glass);
+    font-size:13px;font-weight:700;letter-spacing:-.01em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 20px -16px rgba(28,32,26,.55);
+  }
+  .shelf-btn:active{opacity:.9}
+  .shelf-btn i{font-style:normal;font-size:11px;opacity:.85}
+  .share-row{display:flex;justify-content:center;margin:8px 0 0}
+  .share-link{
+    font:inherit;font-size:11px;font-weight:700;color:var(--ink3);background:none;border:0;
+    padding:6px 4px;cursor:pointer;text-decoration:underline;
+    text-decoration-style:dotted;text-underline-offset:3px;text-decoration-color:var(--edge);
+  }
+  .share-note{margin:6px 0 0;font-size:10px;line-height:1.6;color:var(--ink3);word-break:break-all;user-select:text;text-align:center}
+  .share-note:empty{display:none}
+
+  /* 오늘의 사람 — 사람 탭 맨 위 */
+  .today{
+    display:flex;gap:13px;align-items:flex-start;padding:14px 14px 15px;border-radius:12px;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));
+    border:1px solid var(--brass-line);
+    box-shadow:inset 0 1px 0 var(--sheen),0 12px 20px -16px var(--shadow);
+    text-decoration:none;color:inherit;
+  }
+  .today .avatar{flex:0 0 64px;width:64px;height:64px;font-size:26px}
+  .today-t{flex:1 1 auto;min-width:0}
+  .today b{display:block;font-family:var(--title);font-weight:400;font-size:24px;line-height:1.1}
+  .today .handle{display:block;margin-top:3px}
+  .today-line{display:block;margin-top:7px;font-size:12px;line-height:1.5;color:var(--ink2);letter-spacing:-.005em;word-break:keep-all}
+  .today-meta{display:block;margin-top:8px;font-size:10px;color:var(--ink3);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+  .today .arw{margin-top:3px}
+
+  /* 품앗이 — 준 수와 받은 수 (합계·점수 아님) */
+  .pp{display:flex;gap:8px}
+  .ppn{
+    flex:1 1 0;min-width:0;padding:10px 12px;border-radius:10px;
+    background:var(--glass);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .ppn .k{display:block;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--ink3)}
+  .ppn b{
+    display:block;margin-top:4px;font-family:var(--num);font-weight:600;font-size:26px;line-height:1;
+    color:var(--brass);font-variant-numeric:tabular-nums;
+  }
+  .ppn .z{display:block;margin-top:5px;font-size:10.5px;line-height:1.4;color:var(--ink3);word-break:keep-all}
+  .ppnote{margin:7px 1px 0;font-size:9.5px;line-height:1.5;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+
+  /* 한 줄 후기 자리 — 별점 아님 */
+  .rv{margin:9px 0 0;padding:10px 11px 11px;border-radius:10px;background:var(--brass-soft);border:1px solid var(--brass-line)}
+  .rv-q{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--brass);letter-spacing:-.005em}
+  .rv-in{
+    display:block;width:100%;box-sizing:border-box;resize:none;min-height:52px;
+    font:inherit;font-size:11.5px;line-height:1.45;color:var(--ink);
+    background:var(--glass);border:1px solid var(--edge);border-radius:8px;padding:7px 9px;
+  }
+  .rv-in::placeholder{color:var(--ink3)}
+  .rv-in:focus{outline:2px solid var(--brass);outline-offset:1px}
+  .rv-row{display:flex;align-items:center;gap:8px;margin-top:7px}
+  .rv-btn{
+    flex:0 0 auto;font:inherit;font-size:11px;font-weight:700;color:var(--glass);
+    background:var(--brass);border:0;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap;
+  }
+  .rv-btn:active{opacity:.85}
+  .rv-note{min-width:0;font-size:9.5px;line-height:1.4;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .rv-note.bad{color:var(--ink);font-weight:700}
+
+  /* 품앗이 청하기 — 조건이 안 되면 숨기지 않고 이유 한 줄 */
+  .ask{margin:11px 0 0}
+  .ask-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;box-sizing:border-box;
+    font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.005em;
+    padding:11px 12px;border-radius:11px;border:1px dashed var(--brass-line);
+    background:transparent;color:var(--ink3);cursor:not-allowed;
+  }
+  .ask-btn[disabled]{opacity:.9}
+  .ask-why{margin:6px 1px 0;font-size:9.5px;line-height:1.55;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .lim{margin:7px 1px 0;font-size:9px;color:var(--ink3);letter-spacing:.01em}
+
+  /* 필터 칩 · 정렬 */
+  .fchips{display:flex;gap:5px;margin:11px 1px 0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .fchips::-webkit-scrollbar{display:none}
+  .fchip{
+    flex:0 0 auto;font:inherit;font-size:11px;font-weight:600;letter-spacing:-.005em;
+    color:var(--ink2);background:var(--tag-bg);border:1px solid var(--plank-edge);
+    border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap;line-height:1;
+  }
+  .fchip.on{color:var(--brass);border-color:var(--brass-line);background:var(--brass-soft);font-weight:700}
+  .frow{display:flex;align-items:center;gap:6px;margin:8px 1px 0}
+  .fsorts{display:flex;gap:1px}
+  .fsort{
+    font:inherit;font-size:10px;font-weight:600;color:var(--ink3);background:none;border:0;
+    padding:4px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;
+  }
+  .fsort.on{color:var(--ink);font-weight:700;background:var(--tag-bg)}
+  .fsort[disabled]{opacity:.45;cursor:not-allowed}
+  .fnote{margin-left:auto;font-size:9px;color:var(--ink3);letter-spacing:-.005em;white-space:nowrap}
+
+  /* 결과판 안 — 소개·만든 사람·왜 만들었나 */
+  .sheet-h .cat{margin-right:1px}
+  .sheet-intro{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--ink2);letter-spacing:-.005em;word-break:keep-all}
+  .sheet-who{margin:7px 0 0;font-size:10.5px;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .sheet-who a{
+    color:var(--brass);font-weight:700;text-decoration:underline;
+    text-decoration-style:dotted;text-underline-offset:2px;text-decoration-color:var(--brass-line);
+  }
+  .why{margin:11px 0 0;padding-top:10px;border-top:1px solid var(--plank-edge)}
+  .why .wlbl{font-size:9px;font-weight:700;letter-spacing:.16em;color:var(--brass)}
+  .why p{margin:5px 0 0;font-size:11.5px;line-height:1.6;color:var(--ink2);letter-spacing:-.005em;word-break:keep-all}
+  .why p.empty{color:var(--ink3);font-size:11px}
+  .reslbl{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--plank-edge);font-size:9px;font-weight:700;letter-spacing:.16em;color:var(--brass)}
+
+  /* 커뮤니티 탭 */
+  .item.cafe-head,.item.cafe-block{cursor:default}
+  .crow{display:flex;gap:9px;align-items:baseline;padding:6px 0;border-top:1px solid var(--plank-edge);min-width:0}
+  .crow:first-of-type{border-top:0;padding-top:1px}
+  .crow .cd{flex:0 0 auto;font-family:var(--num);font-weight:600;font-size:11.5px;color:var(--brass);letter-spacing:.03em}
+  .crow .ct{min-width:0;font-size:12.5px;font-weight:600;line-height:1.45;word-break:keep-all}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .chips span{
+    font-size:10.5px;line-height:1;letter-spacing:.02em;color:var(--ink2);
+    background:var(--tag-bg);border:1px solid var(--plank-edge);border-radius:3px;padding:4px 6px;white-space:nowrap;
+  }
+  .gobtn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    margin:10px 0 0;padding:12px 14px;border-radius:11px;
+    background:var(--brass);color:var(--glass);text-decoration:none;
+    font-size:13.5px;font-weight:700;letter-spacing:-.005em;
+    box-shadow:0 10px 18px -14px var(--shadow);
+  }
+  .gobtn:active{opacity:.9;transform:translateY(1px)}
+  .gobtn .arw{font-size:12px;opacity:.9}
+
   /* 아래 작은 글 */
   footer{margin:22px 3px 0;padding-top:12px;border-top:1px solid var(--edge)}
   footer p{margin:0;font-size:11px;line-height:1.75;color:var(--ink3);letter-spacing:-.005em}
@@ -300,11 +589,170 @@
     .thumb svg{width:50px;height:50px}
     .txt h2{font-size:17px}
     .one{font-size:13px}
+    .sgrid{grid-template-columns:repeat(3,1fr);gap:8px}
+    .street{grid-template-columns:1fr 1fr;gap:10px}
+    .prof .avatar{flex-basis:68px;width:68px;height:68px;font-size:28px}
+    .prof h2{font-size:29px}
+    .sheet{left:50%;right:auto;width:min(660px,100%);transform:translate(-50%,102%)}
+    .sheet.on{transform:translate(-50%,0)}
+    #view-person{max-width:660px;margin:0 auto}
+    .share canvas{width:210px}
+    .pick h2{font-size:23px}
   }
   @media (prefers-reduced-motion:reduce){
     .item{transition:none}
     .item:active,.item:hover{transform:none}
+    .card,.pc{transition:none}
+    .card:active,.card[aria-expanded="true"]{transform:none}
+    .sheet,.scrim{transition:none}
   }
+
+  /* ============================================================
+     다음 판에서 더한 것 — 오늘의 1점 · 이번 주 전시 · 변경 로그
+     사람 페이지의 링크 블록 · 공유 카드/QR 명함 · 템플릿 · 확인일
+     ============================================================ */
+
+  /* 오늘의 1점 — 편집자가 손으로 고르는 자리. 돈으로 못 산다 */
+  .pick{
+    position:relative;padding:14px 14px 13px;border-radius:12px;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));
+    border:1px solid var(--brass-line);
+    box-shadow:inset 0 1px 0 var(--sheen),0 12px 22px -18px var(--shadow);
+  }
+  .pick-k{margin:0;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--brass)}
+  .pick h2{margin:6px 0 0;font-family:var(--title);font-weight:400;font-size:21px;line-height:1.25;letter-spacing:.005em}
+  .pick-sub{margin:4px 0 0;font-size:10.5px;color:var(--ink3);letter-spacing:-.005em}
+  .pick-why{list-style:none;margin:9px 0 0;padding:0;counter-reset:pk}
+  .pick-why li{position:relative;padding:0 0 4px 15px;font-size:12px;line-height:1.5;color:var(--ink);letter-spacing:-.005em;word-break:keep-all}
+  .pick-why li::before{counter-increment:pk;content:counter(pk);position:absolute;left:0;top:1px;font-family:var(--num);font-weight:600;font-size:11px;color:var(--brass)}
+  .pick-row{display:flex;gap:6px;margin:11px 0 0}
+  .pbtn{
+    flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:5px;
+    font:inherit;font-size:12px;font-weight:700;letter-spacing:-.005em;
+    padding:10px 6px;border-radius:10px;border:1px solid var(--brass);background:var(--brass);
+    color:var(--glass);cursor:pointer;text-decoration:none;white-space:nowrap;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.24);
+  }
+  .pbtn.ghost{background:transparent;color:var(--brass);border-color:var(--brass-line);box-shadow:none}
+  .pbtn:active{opacity:.88}
+  .pick-src{margin:9px 0 0;font-size:9.5px;line-height:1.55;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+
+  /* 이번 주 전시 — 순위·투표 없이 사람 단위로 */
+  .exh{display:flex;flex-direction:column;gap:10px}
+  .exh-p{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;min-width:0}
+  .exh-p .avatar{flex:0 0 46px;width:46px;height:46px;font-size:19px}
+  .exh-t{min-width:0}
+  .exh-t b{display:block;font-family:var(--title);font-weight:400;font-size:19px;line-height:1.15}
+  .exh-t span{display:block;margin-top:2px;font-size:10.5px;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .exh-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .exh-mini button{
+    min-width:0;font:inherit;text-align:left;cursor:pointer;
+    padding:7px 8px;border-radius:8px;border:1px solid var(--edge);
+    background:var(--glass);box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .exh-mini b{display:block;font-size:10.5px;font-weight:700;letter-spacing:-.015em;line-height:1.25;word-break:keep-all}
+  .exh-mini span{display:block;margin-top:3px;font-size:8.5px;color:var(--ink3);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .exh-mini button:active{border-color:var(--brass-line)}
+  .exh-empty{margin:2px 0 0;padding:9px 10px;border:1.5px dashed var(--brass-line);border-radius:9px;font-size:10px;line-height:1.5;color:var(--ink3);text-align:center;letter-spacing:-.005em;word-break:keep-all}
+
+  /* 이번 주 변경 로그 — 무엇이 바뀌었나 (before → after) */
+  .chg{list-style:none;margin:0;padding:0}
+  .chg li{display:grid;grid-template-columns:42px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--plank-edge);min-width:0}
+  .chg li:first-child{border-top:0}
+  .chg .cd2{font-family:var(--num);font-weight:600;font-size:10.5px;line-height:1.6;color:var(--brass);letter-spacing:.02em;white-space:nowrap}
+  .chg .ct2{min-width:0;font-size:11.5px;line-height:1.5;letter-spacing:-.005em;word-break:keep-all}
+  .chg .ct2 b{font-weight:700}
+  .chg .ct2 .ar{margin:0 3px;color:var(--brass);font-size:10px}
+  .chg .ct2 a{color:var(--ink3);font-size:9px;margin-left:3px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+
+  /* 사람 페이지 — 한 줄 소개(40자) */
+  .oneline{margin:9px 1px 0}
+  .oneline p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink);letter-spacing:-.01em;word-break:keep-all}
+  .onebar{display:flex;align-items:center;gap:7px;margin-top:5px}
+  .onebar .cnt{font-family:var(--num);font-weight:600;font-size:10px;color:var(--ink3);letter-spacing:.03em}
+  .onebar .cnt.over{color:var(--ink)}
+  .obtn{
+    margin-left:auto;font:inherit;font-size:10px;font-weight:700;color:var(--ink3);
+    background:none;border:1px solid var(--edge);border-radius:999px;padding:4px 9px;cursor:pointer;
+  }
+  .obtn.on{color:var(--brass);border-color:var(--brass-line)}
+  .oedit{margin-top:7px;display:none}
+  .oedit.on{display:block}
+  .oedit textarea{
+    display:block;width:100%;box-sizing:border-box;resize:none;min-height:48px;
+    font:inherit;font-size:12px;line-height:1.45;color:var(--ink);
+    background:var(--glass);border:1px solid var(--edge);border-radius:8px;padding:7px 9px;
+  }
+  .oedit textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+  .oedit .ok{
+    margin-top:6px;font:inherit;font-size:11px;font-weight:700;color:var(--glass);
+    background:var(--brass);border:0;border-radius:999px;padding:6px 13px;cursor:pointer;
+  }
+
+  /* 템플릿 — '블록의 시작 배치' 3종. 무엇이 들어있는지 먼저 적는다 */
+  .tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tpl{
+    min-width:0;font:inherit;text-align:left;cursor:pointer;padding:8px;
+    border-radius:9px;border:1px solid var(--edge);background:var(--glass);
+    box-shadow:inset 0 1px 0 var(--sheen);
+  }
+  .tpl.on{border-color:var(--brass-line);background:var(--brass-soft)}
+  .tpl b{display:block;font-size:11px;font-weight:700;letter-spacing:-.01em}
+  .tpl span{display:block;margin-top:3px;font-size:8.5px;line-height:1.4;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+
+  /* 링크 블록 — 리틀리식 링크 모음. 클릭 수는 이 기기에서만 */
+  .lk{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;border:1px solid var(--edge);background:linear-gradient(168deg,var(--glass),var(--glass-2));box-shadow:inset 0 1px 0 var(--sheen)}
+  .lk a,.lk .off{display:flex;align-items:center;gap:9px;padding:9px 11px;border-bottom:1px solid var(--plank-edge);text-decoration:none;color:inherit;font:inherit;text-align:left}
+  .lk a:last-child,.lk .off:last-child{border-bottom:0}
+  .lk a:active{background:var(--brass-soft)}
+  .lk .k{flex:0 0 26px;font-size:8.5px;font-weight:700;letter-spacing:.06em;color:var(--brass)}
+  .lk .n{flex:1 1 auto;min-width:0}
+  .lk .n b{display:block;font-size:12px;font-weight:700;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lk .n span{display:block;margin-top:1px;font-size:9.5px;color:var(--ink3);letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lk .c{flex:0 0 auto;font-size:9px;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .lk .off{color:var(--ink3)}
+  .lk .off .n b{color:var(--ink3)}
+
+  /* 공유 카드 · QR 명함 · 주소 */
+  .share{display:flex;gap:11px;align-items:flex-start}
+  .share canvas{
+    display:block;width:150px;height:auto;border-radius:8px;
+    border:1px solid var(--edge);box-shadow:0 8px 16px -14px var(--shadow);
+  }
+  .share-r{flex:1 1 auto;min-width:0}
+  .share-r p{margin:0;font-size:10px;line-height:1.55;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .qrbtns{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .qbtn{
+    font:inherit;font-size:10.5px;font-weight:700;color:var(--brass);
+    background:var(--glass);border:1px solid var(--brass-line);border-radius:999px;
+    padding:6px 10px;cursor:pointer;white-space:nowrap;
+  }
+  .qbtn:active{opacity:.7}
+  .addr{display:flex;gap:6px;margin-top:9px}
+  .addr input{
+    flex:1 1 auto;min-width:0;font:inherit;font-size:10.5px;color:var(--ink2);
+    background:var(--glass);border:1px solid var(--edge);border-radius:8px;padding:7px 8px;
+  }
+
+  /* 게시 전 확인 — 빈 안내문·40자 넘김을 내보내기 전에 본다 */
+  .chk{list-style:none;margin:0;padding:0}
+  .chk li{display:flex;gap:7px;padding:4px 0;font-size:11.5px;line-height:1.5;letter-spacing:-.005em;word-break:keep-all}
+  .chk .m{flex:0 0 12px;font-weight:700;color:var(--brass)}
+  .chk .m.no{color:var(--ink3)}
+  .chk li.no{color:var(--ink2)}
+
+  /* 결과판 — 상태·출처 줄 */
+  .stat{
+    flex:0 0 auto;font-size:8.5px;font-weight:700;letter-spacing:.02em;color:var(--brass);
+    border:1px solid var(--brass-line);border-radius:2px;padding:2px 4px;
+  }
+  .src{margin:5px 0 0;font-size:9px;line-height:1.6;color:var(--ink3);letter-spacing:-.005em;word-break:keep-all}
+  .src a{color:var(--ink3);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+  .src b{font-weight:600;color:var(--ink2)}
+  .rvlist{list-style:none;margin:7px 0 0;padding:0}
+  .rvlist li{font-size:11px;line-height:1.5;color:var(--ink2);padding:3px 0;border-top:1px solid var(--plank-edge);letter-spacing:-.005em;word-break:keep-all}
+  .rvlist li:first-child{border-top:0}
+  .rvlist li b{font-size:9px;font-weight:700;color:var(--brass);letter-spacing:.02em;margin-right:5px}
 </style>
 </head>
 <body>
@@ -312,249 +760,1012 @@
 
   <header>
     <div>
-      <h1>진열대</h1>
-      <p class="tagline">AI로 만든 것, 분야마다 에이전트 하나씩.</p>
+      <h1>Nameplate</h1>
+      <p class="tagline">AI로 만든 앱, 만든 사람까지.</p>
     </div>
     <div class="stamp"><b id="stamp-date">2026.12.09</b><span id="stamp-dow">수요일</span></div>
   </header>
 
   <nav class="tabs" id="tabs" aria-label="메뉴">
-    <a href="#shelf" data-view="shelf">앱 진열</a>
-    <a href="#people" data-view="people">사람</a>
+    <a href="#/shelf" data-view="shelf">선반</a>
+    <a href="#/community" data-view="community">커뮤니티</a>
+    <a href="#/people" data-view="people">사람</a>
   </nav>
 
   <div class="view" id="view-shelf">
   <div class="rail">
-    <span class="rail-label">분야별 에이전트</span>
+    <span class="rail-label">오늘의 1점</span>
     <span class="rail-line"></span>
-    <span class="rail-note">4개 · 눌러 보기</span>
+    <span class="rail-note">편집자 선택 · 자리 안 팜</span>
+  </div>
+  <article class="pick" aria-label="오늘의 1점">
+    <p class="pick-k">#1 · 2026-12-09 · 매일 한 점</p>
+    <h2>미리 적은 예측이 지워지지 않는 앱</h2>
+    <p class="pick-sub">스톡 리밸런싱 · 만든 사람 <a href="#/p/verdictjang" style="color:var(--brass);font-weight:700;text-decoration:none">윤창 @verdictjang ›</a></p>
+    <ol class="pick-why">
+      <li>예측을 적고 잠그면 흔적이 남습니다.</li>
+      <li>비중 차이는 한 줄, 분할 매수는 체크로 끝납니다.</li>
+      <li>수익 자랑 대신 판단을 검증합니다.</li>
+    </ol>
+    <div class="pick-row">
+      <button type="button" class="pbtn" data-open="invest">결과판 열기</button>
+      <a class="pbtn ghost" href="https://daonwave323-dot.github.io/stock-rebalancing/" target="_blank" rel="noopener">앱 열기 ↗</a>
+    </div>
+    <p class="pick-src">고른 이유 세 줄은 「오늘의 한 점 #1」 본문 그대로입니다. 이 자리는 편집자가 손으로 고르고, 돈으로 사지 않습니다.</p>
+  </article>
+
+  <div class="rail">
+    <span class="rail-label">선반</span>
+    <span class="rail-line"></span>
+    <span class="rail-note">카드 4장 · 누르면 결과</span>
   </div>
 
-  <section class="plank" aria-label="1호 진열">
-    <div class="grid">
+  <div class="fchips" id="fchips" role="tablist" aria-label="분야">
+    <button type="button" class="fchip on" data-cat="all" aria-pressed="true">전체</button>
+    <button type="button" class="fchip" data-cat="금융" aria-pressed="false">금융</button>
+    <button type="button" class="fchip" data-cat="생산성" aria-pressed="false">생산성</button>
+    <button type="button" class="fchip" data-cat="운세" aria-pressed="false">운세</button>
+    <button type="button" class="fchip" data-cat="기타" aria-pressed="false">기타</button>
+  </div>
+  <div class="frow">
+    <div class="fsorts" id="fsorts" aria-label="정렬">
+      <button type="button" class="fsort on" data-sort="latest" aria-pressed="true">최신</button>
+      <button type="button" class="fsort" data-sort="popular" aria-pressed="false" disabled aria-disabled="true" title="아직 셀 값이 없어요">인기</button>
+      <button type="button" class="fsort" data-sort="random" aria-pressed="false">무작위</button>
+    </div>
+    <span class="fnote">인기순은 써 본 수가 쌓이면 열립니다</span>
+  </div>
 
-      <article class="item" data-agent="invest" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <span class="cno">NO.01</span>
-        <div class="thumb">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M12 52h42M12 52V12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".4"/>
-            <path d="M12 40h42M12 28h42" stroke="currentColor" stroke-width="1" opacity=".14"/>
-            <path d="M16 45l11-11 10 4 14-19" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
-            <circle cx="27" cy="34" r="2.3" fill="currentColor"/>
-            <circle cx="37" cy="38" r="2.3" fill="currentColor"/>
-            <circle cx="51" cy="19" r="4.4" fill="var(--brass)"/>
-            <circle cx="51" cy="19" r="1.7" fill="var(--glass)"/>
-          </svg>
-        </div>
-        <div class="txt">
-          <p class="role">투자 기록</p>
-          <h2>투자 에이전트</h2>
-          <p class="one">스톡 리밸런싱 · 예측을 적고 채점받는 투자 기록 앱</p>
-          <p class="live"><i></i>12-10 04:54 점수 갱신<a class="open" target="_blank" rel="noopener" href="https://daonwave323-dot.github.io/stock-rebalancing/">앱 열기 <span class="arw">↗</span></a></p>
-        </div>
+  <section class="plank" aria-label="선반">
+    <div class="sgrid" id="sgrid">
+
+      <article class="card" data-agent="invest" data-cat="금융" data-ts="202612100557" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <h3>투자 에이전트</h3>
+        <p class="one">TQQQ·SOXL 특이점 점수</p>
+        <p class="val" id="val-invest">TQQQ · SOXL 점수</p>
+        <p class="st" id="st-invest">눌러서 확인</p>
+        <p class="fit"><span class="cat">금융</span><a class="maker" href="#/p/verdictjang">@verdictjang <i>›</i></a></p>
       </article>
 
-      <article class="item" data-agent="record" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <span class="cno">NO.02</span>
-        <div class="thumb">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect x="15" y="9" width="34" height="46" rx="4" stroke="currentColor" stroke-width="2"/>
-            <path d="M22 19h20M22 26h20M22 33h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/>
-            <path d="M33 44.5l3.2 3.2 6.8-7" stroke="var(--brass)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </div>
-        <div class="txt">
-          <p class="role">판단 기록</p>
-          <h2>기록 에이전트</h2>
-          <p class="one">버딕트 노트 · 매일의 판단을 적고 브리핑을 받는 기록장</p>
-          <p class="live"><i></i>12-10 05:26 브리핑 2건<a class="open" target="_blank" rel="noopener" href="https://sibssae101-glitch.github.io/vibe-note/">앱 열기 <span class="arw">↗</span></a></p>
-        </div>
+      <article class="card" data-agent="record" data-cat="생산성" data-ts="202612100526" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <h3>기록 에이전트</h3>
+        <p class="one">매일의 판단을 적고 브리핑</p>
+        <p class="val">오늘 브리핑 <b>2건</b></p>
+        <p class="st">12-10 05:26 기준</p>
+        <p class="fit"><span class="cat">생산성</span><a class="maker" href="#/p/verdictjang">@verdictjang <i>›</i></a></p>
       </article>
 
-      <article class="item" data-agent="fortune" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <span class="cno">NO.03</span>
-        <div class="thumb">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <path d="M15 52V31a17 17 0 0 1 34 0v21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M11 52h42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M35 22a8.5 8.5 0 1 0 0 15.2 7 7 0 1 1 0-15.2z" fill="var(--brass)"/>
-            <path d="M24.5 20.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="var(--brass)" opacity=".75"/>
-          </svg>
-        </div>
-        <div class="txt">
-          <p class="role">점성술 · 타로</p>
-          <h2>운세 에이전트</h2>
-          <p class="one">별빛 서재 · 점성술과 타로로 오늘을 읽는 곳</p>
-          <p class="live"><i></i>최근 갱신 12-08<a class="open" target="_blank" rel="noopener" href="https://daonwave323-dot.github.io/starlit-room/">앱 열기 <span class="arw">↗</span></a></p>
-        </div>
+      <article class="card" data-agent="fortune" data-cat="운세" data-ts="202612020000" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <h3>운세 에이전트</h3>
+        <p class="one">오늘의 별자리와 타로</p>
+        <p class="val">목요일의 결 <b>넓히기</b></p>
+        <p class="st">12-02 작성</p>
+        <p class="fit"><span class="cat">운세</span><a class="maker" href="#/p/verdictjang">@verdictjang <i>›</i></a></p>
       </article>
 
-      <article class="item" data-agent="cafe" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
-        <span class="cno">NO.04</span>
-        <div class="thumb">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect x="8" y="12" width="36" height="22" rx="6" stroke="currentColor" stroke-width="2"/>
-            <path d="M17 34v8l9-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M15 20h22M15 27h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>
-            <rect x="26" y="40" width="30" height="15" rx="5" stroke="var(--brass)" stroke-width="2"/>
-            <path d="M33 46h15" stroke="var(--brass)" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
-          </svg>
-        </div>
-        <div class="txt">
-          <p class="role">투자 커뮤니티</p>
-          <h2>커뮤니티 에이전트</h2>
-          <p class="one">주식 작업소 · 투자 기록을 나누는 카페</p>
-          <p class="live"><i></i>최근 글 12-05 · 멤버 4명<a class="open" target="_blank" rel="noopener" href="https://cafe.naver.com/stockrebalancing">카페 열기 <span class="arw">↗</span></a></p>
-        </div>
+      <article class="card" data-agent="cafe" data-cat="기타" data-ts="202612100000" role="button" tabindex="0" aria-expanded="false" aria-controls="tray">
+        <h3>커뮤니티 에이전트</h3>
+        <p class="one">투자 기록을 나누는 카페</p>
+        <p class="val">글 <b>17</b> · 멤버 4명</p>
+        <p class="st">12-10 확인</p>
+        <p class="fit"><span class="cat">기타</span><a class="maker" href="#/p/verdictjang">@verdictjang <i>›</i></a></p>
       </article>
 
-      <div class="item empty">
-        <div class="thumb">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect x="14" y="14" width="36" height="36" rx="7" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5" opacity=".65"/>
-            <path d="M32 24v16M24 32h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="txt">
-          <span class="plaque">빈 자리</span>
-          <h2>다음 에이전트 자리</h2>
-          <p class="one">새 분야가 생기면 여기 섭니다.</p>
-        </div>
+      <div class="card empty" id="empty-card">
+        <p class="cat">빈 자리</p>
+        <h3>네 카드도 여기</h3>
+        <p class="one">링크 하나면 섭니다.</p>
+        <p class="st">심사 없음</p>
       </div>
 
     </div>
   </section>
 
-  <section class="tray" id="tray" hidden aria-live="polite" aria-label="에이전트 답">
-    <div class="tray-h">
-      <span class="no" id="tray-no">NO.01</span>
-      <h3 id="tray-title">투자 에이전트의 답</h3>
-      <span class="acts">
-        <a id="tray-open" href="https://daonwave323-dot.github.io/stock-rebalancing/">앱 열기 ↗</a>
-        <button type="button" id="tray-close">닫기</button>
-      </span>
+  <div class="rail" style="margin-top:18px">
+    <span class="rail-label">이번 주 전시</span>
+    <span class="rail-line"></span>
+    <span class="rail-note">12-10~12-16 · 기록하는 앱</span>
+  </div>
+  <section class="plank" aria-label="이번 주 전시">
+    <div class="exh">
+      <a class="exh-p" href="#/p/verdictjang">
+        <span class="avatar" aria-hidden="true">윤</span>
+        <span class="exh-t"><b>윤창</b>
+          <span>@verdictjang · 카드 4장 모두 그 자리에서 답합니다</span></span>
+        <span class="arw">→</span>
+      </a>
+      <div class="exh-mini">
+        <button type="button" data-open="invest"><b>투자 에이전트</b><span id="exh-invest">TQQQ·SOXL</span></button>
+        <button type="button" data-open="record"><b>기록 에이전트</b><span id="exh-record">브리핑 2건</span></button>
+        <button type="button" data-open="fortune"><b>운세 에이전트</b><span id="exh-fortune">넓히기</span></button>
+      </div>
+      <p class="exh-empty">다음 전시 자리 2 — 아직 신청 0명. 전시는 사람 단위로 서고, 순위·투표는 없습니다.</p>
     </div>
-    <div class="tray-b" id="tray-body"></div>
-    <p class="tray-f" id="tray-foot"></p>
   </section>
+
+  <div class="rail" style="margin-top:18px">
+    <span class="rail-label">이번 주 변경 로그</span>
+    <span class="rail-line"></span>
+    <span class="rail-note">12-08 ~ 12-10</span>
+  </div>
+  <section class="plank" aria-label="이번 주 변경 로그">
+    <ul class="chg">
+      <li><span class="cd2">12-10</span><span class="ct2"><b>진열대</b> 카드를 누르면 앱으로 이동 <span class="ar">→</span> 그 자리에서 결과판<a href="https://github.com/sibssae101-glitch/vibe-note/commit/664eaab" target="_blank" rel="noopener">664eaab</a></span></li>
+      <li><span class="cd2">12-08</span><span class="ct2"><b>버딕트 노트</b> 한 기기에만 저장 <span class="ar">→</span> 기기 간 동기화(Supabase)<a href="https://github.com/sibssae101-glitch/vibe-note/commit/07dd17b" target="_blank" rel="noopener">07dd17b</a></span></li>
+      <li><span class="cd2">12-08</span><span class="ct2"><b>버딕트 노트</b> 알림 없음 <span class="ar">→</span> 웹 푸시(VAPID)<a href="https://github.com/sibssae101-glitch/vibe-note/commit/5c40c4c" target="_blank" rel="noopener">5c40c4c</a></span></li>
+      <li><span class="cd2">12-08</span><span class="ct2"><b>버딕트 노트</b> 지도 한 장 <span class="ar">→</span> 여러 장 마인드맵(SVG)<a href="https://github.com/sibssae101-glitch/vibe-note/commit/097b8da" target="_blank" rel="noopener">097b8da</a></span></li>
+    </ul>
+    <p class="pick-src">값이 바뀐 것이 아니라 <b>무엇이 달라졌는지</b>만 적습니다. 이 사본에서 더한 것(사람 페이지·전시·링크 블록·공유 카드)은 아직 배포 전이라 여기 안 올렸어요.</p>
+  </section>
+
+  <p class="fine">카드를 누르면 앱을 열지 않고, 화면 아래에서 결과판이 올라옵니다. 값은 마지막 갱신 시각 그대로예요.</p>
   </div>
 
-  <div class="view" id="view-people" hidden>
+  <div class="view" id="view-community" hidden>
     <div class="rail">
-      <span class="rail-label">사람</span>
+      <span class="rail-label">커뮤니티</span>
       <span class="rail-line"></span>
-      <span class="rail-note">1명 · 확인 표시</span>
+      <span class="rail-note">카페 · 12-10 확인</span>
     </div>
-    <section class="plank" aria-label="사람">
+    <section class="plank" aria-label="주식 작업소">
       <div class="grid">
-        <a class="item person" href="#p/verdictjang">
-          <span class="cno">01</span>
-          <div class="avatar">버</div>
-          <div class="txt">
-            <h2>버딕트장</h2>
-            <p class="one">분야마다 에이전트를 하나씩 만드는 사람</p>
-            <p class="live"><i></i>확인됨 · 링크 4개 오늘 열림 <span class="arw">↗</span></p>
-          </div>
-        </a>
-        <div class="item empty">
+
+        <div class="item cafe-head">
           <div class="thumb">
             <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
-              <circle cx="32" cy="25" r="9" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5" opacity=".7"/>
-              <path d="M16 51c0-8.8 7.2-16 16-16s16 7.2 16 16" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5" opacity=".7"/>
+              <rect x="8" y="12" width="36" height="22" rx="6" stroke="currentColor" stroke-width="2"/>
+              <path d="M17 34v8l9-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 20h22M15 27h13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".45"/>
+              <rect x="26" y="40" width="30" height="15" rx="5" stroke="var(--brass)" stroke-width="2"/>
+              <path d="M33 46h15" stroke="var(--brass)" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>
             </svg>
           </div>
           <div class="txt">
-            <span class="plaque">빈 자리</span>
-            <h2>내 페이지는 여기</h2>
-            <p class="one">에이전트를 하나 만들면 사람 페이지가 따라 섭니다.</p>
+            <p class="role">네이버 카페</p>
+            <h2>주식 작업소</h2>
+            <p class="one">주식만이 살길이다 · 투자 기록을 나누는 카페</p>
+            <p class="live"><i></i>글 17개 · 멤버 4명</p>
           </div>
         </div>
+
+        <div class="item cafe-block">
+          <div class="txt">
+            <p class="role">확인한 최근 글</p>
+            <div class="crow"><span class="cd">12-05</span><span class="ct">AI 사이클과 닷컴 버블 비교 분석</span></div>
+            <p class="role" style="margin-top:12px">게시판 7개</p>
+            <div class="chips">
+              <span>공지·작업규칙</span><span>처음 오신 분</span><span>리밸런싱 기준</span>
+              <span>판단 기록</span><span>시장 브리핑</span><span>리포트</span><span>운영 메모</span>
+            </div>
+          </div>
+        </div>
+
       </div>
+      <a class="gobtn" href="https://cafe.naver.com/stockrebalancing" target="_blank" rel="noopener">카페 열기 <span class="arw">↗</span></a>
     </section>
-    <p class="fine">확인됨 = 링크가 실제로 열리고, 만든 날짜가 적혀 있음. 숫자 맞추기는 안 한다.</p>
+    <p class="fine">네이버 카페는 로그인 없이 글 목록을 받아올 길이 없어요(RSS 없음 · CORS 막힘). 자동 갱신을 못 붙였고, 위 숫자와 글은 2026-12-10에 직접 열어 확인한 값이에요. 새 글은 카페에서 봐요.</p>
   </div>
 
-  <div class="view" id="view-maker" hidden>
-    <a class="back" href="#people">← 사람</a>
-    <div class="maker-head">
-      <div class="avatar">버</div>
-      <div>
-        <h2>버딕트장</h2>
-        <p class="one">분야마다 에이전트를 하나씩 만드는 사람</p>
-        <p class="verified"><i></i>확인됨 · 링크 4개 실제로 열림 · 2026.11부터</p>
-      </div>
-    </div>
-    <div class="rail">
-      <span class="rail-label">이 사람의 진열</span>
-      <span class="rail-line"></span>
-      <span class="rail-note">4점</span>
-    </div>
-    <section class="plank" aria-label="버딕트장의 앱">
-      <a class="mline" href="https://daonwave323-dot.github.io/stock-rebalancing/"><span class="cno">01</span><b>투자 에이전트<span class="sm">스톡 리밸런싱 · 12-10 04:54 갱신</span></b><span class="cno">↗</span></a>
-      <a class="mline" href="https://sibssae101-glitch.github.io/vibe-note/"><span class="cno">02</span><b>기록 에이전트<span class="sm">버딕트 노트 · 12-10 05:26 브리핑 2건</span></b><span class="cno">↗</span></a>
-      <a class="mline" href="https://daonwave323-dot.github.io/starlit-room/"><span class="cno">03</span><b>운세 에이전트<span class="sm">별빛 서재 · 최근 갱신 12-08</span></b><span class="cno">↗</span></a>
-      <a class="mline" href="https://cafe.naver.com/stockrebalancing"><span class="cno">04</span><b>커뮤니티 에이전트<span class="sm">주식 작업소 · 최근 글 12-05</span></b><span class="cno">↗</span></a>
-    </section>
-  </div>
+  <div class="view" id="view-people" hidden></div>
+
+  <div class="view" id="view-person" hidden></div>
 
   <footer>
-    <p>카드를 누르면 앱으로 가지 않고, 그 자리에서 답이 나온다.</p>
+    <p>카드를 누르면 앱을 열지 않고 그 자리에서 결과가 나온다.</p>
+    <p>값은 마지막 갱신 시각 그대로. 사람 이름을 누르면 그 사람 페이지로.</p>
     <p>심사 없음 — 링크만 있으면 서고, 주간 추천은 나중에.</p>
     <p>상태 줄은 각 에이전트가 마지막으로 갱신된 기록에서 읽어 적는다.</p>
-    <p>반응·순위는 10건이 넘으면 붙인다.</p>
+    <p>반응은 10건이 넘으면 붙인다. 순위는 안 만든다.</p>
   </footer>
 
 </div>
+
+<!-- 결과판 — 화면 아래에서 올라온다 -->
+<div class="scrim" id="scrim" hidden></div>
+<section class="sheet" id="tray" hidden aria-live="polite" aria-label="결과판">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sheet-h">
+    <span class="cat" id="tray-cat">금융</span>
+    <h3 id="tray-title">투자 에이전트</h3>
+    <a class="open" id="tray-open" href="https://daonwave323-dot.github.io/stock-rebalancing/" target="_blank" rel="noopener">앱 열기 ↗</a>
+    <button type="button" class="x" id="tray-close" aria-label="결과판 닫기">닫기</button>
+  </div>
+  <p class="sheet-intro" id="tray-intro"></p>
+  <p class="sheet-who" id="tray-who"></p>
+  <p class="src" id="tray-src"></p>
+  <div class="why">
+    <p class="wlbl">왜 만들었나</p>
+    <div id="tray-why"></div>
+  </div>
+  <p class="reslbl">지금 내는 값</p>
+  <div id="tray-body"></div>
+  <div class="rv" id="tray-review" hidden>
+    <p class="rv-q">이걸로 뭘 했나요?</p>
+    <textarea class="rv-in" rows="2" placeholder="한 줄로 적어 주세요 — 예: 비중 계산해서 매수"></textarea>
+    <div class="rv-row">
+      <button type="button" class="rv-btn">썼어요</button>
+      <span class="rv-note">별점 없음 · 한 줄이 있어야 카운트돼요</span>
+    </div>
+  </div>
+  <p class="tf" id="tray-foot"></p>
+</section>
+
 <script>
 (function(){
+  /* 공유·링크의 기준 주소 (배포되면 vibe-note/display/ 아래에 놓인다) */
+  var SITE = 'https://sibssae101-glitch.github.io/vibe-note/display/';
+
+  /* ----------------------------------------------------------------
+     사람 — 카드를 만든 사람. 연도·문구는 윤창 님이 준 것만 적고,
+     없는 값(이웃 수·블로그)은 비우거나 '아직 없음'으로 둔다.
+  ---------------------------------------------------------------- */
+  var PEOPLE = {
+    verdictjang: {
+      handle: 'verdictjang',
+      name: '윤창',
+      initial: '윤',
+      line: '앱을 만드는 사람입니다. 화려한 것보다 매일 쓰는 것을 만듭니다.',
+      cards: ['invest', 'record', 'fortune', 'cafe'],
+      pared: { given: 12, received: 9 },        /* 윤창 님이 준 두 숫자 — 합계·점수로 쓰지 않는다 */
+      pass: { books: 4, recordDays: null },     /* 기록일은 아직 세는 곳이 없다 */
+      links: [
+        { label: 'X', href: 'https://x.com/verdictjang' },
+        { label: '블로그' },
+        { label: '카페', href: 'https://cafe.naver.com/stockrebalancing' }
+      ],
+      /* 링크 블록 — 리틀리식 링크 모음. href 가 없으면 '아직 없음'으로 둔다 */
+      blocks: [
+        { k: '앱',   n: '스톡 리밸런싱', d: 'TQQQ·SOXL 점수와 비중 계산', href: 'https://daonwave323-dot.github.io/stock-rebalancing/' },
+        { k: '앱',   n: '버딕트 노트',   d: '판단 일지·칸반·브리핑',       href: 'https://sibssae101-glitch.github.io/vibe-note/' },
+        { k: '앱',   n: '별빛 서재',     d: '점성술·타로·수정구',         href: 'https://daonwave323-dot.github.io/starlit-room/' },
+        { k: '글',   n: '주식 작업소 카페', d: '브리핑·리밸런싱 기준 글',  href: 'https://cafe.naver.com/stockrebalancing' },
+        { k: '연락', n: 'X @verdictjang', d: '카드와 글',                 href: 'https://x.com/verdictjang' },
+        { k: '연락', n: '블로그',        d: '아직 없음',                   href: null },
+        { k: '연락', n: '메일',          d: '아직 안 엶',                 href: null }
+      ],
+      history: [
+        { y: '2026', t: 'AI로 첫 앱을 만듦', s: '스톡 리밸런싱(주식 비중 계산·기록)' },
+        { y: '2026', t: '매일 쓰는 기록 앱', s: '버딕트(판단을 미리 적고 채점)' },
+        { y: '2026', t: "카페 '주식 작업소' 운영", s: '투자 기록과 브리핑' },
+        { y: '2026', t: '진열대를 열다', s: '만든 것 4개를 한 선반에' }
+      ]
+    }
+  };
+
   var views = {
     shelf: document.getElementById('view-shelf'),
+    community: document.getElementById('view-community'),
     people: document.getElementById('view-people'),
-    maker: document.getElementById('view-maker')
+    person: document.getElementById('view-person')
   };
-  var tabs = document.querySelectorAll('#tabs a');
-  function route(){
-    var h = location.hash.replace(/^#/, '');
-    var v = h === 'people' ? 'people' : (h.indexOf('p/') === 0 ? 'maker' : 'shelf');
-    for (var k in views) { if (k === v) { views[k].removeAttribute('hidden'); } else { views[k].setAttribute('hidden', ''); } }
-    Array.prototype.forEach.call(tabs, function(a){
-      var on = (a.getAttribute('data-view') === (v === 'maker' ? 'people' : v));
-      a.className = on ? 'on' : '';
-    });
-    window.scrollTo(0, 0);
-  }
-  window.addEventListener('hashchange', route);
-  route();
-
-  // 간판의 날짜 — 형식은 그대로 두고 오늘로 맞춘다
-  var n = new Date();
-  function two(v){ return (v < 10 ? '0' : '') + v; }
-  document.getElementById('stamp-date').textContent = n.getFullYear() + '.' + two(n.getMonth() + 1) + '.' + two(n.getDate());
-  document.getElementById('stamp-dow').textContent = '일월화수목금토'.charAt(n.getDay()) + '요일';
-
-  /* ------------------------------------------------------------------
-     카드를 누르면 앱으로 가지 않고, 그 자리에서 답을 낸다.
-     답은 각 앱이 공개해 둔 JSON에서 받아 계산한다. 값이 없으면 없는 대로 적는다.
-  ------------------------------------------------------------------ */
-  var SR = 'https://daonwave323-dot.github.io/stock-rebalancing/';
-  var VN = 'https://sibssae101-glitch.github.io/vibe-note/';
-  var SL = 'https://daonwave323-dot.github.io/starlit-room/';
-
-  var tray = document.getElementById('tray');
-  var trayNo = document.getElementById('tray-no');
-  var trayTitle = document.getElementById('tray-title');
-  var trayBody = document.getElementById('tray-body');
-  var trayFoot = document.getElementById('tray-foot');
-  var trayOpen = document.getElementById('tray-open');
-  var cards = [].slice.call(document.querySelectorAll('.item[data-agent]'));
+  var tabs = [].slice.call(document.querySelectorAll('#tabs a'));
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
     });
   }
+
+  /* 카드에 적히는 값 — 투자만 live.json 에서 채우고(아래 paintInvest),
+     나머지는 12-10에 확인한 값 그대로다. 새 값이 오면 그 값으로 바뀐다. */
+  var LIVE = { val: 'TQQQ · SOXL 점수', st: '눌러서 확인' };
+  var STATIC_VAL = { record: '브리핑 2건', fortune: '넓히기', cafe: '글 17 · 멤버 4' };
+  function cardVal(key){
+    return (key === 'invest') ? LIVE.val : (STATIC_VAL[key] || '');
+  }
+
+  /* ---------------- 사람 페이지 그리기 (판 A 시안 구조) ----------------
+     다음 판에서 더한 것: 한 줄 소개 40자 · 템플릿(시작 배치) 3종 ·
+     링크 블록 · 공유 카드/QR 명함 · 예측 채점 · 게시 전 확인
+  ------------------------------------------------------------------ */
+
+  /* 이 기기 저장 — 서버가 없어서 '이 기기에서만'이라고 적는다 */
+  function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ window.localStorage.setItem(k,v); }catch(e){} }
+  function t2(n){ return (n<10?'0':'') + n; }
+  function nowHM(){ var d=new Date(); return t2(d.getMonth()+1)+'-'+t2(d.getDate())+' '+t2(d.getHours())+':'+t2(d.getMinutes()); }
+  function personURL(handle){ return SITE + '#/p/' + handle; }
+
+  /* 카드마다 '만든 사람이 왜 만들었나' — 실제로 적혀 있는 글만 옮긴다.
+     없는 카드는 비워 두고 '아직'이라고 적는다(지어내지 않음). */
+  var WHY = {
+    invest: {
+      src: '「오늘의 한 점 #1」 2026-12-09',
+      lines: [
+        '예측을 적고 잠그면 흔적이 남습니다.',
+        '비중 차이는 한 줄, 분할 매수는 체크로 끝납니다.',
+        '수익 자랑 대신 판단을 검증합니다.'
+      ]
+    },
+    record: {
+      src: '버딕트 노트 README · 11-22 통화',
+      lines: [
+        '날마다 한 일·내가 세운 기준·결정한 것을 적는 기록장입니다.',
+        '무엇을 왜 그렇게 정했는지 남겨 두면, 나중에 그 판단이 맞았는지 스스로 검증할 수 있습니다.',
+        '11-22 새벽 통화 \u201c그 책 한 권으로 계속 기입을 하면 되잖아\u201d에서 시작했습니다.'
+      ]
+    }
+  };
+
+  /* 템플릿 = 블록의 시작 배치. 무엇이 들어있는지 먼저 적는다 */
+  var TPLS = {
+    full:  { name: '기록까지', what: '소개·이력·품앗이·후기·예측·공유 카드' },
+    maker: { name: '만든 사람', what: '소개·이력·만든 카드·링크·공유 카드' },
+    min:   { name: '앱 하나', what: '소개·대표 카드·링크·명함' }
+  };
+  var tplNow = lsGet('np.tpl') || 'full';
+
+  function kaLen(s){ return Array.from(String(s == null ? '' : s)).length; }
+
+  /* 한 줄 소개 — 공백 포함 40자. 저장은 이 기기에만 */
+  function oneLineOf(p){
+    var s = lsGet('np.oneline.' + p.handle);
+    return (s == null) ? p.line : s;
+  }
+
+  function linkCount(handle, i){
+    var n = parseInt(lsGet('np.lk.' + handle + '.' + i) || '0', 10);
+    return isNaN(n) ? 0 : n;
+  }
+
+  /* ‘써 봤어요’ 한 줄 — 이 기기에만 쌓인다 */
+  function reviewsOf(k){
+    try{ var a = JSON.parse(lsGet('np.rv.' + k) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(e){ return []; }
+  }
+  function addReview(k, line){
+    var a = reviewsOf(k);
+    a.unshift({ t: line, at: nowHM() });
+    lsSet('np.rv.' + k, JSON.stringify(a.slice(0, 5)));
+  }
+  function rvListHTML(k){
+    var rv = reviewsOf(k);
+    if (!rv.length){
+      return '<p class="ppnote">아직 남긴 한 줄이 없어요. 별점이 아니라 ‘이걸로 뭘 했나’ 한 줄만 받습니다.</p>';
+    }
+    return '<ul class="rvlist">' + rv.map(function(x){
+      return '<li><b>이 기기</b>' + esc(x.t) + ' <span style="color:var(--ink3);font-size:9px">' + esc(x.at) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* 파일 내려받기 (서버 없이 브라우저에서 만든다) */
+  function saveBlob(blob, name){
+    try{
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); if (a.parentNode) a.parentNode.removeChild(a); }, 500);
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* QR — 바깥 라이브러리 없이 여기서 직접 그린다 (바이트 모드, 오류정정 L, 버전 1~5) */
+  function qrEncode(text){
+    var VER = [null,
+      {data:19,  ec:7,  align:[]},
+      {data:34,  ec:10, align:[6,18]},
+      {data:55,  ec:15, align:[6,22]},
+      {data:80,  ec:20, align:[6,26]},
+      {data:108, ec:26, align:[6,30]}
+    ];
+    function utf8(s){
+      var out = [];
+      for (var i=0;i<s.length;i++){
+        var c = s.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) out.push(0xC0|(c>>6), 0x80|(c&63));
+        else if (c < 0xD800 || c >= 0xE000) out.push(0xE0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63));
+        else {
+          i++;
+          var c2 = s.charCodeAt(i), cp = 0x10000 + (((c&0x3FF)<<10) | (c2&0x3FF));
+          out.push(0xF0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63));
+        }
+      }
+      return out;
+    }
+    var bytes = utf8(text), ver = 0;
+    for (var v=1; v<=5; v++){
+      if (4 + 8 + bytes.length*8 <= VER[v].data*8){ ver = v; break; }
+    }
+    if (!ver) return null;                 /* 너무 길면 QR을 안 만든다 */
+    var n = 17 + 4*ver, cap = VER[ver].data;
+    var bits = [];
+    function push(val, len){ for (var i=len-1;i>=0;i--) bits.push((val>>i)&1); }
+    push(4,4); push(bytes.length,8);
+    for (var i=0;i<bytes.length;i++) push(bytes[i],8);
+    push(0, Math.min(4, cap*8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    var data = [];
+    for (i=0;i<bits.length;i+=8){
+      var b = 0; for (var j=0;j<8;j++) b = (b<<1) | bits[i+j];
+      data.push(b);
+    }
+    var pads = [0xEC,0x11], pz = 0;
+    while (data.length < cap) data.push(pads[(pz++)%2]);
+
+    var EXP = new Array(512), LOG = new Array(256);
+    (function(){
+      var x = 1;
+      for (var i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if (x & 0x100) x ^= 0x11d; }
+      for (i=255;i<512;i++) EXP[i] = EXP[i-255];
+    })();
+    function mul(a,b){ return (a===0||b===0) ? 0 : EXP[LOG[a]+LOG[b]]; }
+    var ecn = VER[ver].ec, gen = [1];
+    for (i=0;i<ecn;i++){
+      var ng = [];
+      for (var k=0;k<=gen.length;k++) ng.push(0);
+      for (k=0;k<gen.length;k++){ ng[k] ^= gen[k]; ng[k+1] ^= mul(gen[k], EXP[i]); }
+      gen = ng;
+    }
+    var work = data.concat(new Array(ecn).fill(0));
+    for (i=0;i<data.length;i++){
+      var coef = work[i];
+      if (!coef) continue;
+      for (k=0;k<gen.length;k++) work[i+k] ^= mul(gen[k], coef);
+    }
+    var stream = data.concat(work.slice(data.length));
+
+    var m = [], fn = [];
+    for (var r=0;r<n;r++){
+      m.push(new Array(n).fill(0));
+      fn.push(new Array(n).fill(false));
+    }
+    function put(r,c,val){ m[r][c] = val ? 1 : 0; fn[r][c] = true; }
+    [[0,0],[0,n-7],[n-7,0]].forEach(function(o){
+      for (var dr=-1; dr<=7; dr++) for (var dc=-1; dc<=7; dc++){
+        var r=o[0]+dr, c=o[1]+dc;
+        if (r<0||c<0||r>=n||c>=n) continue;
+        var inRing = (dr>=0&&dr<=6&&dc>=0&&dc<=6);
+        put(r, c, inRing && ((dr===0||dr===6||dc===0||dc===6) || (dr>=2&&dr<=4&&dc>=2&&dc<=4)));
+      }
+    });
+    for (i=8;i<n-8;i++){ put(6,i, i%2===0); put(i,6, i%2===0); }
+    VER[ver].align.forEach(function(ar){
+      VER[ver].align.forEach(function(ac){
+        if (fn[ar][ac]) return;
+        for (var dr=-2; dr<=2; dr++) for (var dc=-2; dc<=2; dc++){
+          put(ar+dr, ac+dc, Math.max(Math.abs(dr),Math.abs(dc)) !== 1);
+        }
+      });
+    });
+    put(n-8, 8, 1);
+    for (i=0;i<=8;i++){ if (!fn[8][i]) put(8,i,0); if (!fn[i][8]) put(i,8,0); }
+    for (i=0;i<8;i++){ if (!fn[8][n-1-i]) put(8,n-1-i,0); if (!fn[n-1-i][8]) put(n-1-i,8,0); }
+
+    var bi = 0, total = stream.length*8;
+    function bitAt(idx){ return (idx >= total) ? 0 : (stream[idx>>3] >> (7 - (idx & 7))) & 1; }
+    var up = true;
+    for (var col=n-1; col>0; col-=2){
+      if (col === 6) col--;
+      for (var st=0; st<n; st++){
+        var row = up ? (n-1-st) : st;
+        for (var kk=0; kk<2; kk++){
+          var cc = col-kk;
+          if (!fn[row][cc]){ m[row][cc] = bitAt(bi++); fn[row][cc] = true; }
+        }
+      }
+      up = !up;
+    }
+    function maskFn(k2,r,c){
+      switch(k2){
+        case 0: return (r+c)%2===0;
+        case 1: return r%2===0;
+        case 2: return c%3===0;
+        case 3: return (r+c)%3===0;
+        case 4: return ((Math.floor(r/2)+Math.floor(c/3))%2)===0;
+        case 5: return (((r*c)%2)+((r*c)%3))===0;
+        case 6: return ((((r*c)%2)+((r*c)%3))%2)===0;
+        default: return ((((r+c)%2)+((r*c)%3))%2)===0;
+      }
+    }
+    function isFunc(r,c){
+      if (r===6 || c===6) return true;
+      if (r<=7 && c<=7) return true;
+      if (r<=7 && c>=n-8) return true;
+      if (r>=n-8 && c<=7) return true;
+      if (r===8 || c===8) return true;
+      var al = VER[ver].align, hit = false;
+      al.forEach(function(ar){ al.forEach(function(ac){
+        if (Math.abs(r-ar)<=2 && Math.abs(c-ac)<=2) hit = true;
+      });});
+      return hit;
+    }
+    function applyMask(k2){ for (var r=0;r<n;r++) for (var c=0;c<n;c++) if (!isFunc(r,c) && maskFn(k2,r,c)) m[r][c] ^= 1; }
+    function fmtBits(mask){
+      var d = (1<<3) | mask, v2 = d << 10;
+      for (var i2=14;i2>=10;i2--) if ((v2>>i2)&1) v2 ^= 0x537 << (i2-10);
+      return ((d<<10)|v2) ^ 0x5412;
+    }
+    function placeFmt(mask){
+      var f = fmtBits(mask);
+      for (var i3=0;i3<15;i3++){
+        var bit = (f>>i3)&1;
+        if (i3 < 6) m[i3][8] = bit;
+        else if (i3 < 8) m[i3+1][8] = bit;
+        else m[n-15+i3][8] = bit;
+        if (i3 < 8) m[8][n-1-i3] = bit;
+        else if (i3 === 8) m[8][7] = bit;
+        else m[8][14-i3] = bit;
+      }
+      m[n-8][8] = 1;
+    }
+    function penalty(){
+      var p2 = 0, r3, c4, run;
+      for (r3=0;r3<n;r3++){ run = 1;
+        for (c4=1;c4<n;c4++){ if (m[r3][c4]===m[r3][c4-1]){ run++; if (run===5) p2+=3; else if (run>5) p2++; } else run=1; }
+      }
+      for (c4=0;c4<n;c4++){ run = 1;
+        for (r3=1;r3<n;r3++){ if (m[r3][c4]===m[r3-1][c4]){ run++; if (run===5) p2+=3; else if (run>5) p2++; } else run=1; }
+      }
+      for (r3=0;r3<n-1;r3++) for (c4=0;c4<n-1;c4++){
+        var v3 = m[r3][c4];
+        if (v3===m[r3][c4+1] && v3===m[r3+1][c4] && v3===m[r3+1][c4+1]) p2 += 3;
+      }
+      var pat = [1,0,1,1,1,0,1,0,0,0,0];
+      function scan(line){
+        for (var s=0;s+11<=line.length;s++){
+          var ok = true;
+          for (var t3=0;t3<11;t3++) if (line[s+t3] !== pat[t3]){ ok=false; break; }
+          if (ok) p2 += 40;
+        }
+      }
+      for (r3=0;r3<n;r3++) scan(m[r3]);
+      for (c4=0;c4<n;c4++){ var cv2=[]; for (r3=0;r3<n;r3++) cv2.push(m[r3][c4]); scan(cv2); }
+      var dark = 0;
+      for (r3=0;r3<n;r3++) for (c4=0;c4<n;c4++) dark += m[r3][c4];
+      p2 += Math.floor(Math.abs(dark*100/(n*n) - 50)/5) * 10;
+      return p2;
+    }
+    var best = 0, bestSc = null;
+    for (var k3=0;k3<8;k3++){
+      applyMask(k3); placeFmt(k3);
+      var sc = penalty();
+      if (bestSc === null || sc < bestSc){ bestSc = sc; best = k3; }
+      applyMask(k3);
+    }
+    applyMask(best); placeFmt(best);
+    return { size: n, version: ver, mask: best, modules: m };
+  }
+
+  /* QR을 캔버스에 그린다 (네모 폴리곤) */
+  function drawQR(ctx, x, y, size, text){
+    var q = qrEncode(text);
+    if (!q) return false;
+    var n = q.size, quiet = 4, mod = size / (n + quiet*2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = '#1a1c18';
+    for (var i=0;i<n;i++) for (var j=0;j<n;j++){
+      if (!q.modules[i][j]) continue;
+      var px = x + (j+quiet)*mod, py = y + (i+quiet)*mod;
+      ctx.fillRect(Math.floor(px), Math.floor(py), Math.ceil(mod), Math.ceil(mod));
+    }
+    return true;
+  }
+
+  /* 공유 카드 한 장 — 사람 페이지를 이미지로 */
+  function drawShareCard(cv, p){
+    var W = cv.width, H = cv.height, c = cv.getContext('2d');
+    var g = c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#fbfaf5'); g.addColorStop(1,'#ece8dc');
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+    c.strokeStyle = 'rgba(161,113,42,.55)'; c.lineWidth = 4;
+    c.strokeRect(46,46,W-92,H-92);
+    c.textAlign = 'center';
+    c.fillStyle = '#a1712a';
+    c.font = '700 26px Pretendard, sans-serif';
+    c.fillText('N A M E P L A T E', W/2, 150);
+    c.strokeStyle = 'rgba(161,113,42,.35)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(W/2-140, 180); c.lineTo(W/2+140, 180); c.stroke();
+    c.fillStyle = '#1a1c18';
+    c.font = '400 104px Jua, Pretendard, sans-serif';
+    c.fillText(p.name, W/2, 330);
+    c.fillStyle = '#a1712a';
+    c.font = '700 34px Pretendard, sans-serif';
+    c.fillText('@' + p.handle, W/2, 386);
+    c.fillStyle = '#44483f';
+    c.font = '500 36px Pretendard, sans-serif';
+    var line = oneLineOf(p);
+    var words = line.split(' '), lines = [], cur = '';
+    for (var i=0;i<words.length;i++){
+      var t4 = cur ? cur + ' ' + words[i] : words[i];
+      if (c.measureText(t4).width > W-260 && cur){ lines.push(cur); cur = words[i]; }
+      else cur = t4;
+    }
+    if (cur) lines.push(cur);
+    lines.slice(0,3).forEach(function(t5, i5){ c.fillText(t5, W/2, 470 + i5*52); });
+    c.fillStyle = '#8a8f86';
+    c.font = '600 26px Pretendard, sans-serif';
+    c.fillText('카드 ' + p.cards.length + '장 · 만든 사람 확인', W/2, 660);
+    drawQR(c, W/2 - 190, 720, 380, personURL(p.handle));
+    c.fillStyle = '#555a52';
+    c.font = '700 30px Pretendard, sans-serif';
+    c.fillText('찍으면 이 사람 페이지로', W/2, 1170);
+    c.fillStyle = '#8a8f86';
+    c.font = '500 22px Pretendard, sans-serif';
+    c.fillText(SITE.replace('https://','').replace(/\/$/,''), W/2, 1216);
+    c.fillStyle = 'rgba(161,113,42,.75)';
+    c.font = '600 22px Pretendard, sans-serif';
+    c.fillText('명함·게시판에 그대로 붙이는 한 장', W/2, 1268);
+  }
+
+  /* 명함 파일 (vCard 3.0) — 이름·직함·한 줄·주소만. 전화·메일은 넣지 않는다 */
+  function vcardText(p){
+    return [
+      'BEGIN:VCARD','VERSION:3.0',
+      'N:;' + p.name + ';;;',
+      'FN:' + p.name + ' (@' + p.handle + ')',
+      'TITLE:앱을 만드는 사람',
+      'NOTE:' + oneLineOf(p),
+      'URL:' + personURL(p.handle),
+      'END:VCARD',''
+    ].join('\r\n');
+  }
+
+  /* 게시 전 확인 — 빈 안내문·40자 넘김을 내보내기 전에 본다 */
+  function checkBlock(p){
+    var cur = oneLineOf(p);
+    var live = p.blocks.filter(function(b){ return !!b.href; }).length;
+    var emptyWhy = p.cards.filter(function(k){ return !(WHY[k] && WHY[k].lines); }).length;
+    var items = [
+      { ok: !!p.name, t: '이름이 있어요' },
+      { ok: kaLen(cur) <= 40, t: '한 줄 소개 ' + kaLen(cur) + '자 (40자 이내)' },
+      { ok: live >= 1, t: '바깥 링크 ' + live + '개가 살아 있어요' },
+      { ok: emptyWhy === 0, t: emptyWhy ? '카드 ' + emptyWhy + '장의 「왜 만들었나」가 비어 있어요' : '빈 안내문이 없어요' }
+    ];
+    return '<ul class="chk">' + items.map(function(it){
+      return '<li' + (it.ok ? '' : ' class="no"') + '><span class="m' + (it.ok ? '' : ' no') + '">'
+        + (it.ok ? '✓' : '·') + '</span><span>' + esc(it.t) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+
+  /* 예측 채점 — 지금 공개된 예측이 없어 0건 그대로 적는다 */
+  function predictBlock(){
+    return '<div class="krow"><span class="k">채점된 예측</span>'
+      + '<span class="v">0<span class="u">건</span></span>'
+      + '<span class="d">표본 없음 · 신뢰도 표시 안 함</span></div>'
+      + '<div class="krow"><span class="k">적어 둔 예측</span>'
+      + '<span class="v">0<span class="u">건</span></span>'
+      + '<span class="d">공개 파일 없음</span></div>'
+      + '<p class="ppnote">미리 적고, 결과가 나오면 맞음 / 대체로 틀림 / 틀림 / 검증 불가로 채점합니다. 표본이 8건보다 적으면 ‘낮은 신뢰’를 꼭 붙입니다.</p>'
+      + '<p class="ppnote">판단 기록은 버딕트 노트의 판단 일지(내 기기·비공개)에 있어 이 화면으로 아직 못 옮겼습니다. 공개 JSON이 생기면 여기 붙습니다.</p>';
+  }
+
+  function personHTML(p){
+    var hist = p.history.map(function(h){
+      return '<li><span class="yr">' + esc(h.y) + '</span>' + esc(h.t)
+        + (h.s ? '<small>' + esc(h.s) + '</small>' : '') + '</li>';
+    }).join('');
+
+    var cards = p.cards.map(function(k){
+      var a = AGENTS[k];
+      if (!a) return '';
+      return '<button type="button" data-open="' + k + '">'
+        + '<span class="mno">' + esc(a.cat || '') + '</span>'
+        + '<span class="mnm">' + esc(a.name) + '</span>'
+        + '<span class="mvl">' + esc(cardVal(k)) + '</span></button>';
+    }).join('');
+
+    var blocks = p.blocks.map(function(l, i){
+      var c = linkCount(p.handle, i);
+      if (l.href){
+        return '<a href="' + esc(l.href) + '" target="_blank" rel="noopener" data-link="' + i + '">'
+          + '<span class="k">' + esc(l.k) + '</span>'
+          + '<span class="n"><b>' + esc(l.n) + '</b><span>' + esc(l.d) + '</span></span>'
+          + '<span class="c" data-lc="' + i + '">이 기기 ' + c + '회</span></a>';
+      }
+      return '<span class="off"><span class="k">' + esc(l.k) + '</span>'
+        + '<span class="n"><b>' + esc(l.n) + '</b><span>' + esc(l.d) + '</span></span>'
+        + '<span class="c">—</span></span>';
+    }).join('');
+
+    var tplBtns = Object.keys(TPLS).map(function(k){
+      return '<button type="button" class="tpl' + (k === tplNow ? ' on' : '') + '" data-tpl="' + k + '">'
+        + '<b>' + esc(TPLS[k].name) + '</b><span>' + esc(TPLS[k].what) + '</span></button>';
+    }).join('');
+
+    var cur = oneLineOf(p);
+    var rvList = rvListHTML('person');
+
+    return '<a class="back" href="#/people">← 사람</a>'
+      + '<section class="prof" aria-label="만든 사람">'
+      +   '<div class="avatar" aria-hidden="true">' + esc(p.initial) + '</div>'
+      +   '<div><h2>' + esc(p.name) + '</h2><p class="handle">@' + esc(p.handle) + '</p></div>'
+      + '</section>'
+      + '<div class="verified"><i></i>만든 사람 확인 · 본인이 직접 고칩니다</div>'
+      + '<div class="oneline">'
+      +   '<p id="oneline-view">' + esc(cur) + '</p>'
+      +   '<div class="onebar"><span class="cnt' + (kaLen(cur) > 40 ? ' over' : '') + '" id="oneline-count">' + kaLen(cur) + '/40</span>'
+      +     '<button type="button" class="obtn" id="oneline-edit">한 줄 고치기</button></div>'
+      +   '<div class="oedit" id="oneline-box">'
+      +     '<textarea id="oneline-input" maxlength="40" rows="2" placeholder="무엇을 만드는 사람인지, 공백 포함 40자">' + esc(cur) + '</textarea>'
+      +     '<button type="button" class="ok" id="oneline-save">저장</button>'
+      +     '<p class="ppnote">자기소개는 사람이 직접 씁니다 — AI가 대신 쓰지 않아요. 저장은 이 기기에만 됩니다.</p>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="meta"><span>카드 ' + p.cards.length + '장</span><span>마지막 확인 2026-12-10</span>'
+      +   '<span>출처 ' + p.cards.length + '개</span></div>'
+      + '<div class="sec"><span class="lbl">템플릿</span><span class="line"></span>'
+      +   '<span class="note">시작 배치 3종</span></div>'
+      + '<div class="tpls" id="tpls">' + tplBtns + '</div>'
+      + '<p class="ppnote">템플릿은 ‘블록의 시작 배치’입니다. 고른 뒤 무엇을 넣을지는 사람이 정합니다.</p>'
+      + '<div class="sec" data-sect="maker"><span class="lbl">이력</span><span class="line"></span>'
+      +   '<span class="note">직접 고칠 수 있어요</span></div>'
+      + '<ol class="tl" data-sect="maker">' + hist + '</ol>'
+      + '<div class="sec" data-sect="full"><span class="lbl">품앗이</span><span class="line"></span>'
+      +   '<span class="note">합계 아님</span></div>'
+      + '<div data-sect="full">' + paredBlock(p) + '</div>'
+      + '<div class="sec"><span class="lbl">만든 카드</span><span class="line"></span>'
+      +   '<span class="note">누르면 결과</span></div>'
+      + '<div class="mini">' + cards + '</div>'
+      + '<div class="sec" data-sect="full"><span class="lbl">예측 채점</span><span class="line"></span>'
+      +   '<span class="note">적고 → 채점</span></div>'
+      + '<div data-sect="full">' + predictBlock() + '</div>'
+      + '<div class="sec"><span class="lbl">링크</span><span class="line"></span>'
+      +   '<span class="note">클릭은 표시만</span></div>'
+      + '<div class="lk">' + blocks + '</div>'
+      + '<p class="ppnote">클릭 수는 이 기기에서 누른 횟수입니다. 서버 집계·유료 상위 노출은 없습니다.</p>'
+      + '<div class="sec" data-sect="full"><span class="lbl">후기</span><span class="line"></span>'
+      +   '<span class="note">별점 아님</span></div>'
+      + '<div data-sect="full"><div id="rv-box">' + rvList + '</div>' + reviewHTML() + '</div>'
+      + '<div class="sec"><span class="lbl">공유 카드 · QR 명함</span><span class="line"></span></div>'
+      + '<div class="share">'
+      +   '<canvas id="share-card" width="1080" height="1350" aria-label="사람 페이지 공유 카드 미리보기"></canvas>'
+      +   '<div class="share-r">'
+      +     '<p>이 한 장을 명함·게시판·카톡에 그대로 쓸 수 있어요. QR을 찍으면 이 사람 페이지가 열립니다.</p>'
+      +     '<div class="qrbtns">'
+      +       '<button type="button" class="qbtn" id="card-dl">공유 카드 저장</button>'
+      +       '<button type="button" class="qbtn" id="qr-dl">QR 저장</button>'
+      +       '<button type="button" class="qbtn" id="vcf-dl">명함(.vcf)</button>'
+      +     '</div>'
+      +     '<p class="ppnote" id="dl-note">QR은 바깥 라이브러리 없이 이 화면에서 직접 그립니다. 짧은 주소·스캔 수는 서버가 필요해 아직 없어요.</p>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="sec"><span class="lbl">내 주소</span><span class="line"></span></div>'
+      + '<div class="addr"><input id="addr-in" readonly value="' + esc(personURL(p.handle)) + '">'
+      +   '<button type="button" class="qbtn" id="addr-copy">복사</button></div>'
+      + '<p class="ppnote" id="addr-note">지금은 #/p/handle 조각 주소입니다. 검색·공유 카드에 잡히려면 사람마다 실제 주소(/p/handle)를 찍는 생성 스크립트가 필요해요 — 아직 없습니다.</p>'
+      + '<div class="sec"><span class="lbl">게시 전 확인</span><span class="line"></span>'
+      +   '<span class="note">빈 안내문 금지</span></div>'
+      + '<div id="chk-box">' + checkBlock(p) + '</div>'
+      + '<a class="shelf-btn" href="#/shelf">이 사람의 선반 보기 <i>›</i></a>'
+      + '<div class="share-row"><button type="button" class="share-link" id="share-btn">이 페이지 공유</button></div>'
+      + '<p class="share-note" id="share-note"></p>'
+      + '<p class="fine">카드를 누르면 선반에서 결과가 열립니다. 값은 각 앱이 공개한 파일에서 그때그때 받아 적습니다.</p>';
+  }
+
+  /* 사람 페이지를 그린 뒤 — 템플릿 적용·공유 카드 그리기 */
+  function applyTpl(){
+    var v = views.person;
+    [].forEach.call(v.querySelectorAll('[data-sect]'), function(el){
+      var need = el.getAttribute('data-sect');
+      var show = (need === 'full') ? (tplNow === 'full') : true;
+      if (need === 'maker' && tplNow === 'min') show = false;
+      if (show) el.removeAttribute('hidden'); else el.setAttribute('hidden', '');
+    });
+    /* '앱 하나' 배치는 대표 카드 한 장만 */
+    [].forEach.call(v.querySelectorAll('.mini button'), function(b, i){
+      if (tplNow === 'min' && i > 0) b.setAttribute('hidden', ''); else b.removeAttribute('hidden');
+    });
+    [].forEach.call(v.querySelectorAll('.tpl'), function(b){
+      b.className = 'tpl' + (b.getAttribute('data-tpl') === tplNow ? ' on' : '');
+    });
+  }
+
+  function initPersonView(p){
+    applyTpl();
+    var cv = document.getElementById('share-card');
+    if (cv && p){
+      var paint = function(){ try{ drawShareCard(cv, p); }catch(e){} };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint); else paint();
+    }
+  }
+
+  /* ---------------- 품앗이 (진열대-품앗이-구상.md 2-4절) ---------------- */
+
+  function paredInline(p){
+    var pv = p.pared || { given: 0, received: 0 };
+    var g = (pv.given > 0) ? pv.given : '아직 없음';
+    return '카드 ' + p.cards.length + '장 · 준 ' + g + ' · 받은 ' + pv.received;
+  }
+
+  /* 받은 것이 준의 3배를 넘으면 목록에서 뒤로 — 벌이나 경고 문구는 없다 */
+  function pushedBack(p){
+    var pv = p.pared || { given: 0, received: 0 };
+    return (pv.given > 0) && (pv.received > pv.given * 3);
+  }
+
+  function peopleOrder(){
+    return Object.keys(PEOPLE).map(function(k){ return PEOPLE[k]; }).sort(function(a, b){
+      var pa = pushedBack(a), pb = pushedBack(b);
+      if (pa !== pb) return pa ? 1 : -1;
+      return 0;
+    });
+  }
+
+  function paredBlock(p){
+    var pv = p.pared || { given: 0, received: 0 };
+    var g = (pv.given > 0)
+      ? '<b>' + pv.given + '</b>'
+      : '<span class="z">아직 남에게 준 기록이 없음</span>';
+    return '<div class="pp">'
+      + '<div class="ppn"><span class="k">준</span>' + g + '</div>'
+      + '<div class="ppn"><span class="k">받은</span><b>' + pv.received + '</b></div>'
+      + '</div>'
+      + '<p class="ppnote">합계나 점수가 아니라 두 숫자만 봅니다.</p>'
+      + askBlock(p);
+  }
+
+  /* 청하기 — 조건이 안 되면 숨기지 않고 이유 한 줄 */
+  function askBlock(p){
+    var ps = p.pass || {};
+    var okBooks = (ps.books || 0) >= 1;
+    var okDays = (ps.recordDays != null) && ps.recordDays >= 3;
+    var on = okBooks && okDays;
+    var why = !okBooks
+      ? '내 책 1권이 있어야 열립니다.'
+      : (okDays ? '지금 청할 수 있어요.'
+                : '내 책은 ' + ps.books + '장으로 됐고, 기록 3일이 쌓이면 열립니다.');
+    return '<div class="ask">'
+      + '<button type="button" class="ask-btn"' + (on ? '' : ' disabled aria-disabled="true"') + '>품앗이 청하기</button>'
+      + '<p class="ask-why">조건은 내 책 1권 이상 · 기록 3일 이상 — ' + esc(why) + '</p>'
+      + '<p class="lim">하루 2건 · 같은 사람에게는 1회까지</p>'
+      + '</div>';
+  }
+
+  /* 한 줄 후기 자리 — 별점이 아니라 '내가 이걸로 뭘 했는지' */
+  function reviewHTML(){
+    return '<div class="rv">'
+      + '<p class="rv-q">이걸로 뭘 했나요?</p>'
+      + '<textarea class="rv-in" rows="2" placeholder="한 줄로 적어 주세요 — 예: 비중 계산해서 매수"></textarea>'
+      + '<div class="rv-row">'
+      +   '<button type="button" class="rv-btn">썼어요</button>'
+      +   '<span class="rv-note">쓴 기록이 있는 사람만 · 한 줄을 남기면 품앗이 ‘준’ 수가 1 오릅니다</span>'
+      + '</div></div>';
+  }
+
+  /* 사람 탭 — 오늘의 사람 한 명을 크게, 그 아래 사람 목록 */
+  function renderPeople(){
+    var list = peopleOrder();
+    var html = '';
+
+    if (list.length){
+      var h = list[0];
+      html += '<div class="rail"><span class="rail-label">오늘의 사람</span><span class="rail-line"></span>'
+        + '<span class="rail-note">매일 한 명</span></div>'
+        + '<a class="today" href="#/p/' + esc(h.handle) + '">'
+        +   '<span class="avatar" aria-hidden="true">' + esc(h.initial) + '</span>'
+        +   '<span class="today-t"><b>' + esc(h.name) + '</b>'
+        +     '<span class="handle">@' + esc(h.handle) + '</span>'
+        +     '<span class="today-line">' + esc(h.line) + '</span>'
+        +     '<span class="today-meta">' + esc(paredInline(h)) + '</span>'
+        +   '</span>'
+        +   '<span class="arw">→</span>'
+        + '</a>';
+    }
+
+    html += '<div class="rail"><span class="rail-label">사람</span><span class="rail-line"></span>'
+      + '<span class="rail-note">' + list.length + '명</span></div>'
+      + '<section class="plank" aria-label="사람"><div class="street">';
+
+    list.forEach(function(p){
+      html += '<a class="pc" href="#/p/' + esc(p.handle) + '">'
+        + '<span class="avatar" aria-hidden="true">' + esc(p.initial) + '</span>'
+        + '<span class="pc-t"><b>' + esc(p.name) + '</b>'
+        +   '<span class="pc-h">@' + esc(p.handle) + '</span>'
+        +   '<span class="one">' + esc(p.line) + '</span>'
+        +   '<span class="live"><i></i>' + esc(paredInline(p)) + ' <span class="arw">→</span></span>'
+        + '</span></a>';
+    });
+
+    html += '<div class="pc empty"><span class="pe">아직 비어 있어요</span>'
+      + '<span class="one">카드를 걸 사람이 서면 이 자리에 섭니다.</span></div>'
+      + '<div class="pc empty"><span class="pe">아직 비어 있어요</span>'
+      + '<span class="one">AI로 만든 것이 있으면 카드 한 장부터.</span></div>'
+      + '</div></section>'
+      + '<p class="fine">사람 한 명에 선반 하나 — 이름을 누르면 소개·이력·품앗이가 한 화면에 나옵니다.</p>';
+
+    views.people.innerHTML = html;
+  }
+
+  /* ---------------- 해시 라우팅 ----------------
+     #/shelf · #/community · #/people · #/p/<handle>
+     (예전 주소 #shelf · #people · #p/... · #cafe 도 그대로 받는다)
+  ------------------------------------------------- */
+  var pending = null;
+  var personNow = null;
+
+  function parseHash(){
+    var h = location.hash.replace(/^#/, '');
+    if (h.charAt(0) === '/') h = h.slice(1);
+    h = h.replace(/\/+$/, '');
+    if (h === 'people') return { v: 'people' };
+    if (h === 'community' || h === 'cafe') return { v: 'community' };
+    if (h.indexOf('p/') === 0 && h.length > 2) return { v: 'person', handle: decodeURIComponent(h.slice(2)) };
+    return { v: 'shelf' };
+  }
+
+  function route(){
+    var r = parseHash();
+
+    if (r.v === 'people') renderPeople();
+
+    if (r.v === 'person'){
+      var pp = PEOPLE[r.handle];
+      views.person.innerHTML = pp ? personHTML(pp)
+        : '<a class="back" href="#/people">← 사람</a>'
+          + '<p class="fine">「' + esc(r.handle) + '」의 페이지는 아직 없어요. '
+          + '<a href="#/people" style="color:var(--brass)">사람 목록으로</a></p>';
+      personNow = r.handle;
+      initPersonView(pp);
+    }
+
+    /* 페이지마다 제목을 따로 — 공유·검색에 보이는 이름 (지금은 화면에서만 바뀐다) */
+    var tt = 'Nameplate';
+    if (r.v === 'person'){
+      var pn = PEOPLE[r.handle];
+      tt = (pn ? pn.name + ' — ' : '') + 'Nameplate';
+    } else if (r.v === 'people'){ tt = '사람 — Nameplate'; }
+    else if (r.v === 'community'){ tt = '커뮤니티 — Nameplate'; }
+    document.title = tt;
+    var ogt = document.querySelector('meta[property="og:title"]');
+    if (ogt) ogt.setAttribute('content', tt);
+
+    for (var k in views){
+      if (k === r.v) views[k].removeAttribute('hidden');
+      else views[k].setAttribute('hidden', '');
+    }
+
+    var tv = (r.v === 'person') ? 'people' : r.v;
+    tabs.forEach(function(a){
+      var on = (a.getAttribute('data-view') === tv);
+      a.className = on ? 'on' : '';
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+
+    if (r.v !== 'shelf') closeSheet(true);
+    window.scrollTo(0, 0);
+
+    if (pending){
+      var key = pending; pending = null;
+      var card = document.querySelector('.card[data-agent="' + key + '"]');
+      if (card) openCard(card);
+    }
+  }
+
+  window.addEventListener('hashchange', route);
+
+  /* ---------------- 간판의 날짜 (한국 시간) ---------------- */
+  function two(v){ return (v < 10 ? '0' : '') + v; }
   function kstNow(){ return new Date(Date.now() + 9 * 3600 * 1000); }
   function kstDate(){ return kstNow().toISOString().slice(0, 10); }
+
+  var n0 = kstNow();
+  document.getElementById('stamp-date').textContent = n0.getUTCFullYear() + '.' + two(n0.getUTCMonth() + 1) + '.' + two(n0.getUTCDate());
+  document.getElementById('stamp-dow').textContent = '일월화수목금토'.charAt(n0.getUTCDay()) + '요일';
+
+  /* ------------------------------------------------------------------
+     카드를 누르면 앱으로 가지 않고, 화면 아래에서 결과판이 올라온다.
+     답은 각 앱이 공개해 둔 JSON에서 받아 계산한다. 값이 없으면 없는 대로 적는다.
+  ------------------------------------------------------------------ */
+  var SR = 'https://daonwave323-dot.github.io/stock-rebalancing/';
+  var VN = 'https://sibssae101-glitch.github.io/vibe-note/';
+  var SL = 'https://daonwave323-dot.github.io/starlit-room/';
+
+  /* 카드마다 '마지막 확인일 + 출처' — 문장이 어느 파일에서 왔는지 */
+  function srcOf(key){
+    if (key === 'invest') return { on: '2026-12-10', items: [{ l: 'live.json', href: SR + 'data/live.json' }] };
+    if (key === 'record') return { on: '2026-12-10', items: [
+      { l: '브리핑 index.json', href: VN + 'data/briefings/index.json' },
+      { l: '칸반 remote.json', href: VN + 'data/kanban/remote.json' }
+    ] };
+    if (key === 'fortune') return { on: '2026-12-02 작성', items: [{ l: 'readings-daily.json', href: SL + 'data/content/readings-daily.json' }] };
+    if (key === 'cafe') return { on: '2026-12-10 직접 확인', items: [{ l: '카페', href: 'https://cafe.naver.com/stockrebalancing' }] };
+    return null;
+  }
+
   function fmt1(v){ return (v == null || isNaN(v)) ? '—' : Number(v).toFixed(1); }
   function usd(v){ return (v == null || isNaN(v)) ? '—' : '$' + Number(v).toFixed(2); }
   function pct(v){
@@ -600,19 +1811,32 @@
 
     /* ① 투자 — 특이점 점수와 90점 기준까지의 거리 */
     invest: {
-      no: 'NO.01', name: '투자 에이전트', open: '앱 열기', url: SR,
+      name: '투자 에이전트',
+      cat: '금융', intro: 'TQQQ·SOXL 특이점 점수', why: null,
+      open: '앱 열기', url: SR, maker: 'verdictjang',
       run: function(){
         return getJSON(SR + 'data/live.json').then(function(d){
           var t = d.symbols && d.symbols.TQQQ, s = d.symbols && d.symbols.SOXL;
           if (!t || !s) throw new Error('no score');
           var st = (t.scoreLive != null) ? t.scoreLive : t.score;
           var ss = (s.scoreLive != null) ? s.scoreLive : s.score;
-          var html = scoreRow(t, '나스닥 TQQQ') + scoreRow(s, '반도체 SOXL')
+          function row(nm, x, v){
+            var ch = (x.changePct == null) ? '' : pct(x.changePct);
+            return '<div class="tr"><span class="nm">' + nm + '</span>'
+              + '<span class="sc">' + fmt1(v) + '<em>점</em></span>'
+              + '<span class="px">' + usd(x.last) + '</span>'
+              + '<span class="ch' + (x.changePct < 0 ? ' dn' : '') + '">' + ch + '</span></div>';
+          }
+          var html = '<div class="tbl">'
+            + '<div class="tr th"><span>종목</span><span class="sc">점수</span><span class="px">현재가</span><span class="ch">등락</span></div>'
+            + row('TQQQ', t, st) + row('SOXL', s, ss)
+            + '</div>'
             + '<p class="lead">90점까지 — TQQQ <b>' + fmt1(90 - st) + '</b>점 · SOXL <b>' + fmt1(90 - ss) + '</b>점 남음</p>'
             + '<p class="note">목표 비중과 보유 수량은 앱 안(내 기기)에만 저장돼 공개 파일에 없어요. 비중 계산은 앱에서 해요.</p>';
           return {
             html: html,
-            foot: '파일 갱신 ' + (d.updatedAtKst || '—') + ' · live.json · 점수는 확정 종가와 장중 기준'
+            foot: '확정 종가 TQQQ ' + fmt1(t.score) + ' · SOXL ' + fmt1(s.score)
+              + ' · 파일 갱신 ' + (d.updatedAtKst || '—') + ' KST · live.json'
           };
         });
       }
@@ -620,7 +1844,9 @@
 
     /* ② 기록 — 오늘 브리핑과 안 끝난 일 */
     record: {
-      no: 'NO.02', name: '기록 에이전트', open: '앱 열기', url: VN,
+      name: '기록 에이전트',
+      cat: '생산성', intro: '매일의 판단을 적고 브리핑', why: null,
+      open: '앱 열기', url: VN, maker: 'verdictjang',
       run: function(){
         var day = kstDate();
         return getJSON(VN + 'data/briefings/index.json').then(function(idx){
@@ -659,7 +1885,9 @@
 
     /* ③ 운세 — 오늘의 결 한 줄 (지어내지 않고 공개된 문장만) */
     fortune: {
-      no: 'NO.03', name: '운세 에이전트', open: '앱 열기', url: SL,
+      name: '운세 에이전트',
+      cat: '운세', intro: '오늘의 별자리와 타로', why: null,
+      open: '앱 열기', url: SL, maker: 'verdictjang',
       run: function(){
         return getJSON(SL + 'data/content/readings-daily.json').then(function(d){
           var k = ['sun','mon','tue','wed','thu','fri','sat'][kstNow().getUTCDay()];
@@ -676,7 +1904,9 @@
 
     /* ④ 커뮤니티 — 카페는 RSS·공개 JSON이 없어 확인한 값만 적는다 */
     cafe: {
-      no: 'NO.04', name: '커뮤니티 에이전트', open: '카페 열기', url: 'https://cafe.naver.com/stockrebalancing',
+      name: '커뮤니티 에이전트',
+      cat: '기타', intro: '투자 기록을 나누는 카페', why: null,
+      open: '카페 열기', url: 'https://cafe.naver.com/stockrebalancing', maker: 'verdictjang',
       run: function(){
         return Promise.resolve({
           html: '<div class="krow"><span class="k">최근 글</span><span class="v">12-05</span>'
@@ -690,52 +1920,110 @@
     }
   };
 
-  var active = null;
+  var tray = document.getElementById('tray');
+  var scrim = document.getElementById('scrim');
+  var trayCat = document.getElementById('tray-cat');
+  var trayTitle = document.getElementById('tray-title');
+  var trayIntro = document.getElementById('tray-intro');
+  var trayWho = document.getElementById('tray-who');
+  var trayWhy = document.getElementById('tray-why');
+  var trayBody = document.getElementById('tray-body');
+  var trayFoot = document.getElementById('tray-foot');
+  var traySrc = document.getElementById('tray-src');
+  var trayOpen = document.getElementById('tray-open');
+  var cards = [].slice.call(document.querySelectorAll('.card[data-agent]'));
 
-  function closeTray(){
-    tray.hidden = true;
-    trayBody.innerHTML = '';
-    trayFoot.textContent = '';
-    active = null;
-    cards.forEach(function(c){ c.setAttribute('aria-expanded', 'false'); });
+  var active = null;
+  var hideTimer = null;
+
+  function openSheet(){
+    clearTimeout(hideTimer);
+    tray.hidden = false;
+    scrim.hidden = false;
+    document.body.classList.add('locked');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        tray.classList.add('on');
+        scrim.classList.add('on');
+      });
+    });
   }
 
-  function revealTray(){
-    var r = tray.getBoundingClientRect();
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    if (r.bottom > vh - 12){
-      var want = Math.min(r.bottom - vh + 16, r.top - 12);
-      if (want > 0) window.scrollBy({ top: want, behavior: 'smooth' });
+  function closeSheet(instant){
+    tray.classList.remove('on');
+    scrim.classList.remove('on');
+    document.body.classList.remove('locked');
+    active = null;
+    cards.forEach(function(c){ c.setAttribute('aria-expanded', 'false'); });
+    clearTimeout(hideTimer);
+    if (instant){
+      tray.hidden = true; scrim.hidden = true;
+      trayBody.innerHTML = ''; trayFoot.textContent = '';
+      return;
     }
+    hideTimer = setTimeout(function(){
+      if (tray.classList.contains('on')) return;
+      tray.hidden = true; scrim.hidden = true;
+      trayBody.innerHTML = ''; trayFoot.textContent = '';
+    }, 240);
   }
 
   function openCard(card, again){
     var key = card.getAttribute('data-agent');
     var a = AGENTS[key];
     if (!a) return;
-    if (!again && active === key && !tray.hidden){ closeTray(); return; }
+    if (!again && active === key && tray.classList.contains('on')){ closeSheet(); return; }
     active = key;
     cards.forEach(function(c){ c.setAttribute('aria-expanded', c === card ? 'true' : 'false'); });
-    trayNo.textContent = a.no;
-    trayTitle.textContent = a.name + '의 답';
+    trayCat.textContent = a.cat || '';
+    trayTitle.textContent = a.name;
+    trayIntro.textContent = a.intro || '';
     trayOpen.href = a.url;
     trayOpen.textContent = (a.open || '앱 열기') + ' ↗';
+    var p = PEOPLE[a.maker || 'verdictjang'];
+    trayWho.innerHTML = '만든 사람 '
+      + (p ? '<a href="#/p/' + esc(p.handle) + '">' + esc(p.name) + '</a> @' + esc(p.handle) : '—')
+      + ' · ' + esc(a.status || '돌아가는 중');
+    /* 만든 사람이 쓴 세 줄 — 적힌 것이 있을 때만 */
+    var whyNow = WHY[key];
+    trayWhy.innerHTML = (whyNow && whyNow.lines && whyNow.lines.length)
+      ? whyNow.lines.map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('')
+        + '<p class="src">' + esc(whyNow.src || '') + '</p>'
+      : '<p class="empty">아직 안 적었어요 — 만든 사람이 세 줄로 적는 자리입니다.</p>';
+    /* 마지막 확인일 + 출처 — 문장마다 어느 파일에서 왔는지 */
+    var s = srcOf(key);
+    traySrc.innerHTML = s
+      ? '<b>마지막 확인 ' + esc(s.on) + '</b> · 출처 '
+        + s.items.map(function(it){ return '<a href="' + esc(it.href) + '" target="_blank" rel="noopener">' + esc(it.l) + '</a>'; }).join(' · ')
+      : '';
     trayBody.innerHTML = '<p class="load">불러오는 중<span class="dots"></span></p>';
     trayFoot.textContent = '';
-    tray.hidden = false;
-    if (tray.scrollIntoView) tray.scrollIntoView({ block: 'nearest' });
+    tray.scrollTop = 0;
+    var rev = document.getElementById('tray-review');
+    if (rev){
+      rev.hidden = false;
+      var rin = rev.querySelector('.rv-in');
+      var rnote = rev.querySelector('.rv-note');
+      if (rin) rin.value = '';
+      if (rnote){ rnote.className = 'rv-note'; rnote.textContent = '쓴 기록이 있는 사람만 · 한 줄을 남기면 품앗이 ‘준’ 수가 1 오릅니다'; }
+      var old = rev.querySelector('.rvwrap');
+      if (old) old.parentNode.removeChild(old);
+      var wrap = document.createElement('div');
+      wrap.className = 'rvwrap';
+      wrap.innerHTML = rvListHTML(key);
+      rev.appendChild(wrap);
+    }
+    openSheet();
 
     a.run().then(function(r){
       if (active !== key) return;
       trayBody.innerHTML = r.html;
       trayFoot.textContent = r.foot || '';
-      revealTray();
     }).catch(function(){
       if (active !== key) return;
       trayBody.innerHTML = '<p class="fail">지금은 못 받았어요.</p>'
         + '<button type="button" class="retry" id="tray-retry">다시</button>';
       trayFoot.textContent = '8초 안에 답을 못 받았어요 · ' + a.name;
-      revealTray();
       var btn = document.getElementById('tray-retry');
       if (btn) btn.addEventListener('click', function(){ openCard(card, true); });
     });
@@ -754,7 +2042,320 @@
       }
     });
   });
-  document.getElementById('tray-close').addEventListener('click', closeTray);
+
+  document.getElementById('tray-close').addEventListener('click', function(){ closeSheet(); });
+
+  /* ---------------- 분야 필터 · 정렬 (최신·인기·무작위) ---------------- */
+  var grid = document.getElementById('sgrid');
+  var filterBar = document.getElementById('fchips');
+  var sortBar = document.getElementById('fsorts');
+  var allCards = [].slice.call(grid.querySelectorAll('.card[data-agent]'));
+  var emptyCard = document.getElementById('empty-card');
+  var curCat = 'all';
+  var curSort = 'latest';
+
+  function applyList(){
+    var list = allCards.filter(function(c){
+      var show = (curCat === 'all' || c.getAttribute('data-cat') === curCat);
+      if (show) c.removeAttribute('hidden'); else c.setAttribute('hidden', '');
+      return show;
+    });
+    if (curSort === 'latest'){
+      list.sort(function(a, b){
+        return (+b.getAttribute('data-ts') || 0) - (+a.getAttribute('data-ts') || 0);
+      });
+    } else if (curSort === 'random'){
+      for (var i = list.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = list[i]; list[i] = list[j]; list[j] = t;
+      }
+    }
+    list.forEach(function(c){ grid.appendChild(c); });
+    if (emptyCard){
+      if (curCat === 'all'){ emptyCard.removeAttribute('hidden'); grid.appendChild(emptyCard); }
+      else emptyCard.setAttribute('hidden', '');
+    }
+  }
+
+  function markOn(bar, node, cls){
+    [].forEach.call(bar.querySelectorAll('.' + cls), function(x){
+      var on = (x === node);
+      x.className = on ? (cls + ' on') : cls;
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  filterBar.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.fchip') : null;
+    if (!b) return;
+    curCat = b.getAttribute('data-cat');
+    markOn(filterBar, b, 'fchip');
+    if (!tray.hidden) closeSheet();
+    applyList();
+  });
+
+  sortBar.addEventListener('click', function(ev){
+    var b = ev.target.closest ? ev.target.closest('.fsort') : null;
+    if (!b || b.disabled) return;
+    curSort = b.getAttribute('data-sort');
+    markOn(sortBar, b, 'fsort');
+    if (!tray.hidden) closeSheet();
+    applyList();
+  });
+
+  applyList();
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && !tray.hidden) closeSheet();
+  });
+
+  /* 후기 — '썼어요'만 누르고 한 줄이 비면 성사 아님 */
+  document.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest('.rv-btn') : null;
+    if (!btn) return;
+    var box = btn.closest('.rv');
+    if (!box) return;
+    var input = box.querySelector('.rv-in');
+    var note = box.querySelector('.rv-note');
+    var line = (input && input.value ? input.value : '').replace(/\s+/g, ' ').trim();
+    if (!note) return;
+    if (!line){
+      note.className = 'rv-note bad';
+      note.textContent = '성사 아님 — 한 줄이 비어 있어요 (카운트되지 않아요)';
+      return;
+    }
+    note.className = 'rv-note';
+    var where = box.closest('#tray') ? active : 'person';
+    if (where) addReview(where, line);
+    note.textContent = '한 줄 남겼어요 · 이 기기에만 저장됩니다 (서버 집계는 아직 없음)';
+    if (input) input.value = '';
+    /* 목록 다시 그리기 */
+    if (box.closest('#tray')){
+      var wrap = box.querySelector('.rvwrap');
+      if (wrap) wrap.innerHTML = rvListHTML(where);
+    } else {
+      var rb = document.getElementById('rv-box');
+      if (rb) rb.innerHTML = rvListHTML('person');
+    }
+  });
+
+  /* ---------------- 사람 페이지: 카드 눌러 선반에서 열기 · 공유 ---------------- */
+
+  function openFromList(key){
+    var card = document.querySelector('.card[data-agent="' + key + '"]');
+    if (!card) return;
+    if (!views.shelf.hasAttribute('hidden')){ openCard(card); return; }
+    pending = key;
+    if ((location.hash.replace(/^#\/?/, '').replace(/\/+$/, '') || 'shelf') === 'shelf') route();
+    else location.hash = '#/shelf';
+  }
+
+  function sharePerson(handle){
+    var p = PEOPLE[handle || personNow];
+    if (!p) return;
+    var url = SITE + '#/p/' + p.handle + '?ref=' + encodeURIComponent(p.handle);
+    var note = document.getElementById('share-note');
+    function say(msg){ if (note) note.textContent = msg; }
+
+    if (navigator.share){
+      navigator.share({ title: p.name + '의 페이지', text: oneLineOf(p), url: url }).then(function(){}, function(){});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){
+        say('주소를 복사했어요 — ' + url);
+      }, function(){
+        say('주소를 복사하지 못했어요. 이 주소를 길게 눌러 복사해 주세요 — ' + url);
+      });
+      return;
+    }
+    say('이 주소를 길게 눌러 복사해 주세요 — ' + url);
+  }
+
+  /* 한 줄 소개를 고친 뒤 화면만 다시 계산 (페이지는 안 넘긴다) */
+  function refreshOneline(){
+    var p = PEOPLE[personNow];
+    if (!p) return;
+    var cur = oneLineOf(p);
+    var v = document.getElementById('oneline-view');
+    if (v) v.textContent = cur;
+    var c = document.getElementById('oneline-count');
+    if (c){ c.textContent = kaLen(cur) + '/40'; c.className = 'cnt' + (kaLen(cur) > 40 ? ' over' : ''); }
+    var box = document.getElementById('oneline-box');
+    if (box) box.classList.remove('on');
+    var chk = document.getElementById('chk-box');
+    if (chk) chk.innerHTML = checkBlock(p);
+    var cv = document.getElementById('share-card');
+    if (cv) try{ drawShareCard(cv, p); }catch(e){}
+  }
+
+  views.person.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var p = PEOPLE[personNow];
+
+    var cardBtn = t.closest('[data-open]');
+    if (cardBtn){ openFromList(cardBtn.getAttribute('data-open')); return; }
+    if (t.closest('#share-btn')){ sharePerson(personNow); return; }
+
+    /* 템플릿 (시작 배치) */
+    var tb = t.closest('.tpl');
+    if (tb){
+      tplNow = tb.getAttribute('data-tpl');
+      lsSet('np.tpl', tplNow);
+      applyTpl();
+      return;
+    }
+
+    /* 한 줄 소개 40자 */
+    if (t.closest('#oneline-edit')){
+      var box = document.getElementById('oneline-box');
+      if (box){
+        box.classList.toggle('on');
+        var btn = document.getElementById('oneline-edit');
+        if (btn) btn.className = 'obtn' + (box.classList.contains('on') ? ' on' : '');
+        var ta = document.getElementById('oneline-input');
+        if (box.classList.contains('on') && ta) ta.focus();
+      }
+      return;
+    }
+    if (t.closest('#oneline-save')){
+      if (!p) return;
+      var inp = document.getElementById('oneline-input');
+      var val = (inp ? inp.value : '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      lsSet('np.oneline.' + p.handle, val);
+      p.one = val;
+      refreshOneline();
+      return;
+    }
+
+    /* 공유 카드 · QR · 명함 저장 */
+    if (t.closest('#card-dl')){
+      var cv = document.getElementById('share-card');
+      if (cv && cv.toBlob) cv.toBlob(function(b){ if (b) saveBlob(b, 'nameplate-' + (personNow || 'person') + '.png'); }, 'image/png');
+      return;
+    }
+    if (t.closest('#qr-dl')){
+      var c2 = document.createElement('canvas');
+      c2.width = 640; c2.height = 640;
+      var ok = drawQR(c2.getContext('2d'), 0, 0, 640, personURL(personNow));
+      var note2 = document.getElementById('dl-note');
+      if (!ok){ if (note2) note2.textContent = '주소가 너무 길어 QR을 못 그렸어요.'; return; }
+      if (c2.toBlob) c2.toBlob(function(b){ if (b) saveBlob(b, 'qr-' + (personNow || 'person') + '.png'); }, 'image/png');
+      if (note2) note2.textContent = 'QR을 내려받았어요 — 길이가 짧을수록 격자가 성겨서 명함에 잘 읽힙니다.';
+      return;
+    }
+    if (t.closest('#vcf-dl')){
+      if (!p) return;
+      saveBlob(new Blob([vcardText(p)], { type: 'text/vcard;charset=utf-8' }), p.handle + '.vcf');
+      var note3 = document.getElementById('dl-note');
+      if (note3) note3.textContent = '명함 파일을 내려받았어요 — 연락처에 추가하면 이름·한 줄·주소가 들어갑니다.';
+      return;
+    }
+
+    /* 주소 복사 */
+    if (t.closest('#addr-copy')){
+      var url = personURL(personNow);
+      var an = document.getElementById('addr-note');
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){
+          if (an) an.textContent = '주소를 복사했어요 — ' + url;
+        }, function(){
+          if (an) an.textContent = '복사하지 못했어요. 칸을 길게 눌러 복사해 주세요 — ' + url;
+        });
+      } else if (an){
+        an.textContent = '이 주소를 길게 눌러 복사해 주세요 — ' + url;
+      }
+      return;
+    }
+
+    /* 링크 블록 — 누른 횟수는 이 기기에서만 센다 (표시만) */
+    var lk = t.closest('.lk a[data-link]');
+    if (lk){
+      var i = lk.getAttribute('data-link');
+      var h = personNow;
+      var n = linkCount(h, i) + 1;
+      lsSet('np.lk.' + h + '.' + i, String(n));
+      var cnt = lk.querySelector('.c');
+      if (cnt) cnt.textContent = '이 기기 ' + n + '회';
+    }
+  });
+
+  /* 한 줄 소개를 치는 동안 글자 수 */
+  views.person.addEventListener('input', function(ev){
+    if (ev.target && ev.target.id === 'oneline-input'){
+      var c = document.getElementById('oneline-count');
+      if (c){
+        var n = kaLen(ev.target.value);
+        c.textContent = n + '/40';
+        c.className = 'cnt' + (n > 40 ? ' over' : '');
+      }
+    }
+  });
+
+  /* 선반·전시의 '결과판 열기' — 사람 페이지 안은 위에서 처리한다 */
+  document.addEventListener('click', function(ev){
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('[data-open]');
+    if (!b) return;
+    if (t.closest('#view-person')) return;
+    openFromList(b.getAttribute('data-open'));
+  });
+
+  /* ?ref= — 누가 알려 준 링크로 들어왔는지 */
+  (function(){
+    var m = location.search.match(/[?&]ref=([^&]+)/);
+    if (!m) return;
+    var ref = '';
+    try{ ref = decodeURIComponent(m[1]); }catch(e){ return; }
+    if (!ref) return;
+    var f = document.querySelector('footer');
+    if (!f) return;
+    var p = document.createElement('p');
+    p.textContent = '이 링크로 들어왔어요 — ref @' + ref;
+    f.insertBefore(p, f.firstChild);
+  })();
+
+  /* 선반 맨 위 투자 카드의 값만 미리 받아 적는다(실패하면 '눌러서 확인' 그대로) */
+  function paintInvest(){
+    getJSON(SR + 'data/live.json').then(function(d){
+      var t = d.symbols && d.symbols.TQQQ, s = d.symbols && d.symbols.SOXL;
+      if (!t || !s) return;
+      var st = (t.scoreLive != null) ? t.scoreLive : t.score;
+      var ss = (s.scoreLive != null) ? s.scoreLive : s.score;
+      LIVE.val = 'TQQQ ' + fmt1(st) + ' · SOXL ' + fmt1(ss);
+      LIVE.st = (String(d.updatedAtKst || '').slice(5) || '—') + ' 기준';
+      var v = document.getElementById('val-invest');
+      var stEl = document.getElementById('st-invest');
+      if (v) v.textContent = LIVE.val;
+      if (stEl) stEl.textContent = LIVE.st;
+      var ex = document.getElementById('exh-invest');
+      if (ex) ex.textContent = 'TQQQ ' + fmt1(st) + ' · SOXL ' + fmt1(ss);
+    }).catch(function(){});
+  }
+
+  /* 기록 카드의 '오늘 브리핑 N건'도 실제 파일에서 (안 받으면 적힌 값 그대로) */
+  function paintRecord(){
+    var day = kstDate();
+    getJSON(VN + 'data/briefings/index.json').then(function(idx){
+      var hit = (idx.days || []).filter(function(x){ return x.date === day; })[0];
+      if (!hit) return;
+      return getJSON(VN + 'data/briefings/' + day + '.json').then(function(f){
+        var n = ((f && f.entries) || []).length;
+        var v = document.querySelector('.card[data-agent="record"] .val');
+        var st = document.querySelector('.card[data-agent="record"] .st');
+        if (v) v.innerHTML = '오늘 브리핑 <b>' + n + '건</b>';
+        if (st) st.textContent = '12-10 ' + (hit.t || '') + ' 기준';
+        STATIC_VAL.record = '브리핑 ' + n + '건';
+        var ex = document.getElementById('exh-record');
+        if (ex) ex.textContent = '브리핑 ' + n + '건';
+      });
+    }).catch(function(){});
+  }
+
+  route();
+  paintInvest();
+  paintRecord();
 })();
 </script>
 </body>
