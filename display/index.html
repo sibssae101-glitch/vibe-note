@@ -301,6 +301,25 @@
     .tabs a.on{background:var(--brass-soft);border-bottom-color:transparent}
   }
 
+  /* 게시판 */
+  #board{border-top:1px solid var(--edge)}
+  .brow{
+    display:flex;gap:9px;align-items:baseline;width:100%;text-align:left;
+    padding:10px 2px;border:none;border-bottom:1px solid var(--edge);background:none;
+    font-family:inherit;color:inherit;cursor:pointer;
+  }
+  .brow:last-child{border-bottom:none}
+  .brow .bd{flex:0 0 42px;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .brow .bt{flex:1 1 auto;font-size:13px;color:var(--ink);font-weight:600;line-height:1.4}
+  .brow .bs{flex:0 0 auto;font-size:10.5px;color:var(--ink3)}
+  .brow.on .bt{color:var(--brass)}
+  .bbody{display:none;padding:10px 2px 14px;border-bottom:1px solid var(--edge);
+    font-size:12.5px;line-height:1.7;color:var(--ink2);word-break:keep-all}
+  .bbody.on{display:block}
+  .bbody p{margin:0 0 7px}
+  .bbody p:last-child{margin-bottom:0}
+  .bnote{margin:9px 2px 0;font-size:10.5px;line-height:1.55;color:var(--ink3)}
+
   /* 사람 — 한눈에 · 소개 */
   .glance{
     border:1px solid var(--edge);border-radius:11px;overflow:hidden;
@@ -964,6 +983,14 @@
           </div>
         </div>
 
+        <div class="item board-wrap">
+          <div class="txt" style="width:100%">
+            <p class="role">게시판</p>
+            <h2 style="font-size:15px;margin:2px 0 8px">작업소 게시판</h2>
+            <div id="board"></div>
+          </div>
+        </div>
+
       </div>
       <a class="gobtn" href="https://cafe.naver.com/stockrebalancing" target="_blank" rel="noopener">카페 열기 <span class="arw">↗</span></a>
     </section>
@@ -1074,6 +1101,44 @@
     person: document.getElementById('view-person')
   };
   var tabs = [].slice.call(document.querySelectorAll('#tabs a'));
+
+  /* 게시판 — 진열대 안 작은 게시판. 지금은 읽기만, 쓰기는 사람 확인 뒤에 */
+  var POSTS = [
+    { d: '12-10', t: '진열대를 열었습니다', w: '@verdictjang',
+      b: ['만든 것을 한 선반에 놓는 곳을 열었습니다.', '카드를 누르면 앱을 열지 않고 그 자리에서 결과판이 올라옵니다. 순위는 만들지 않습니다.'] },
+    { d: '12-10', t: '사람 페이지는 이력부터 봅니다', w: '@verdictjang',
+      b: ['이름·한 줄 다음에 한눈에 표와 소개가 옵니다.', '수익·팔로워 같은 숫자는 넣지 않았습니다. 사람을 돈으로 재는 자리는 두지 않습니다.'] },
+    { d: '12-09', t: '주간 브리핑은 어떻게 올리나', w: '@verdictjang',
+      b: ['주식 작업소 카페에 미장·국장 마감 브리핑을 글과 차트로 올립니다.', '숫자는 공개된 값만 옮겨 적고, 추정은 적지 않습니다.'] },
+    { d: '12-05', t: 'AI 사이클과 닷컴 버블 비교 분석', w: '@verdictjang',
+      b: ['카페에 올린 글입니다. 지금 사이클의 자금 흐름을 1999년과 나란히 놓고 봤습니다.'] },
+    { d: '12-03', t: '처음 오신 분께 — 읽는 순서', w: '@verdictjang',
+      b: ['1. 선반에서 사람을 고릅니다. 2. 그 사람의 이력과 만든 것을 봅니다. 3. 카드를 눌러 결과판을 봅니다.'] }
+  ];
+
+  function renderBoard(){
+    var box = document.getElementById('board');
+    if (!box) return;
+    box.innerHTML = POSTS.map(function(p, i){
+      var id = 'bp' + i;
+      return '<button type="button" class="brow" data-post="' + i + '">'
+        + '<span class="bd">' + esc(p.d) + '</span>'
+        + '<span class="bt">' + esc(p.t) + '</span>'
+        + '<span class="bs">' + esc(p.w) + '</span></button>'
+        + '<div class="bbody" id="' + id + '">' + p.b.map(function(x){ return '<p>' + esc(x) + '</p>'; }).join('') + '</div>';
+    }).join('')
+    + '<p class="bnote">쓰기는 아직 막아 뒀습니다 — 사람 확인 뒤에 엽니다. 지금은 읽기만 됩니다.</p>';
+
+    [].forEach.call(box.querySelectorAll('.brow'), function(b){
+      b.addEventListener('click', function(){
+        var body = document.getElementById('bp' + b.getAttribute('data-post'));
+        var on = body.classList.contains('on');
+        [].forEach.call(box.querySelectorAll('.bbody'), function(x){ x.classList.remove('on'); });
+        [].forEach.call(box.querySelectorAll('.brow'), function(x){ x.classList.remove('on'); });
+        if (!on) { body.classList.add('on'); b.classList.add('on'); }
+      });
+    });
+  }
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
@@ -2394,6 +2459,7 @@
     }).catch(function(){});
   }
 
+  renderBoard();
   route();
   paintInvest();
   paintRecord();
