@@ -301,6 +301,18 @@
     .tabs a.on{background:var(--brass-soft);border-bottom-color:transparent}
   }
 
+  /* 사람 — 한눈에 · 소개 */
+  .glance{
+    border:1px solid var(--edge);border-radius:11px;overflow:hidden;
+    background:linear-gradient(168deg,var(--glass),var(--glass-2));
+  }
+  .grow{display:flex;gap:10px;align-items:baseline;padding:10px 13px;border-top:1px solid var(--edge)}
+  .grow:first-child{border-top:none}
+  .gk{flex:0 0 82px;font-size:11.5px;color:var(--ink3);letter-spacing:.01em}
+  .gv{flex:1 1 auto;font-size:13px;color:var(--ink);font-weight:600;line-height:1.45;word-break:keep-all}
+  .about p{margin:0 0 8px;font-size:13.5px;line-height:1.75;color:var(--ink2);word-break:keep-all}
+  .about p:last-child{margin-bottom:0}
+
   /* 사람 */
   .person{align-items:center}
   .avatar{
@@ -1035,6 +1047,17 @@
         { k: '연락', n: '블로그',        d: '아직 없음',                   href: null },
         { k: '연락', n: '메일',          d: '아직 안 엶',                 href: null }
       ],
+      glance: [
+        { k: '요즘 하는 일', v: '앱 만들기 · 진열대 운영' },
+        { k: '쓰는 것',      v: '버딕트 노트 · 스톡 리밸런싱' },
+        { k: '함께하는 곳',  v: '주식 작업소 카페' },
+        { k: '연락',         v: 'X @verdictjang' },
+        { k: '마지막 확인',  v: '2026-12-10 · 본인' }
+      ],
+      about: [
+        '앱을 만드는 사람입니다. 화려한 것보다 매일 쓰는 것을 만듭니다.',
+        '돈이 되는 것보다 오래 쓰는 것을 먼저 봅니다. 만든 앱은 직접 쓰고, 안 쓰게 되면 내놓습니다.'
+      ],
       history: [
         { y: '2026', t: 'AI로 첫 앱을 만듦', s: '스톡 리밸런싱(주식 비중 계산·기록)' },
         { y: '2026', t: '매일 쓰는 기록 앱', s: '버딕트(판단을 미리 적고 채점)' },
@@ -1487,6 +1510,12 @@
       +   '<div><h2>' + esc(p.name) + '</h2><p class="handle">@' + esc(p.handle) + '</p></div>'
       + '</section>'
       + '<div class="verified"><i></i>만든 사람 확인 · 본인이 직접 고칩니다</div>'
+      + '<div class="sec"><span class="lbl">한눈에</span><span class="line"></span><span class="note">확인된 것만</span></div>'
+      + '<div class="glance">' + (p.glance || []).map(function(g){
+          return '<div class="grow"><span class="gk">' + esc(g.k) + '</span><span class="gv">' + esc(g.v) + '</span></div>';
+        }).join('') + '</div>'
+      + '<div class="sec"><span class="lbl">소개</span><span class="line"></span><span class="note">본인이 쓴 글</span></div>'
+      + '<div class="about">' + (p.about || []).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join('') + '</div>'
       + '<div class="oneline">'
       +   '<p id="oneline-view">' + esc(cur) + '</p>'
       +   '<div class="onebar"><span class="cnt' + (kaLen(cur) > 40 ? ' over' : '') + '" id="oneline-count">' + kaLen(cur) + '/40</span>'
